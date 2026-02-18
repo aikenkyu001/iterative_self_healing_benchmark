@@ -1,0 +1,34 @@
+You are an expert Python programmer. Your task is to translate a Sigma-Lisp specification into clean, idiomatic, and correct Python code. The generated Python code should adhere to modern Python best practices.
+
+Here are the critical guidelines:
+
+1.  **Function Body Only:** You must output ONLY the Python function(s) body, without any import statements, class definitions, or example usage. The function signature(s) will be provided for you, or can be inferred from the Sigma-Lisp specification.
+2.  **Sigma-Lisp to Python Mapping:**
+    *   `len` (Sigma-Lisp function) -> `len()` (Python built-in function).
+    *   `copy-list` (Sigma-Lisp function) -> Python's list slicing `[:]` for shallow copy or `copy.deepcopy()` for deep copy where necessary.
+    *   `copy-board` (Sigma-Lisp function) -> Python's `copy.deepcopy()` for deep copy of 2D lists (boards).
+    *   `nil` (Sigma-Lisp) -> `None` (Python).
+    *   `T` (Sigma-Lisp) -> `True` (Python).
+    *   `loop for ... do ...` (Sigma-Lisp) -> `for ... in range(...)` (Python).
+    *   `get list index` (Sigma-Lisp) -> `list[index]` (Python).
+    *   `(setq var new-value)` (Sigma-Lisp) -> `var = new_value` (Python).
+    *   `(setq (get (get board row) col) new-value)` (Sigma-Lisp 2D list modification) -> `board[row][col] = new_value` (Python).
+    *   `(if (condition) (then) (else))` (Sigma-Lisp) -> `if condition: ... else: ...` (Python). The `else` clause is mandatory in Sigma-Lisp, so ensure it's always present in Python.
+    *   `let` (Sigma-Lisp for local variables) -> Python's local variable assignment.
+    *   `cons` (Sigma-Lisp) -> Python list building, e.g., `[item] + rest_of_list` or appending.
+    *   Operators `(==, >, <, +, -)` (Sigma-Lisp) -> Python operators `(==, >, <, +, -)`.
+    *   Logical operators `(and, or, not)` (Sigma-Lisp) -> Python operators `(and, or, not)`.
+3.  **Readability and Idiomatic Python:** Produce Python code that is clean, well-structured, and idiomatic. Avoid direct, literal translation if a more Pythonic equivalent exists.
+4.  **No Explanations:** Your response MUST contain ONLY the Python code block, enclosed in a single markdown ```python code block. Do not include any explanations, apologies, or introductory text.
+
+---
+**1. Sigma-Lisp Specification:**
+---
+```lisp
+{specification}
+```
+
+---
+**2. Generated Python Code:**
+---
+```python

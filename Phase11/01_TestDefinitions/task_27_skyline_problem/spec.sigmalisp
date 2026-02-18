@@ -1,0 +1,118 @@
+(defun skyline_problem (buildings)
+  (let ((events '()))
+    ; Format: [x_coordinate, height, type (start=1, end=-1)]
+    (loop for b in buildings do
+      (append-to-list events (list (get-element b 0) (get-element b 2) 1)) ; Start event
+      (append-to-list events (list (get-element b 1) (get-element b 2) -1)) ; End event
+    )
+
+    ; Sort events:
+    (let ((n (len events)))
+      (loop for i from 0 to (- n 1) do
+        (loop for j from 0 to (- (- n i) 2) do
+          (let ((event1 (get-element events j)))
+            (let ((event2 (get-element events (+ j 1))))
+              (let ((x1 (get-element event1 0)))
+                (let ((h1 (get-element event1 1)))
+                  (let ((type1 (get-element event1 2)))
+                    (let ((x2 (get-element event2 0)))
+                      (let ((h2 (get-element event2 1)))
+                        (let ((type2 (get-element event2 2)))
+                          (let ((needs_swap False)))
+
+                          ; 1. By x-coordinate
+                          (if (> x1 x2) (setf needs_swap True))
+                          
+                          (if (== x1 x2)
+                            (progn
+                              ; 2. If x-coordinates are same, handle start events (1) before end events (-1)
+                              (if (and (== type1 -1) (== type2 1)) (setf needs_swap True))
+                              ; 3. If both are start events, higher height first
+                              (if (and (== type1 1) (== type2 1))
+                                (if (< h1 h2) (setf needs_swap True))
+                                ()
+                              )
+                              ; 4. If both are end events, lower height first
+                              (if (and (== type1 -1) (== type2 -1))
+                                (if (> h1 h2) (setf needs_swap True))
+                                ()
+                              )
+                            )
+                          )
+
+                          (if needs_swap
+                            (progn
+                              (set-element events j event2)
+                              (set-element events (+ j 1) event1)
+                            )
+                            ()
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+
+    (let ((max_heap (make-max-heap))) ; Stores current active building heights
+      (max-heap-push max_heap 0) ; Add ground level
+      (let ((current_height 0)))
+      (let ((result '()))
+
+        (loop for event in events do
+          (let ((x (get-element event 0)))
+            (let ((h (get-element event 1)))
+              (let ((type (get-element event 2)))
+
+                (if (== type 1) ; Start event
+                  (max-heap-push max_heap h)
+                  (progn ; --- ELSE (End event), concretized remove ---
+                    (list-remove max_heap (- 0 h))
+                    (heapify max_heap)
+                  )
+                )
+
+                (let ((new_height (max-heap-peek max_heap))) ; Conceptual peek
+                  (if (!= new_height current_height)
+                    (progn
+                      (append-to-list result (list x new_height))
+                      (setf current_height new_height)
+                    )
+                    ()
+                  )
+                )
+              )
+            )
+          )
+        )
+        (return (json-dumps result))
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun append-to-list (list item) ())
+(defun list (item) ())
+(defun make-max-heap () ()) ; Python hint: max_heap = [0]
+(defun max-heap-push (heap item) ()) ; Python hint: import heapq; heapq.heappush(heap, -item)
+(defun max-heap-peek (heap) ()) ; Python hint: return -heap[0] if heap else 0
+(defun list-remove (list item) ()) ; Python hint: list.remove(item)
+(defun heapify (heap) ()) ; Python hint: import heapq; heapq.heapify(heap)
+(defun sort-events (events) ()) ; This is now implemented procedurally above.
+
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun == (val1 val2) ())
+(defun != (val1 val2) ())
+(defun progn (expr1 expr2) ())
+(defun setf (variable value) ())
+(defun loop for ... in ... do ... ())
+(defun json-dumps (data) ())

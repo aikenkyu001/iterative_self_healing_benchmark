@@ -1,0 +1,84 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defun verify_topological_sort (graph order)
+  "Verifies if a given list of nodes is a valid topological sort of a directed graph.
+
+  Args:
+    graph: A list of lists representing the adjacency list of the graph.  graph[i] is a list of nodes that node i points to.
+    order: A list of nodes representing the proposed topological sort order.
+
+  Returns:
+    A JSON boolean value (true/false) indicating whether the order is a valid topological sort.
+  "
+  (let* ((num-nodes (length graph))
+         (order-set (set-from-list order))
+         (nodes-in-graph (set-from-list (loop for i from 0 below num-nodes collect i)))
+         (missing-nodes (difference nodes-in-graph order-set))
+         (extra-nodes (difference order-set nodes-in-graph)))
+    (if (not (equal missing-nodes '()))
+        (json-dumps nil) ; Missing nodes means invalid
+      (if (not (equal extra-nodes '()))
+          (json-dumps nil) ; Extra nodes means invalid
+        (let ((valid-order-p t))
+          (loop for i from 0 below (length order) do
+            (let* ((current-node (nth i order)))
+              (loop for neighbor in (graph (nth i order)) do
+                (let* ((neighbor-index (position neighbor order)))
+                  (if (and neighbor-index ( < i neighbor-index))
+                      (setq valid-order-p nil)
+                  )
+                )
+              )
+            )
+          (if valid-order-p
+              (json-dumps t)
+              (json-dumps nil)
+          )
+      )
+    )
+  )
+)
+
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defun verify_topological_sort (graph order)
+  "Verifies if a given list of nodes is a valid topological sort of a directed graph.
+
+  Args:
+    graph: A list of lists representing the adjacency list of the graph.  graph[i] is a list of nodes that node i points to.
+    order: A list of nodes representing the proposed topological sort order.
+
+  Returns:
+    A JSON boolean value (true/false) indicating whether the order is a valid topological sort.
+  "
+  (let* ((num-nodes (length graph))
+         (order-set (set-from-list order))
+         (nodes-in-graph (set-from-list (loop for i from 0 below num-nodes collect i)))
+         (missing-nodes (difference nodes-in-graph order-set))
+         (extra-nodes (difference order-set nodes-in-graph)))
+    (if (not (equal missing-nodes '()))
+        (json-dumps nil) ; Missing nodes means invalid
+      (if (not (equal extra-nodes '()))
+          (json-dumps nil) ; Extra nodes means invalid
+        (let ((valid-order-p t))
+          (loop for i from 0 below (length order) do
+            (let* ((current-node (nth i order)))
+              (loop for neighbor in (graph (nth i order)) do
+                (let* ((neighbor-index (position neighbor order)))
+                  (if (and neighbor-index ( < i neighbor-index))
+                      (setq valid-order-p nil)
+                  )
+                )
+              )
+            )
+          (if valid-order-p
+              (json-dumps t)
+              (json-dumps nil)
+          )
+      )
+    )
+  )
+)
+
+(defun json-dumps (data)
+  (format nil "~S" data))

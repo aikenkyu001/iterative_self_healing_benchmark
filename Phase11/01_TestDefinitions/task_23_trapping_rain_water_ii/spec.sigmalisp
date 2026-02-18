@@ -1,0 +1,88 @@
+(defun trapping_rain_water_ii (height_map)
+  (let ((rows (len height_map)))
+    (if (== rows 0) (return (json-dumps 0)) ())
+    (let ((cols (len (get-element height_map 0))))
+      (if (== cols 0) (return (json-dumps 0)) ())
+
+      (let ((visited (make-2d-list rows cols False))) ; Conceptual: 2D boolean array
+        (let ((min_heap (make-min-heap))) ; Conceptual: min-priority queue
+
+          ; Add border cells to min-heap
+          (loop for r from 0 to (- rows 1) do
+            (loop for c from 0 to (- cols 1) do
+              (if (or (== r 0) (== r (- rows 1)) (== c 0) (== c (- cols 1)))
+                (progn
+                  (min-heap-push min_heap (list (get-element-2d height_map r c) r c)) ; Item is [height, row, col]
+                  (set-element-2d visited r c True)
+                )
+                ()
+              )
+            )
+          )
+
+          (let ((water 0)))
+          (let ((dirs (list (list 0 1) (list 0 -1) (list 1 0) (list -1 0)))) ; Directions: R, L, D, U
+
+            (while (not (min-heap-is-empty min_heap))
+              (let ((current (min-heap-pop min_heap))) ; Get [height, r, c] of smallest border
+                (let ((h (get-element current 0)))
+                  (let ((r (get-element current 1)))
+                    (let ((c (get-element current 2)))
+
+                      (loop for dir in dirs do
+                        (let ((nr (+ r (get-element dir 0))))
+                          (let ((nc (+ c (get-element dir 1))))
+
+                            (if (and (>= nr 0) (< nr rows) (>= nc 0) (< nc cols) (not (get-element-2d visited nr nc)))
+                              (progn
+                                (set-element-2d visited nr nc True)
+                                (setf water (+ water (- h (get-element-2d height_map nr nc)))) ; Water trapped is max(0, h - current_cell_height)
+                                (if (< (get-element-2d height_map nr nc) h)
+                                  (min-heap-push min_heap (list h nr nc)) ; Use current h as new boundary
+                                  (min-heap-push min_heap (list (get-element-2d height_map nr nc) nr nc)) ; Use current_cell_height as new boundary
+                                )
+                              )
+                              ()
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+          (return (json-dumps water))
+        )
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun get-element-2d (matrix row col) ())
+(defun set-element-2d (matrix row col value) ())
+(defun make-2d-list (rows cols initial_value) ())
+(defun make-min-heap () ())
+(defun min-heap-push (heap item) ())
+(defun min-heap-pop (heap) ())
+(defun min-heap-is-empty (heap) ())
+(defun list (item) ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun > (val1 val2) ())
+(defun >= (val1 val2) ())
+(defun < (val1 val2) ())
+(defun == (val1 val2) ())
+(defun not (expr) ())
+(defun or (expr1 expr2) ())
+(defun and (expr1 expr2) ())
+(defun if (condition then else) ())
+(defun progn (expr1 expr2) ())
+(defun setf (variable value) ())
+(defun loop for ... from ... to ... do ... ())
+(defun while (condition body) ())
+(defun json-dumps (data) ())

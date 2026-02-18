@@ -1,0 +1,22 @@
+(defun verify_topological_sort (graph order)
+  (if (not (verify-order-complete graph order))
+      (return-from verify-topological-sort nil))
+  (loop for i from 0 below (length order) do
+    (let ((u (nth i order)))
+      (loop for j from (+ i 1) below (length order) do
+        (let ((v (nth j order)))
+          (if (in-list v (nth u graph))
+              (return-from verify-topological-sort nil))))))
+  t))
+
+(defun verify-order-complete (graph order)
+  (loop for i from 0 below (length order) do
+    (let ((u (nth i order)))
+      (if (null (in-list u graph))
+          (return-from verify-order-complete nil))))
+  t))
+
+(defun in-list (x list)
+  (loop for y in list do
+    (if (== x y)
+        (return-from in-list t))))

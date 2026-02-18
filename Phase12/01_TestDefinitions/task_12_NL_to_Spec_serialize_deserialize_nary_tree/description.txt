@@ -1,0 +1,28 @@
+**Function Name:**
+`serialize_nary_tree`
+
+**Description:**
+Serializes an N-ary tree into a list of strings using a level-order traversal (BFS). For each node, its value and the number of its children are recorded sequentially.
+
+**INPUT:**
+- `root` (Node): The root node of the N-ary tree. An empty tree is represented by `None`. A node object has two attributes: `.val` (value) and `.children` (a list of child Node objects).
+
+**OUTPUT:**
+- (List of Strings): A flat list representing the level-order traversal.
+
+**Data Format Contract:**
+- For each node encountered in the traversal, its value (as a string) is added to the list, immediately followed by the number of its children (as a string).
+- Example: A root node `1` with two children `2` and `3` would start the list as `['1', '2', '2', '0', '4', '0', '3', '0', ...]`. (Corrected example to match BFS order for children)
+
+**Processing Flow:**
+1.  **Handle Empty Tree:** If `root` is `None`, return an empty list `[]`.
+2.  **Initialization:**
+    - Initialize a `queue` for level-order traversal, and add the `root` node to it.
+    - Initialize an empty `result` list to store the output.
+3.  **Level-Order Traversal:**
+    - Loop while the `queue` is not empty:
+        - Dequeue a `node`.
+        - Append the node's value (`str(node.val)`) to the `result` list.
+        - Append the number of children (`str(len(node.children))`) to the `result` list.
+        - Enqueue each child from the `node.children` list into the `queue`.
+4.  **Return:** Return the populated `result` list.

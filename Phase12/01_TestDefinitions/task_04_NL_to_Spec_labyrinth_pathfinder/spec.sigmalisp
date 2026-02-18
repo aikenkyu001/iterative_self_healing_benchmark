@@ -1,0 +1,43 @@
+(defun labyrinth_pathfinder (labyrinth start end)
+  (if (not labyrinth) (return (json-dumps False)))
+  (if (not (get-element labyrinth 0)) (return (json-dumps False)))
+  
+  (let ((rows (len labyrinth)) (cols (len (get-element labyrinth 0))) (visited '()))
+    
+    ; Initialize visited matrix with False
+    (loop for r from 0 to (- rows 1) do
+        (let ((new_row '()))
+            (loop for c from 0 to (- cols 1) do
+                (append-to-list new_row (list False))
+            )
+            (append-to-list visited (list new_row))
+        )
+    )
+
+    ; Define a recursive DFS helper function that mutates the parent-scoped 'visited'
+    (defun dfs (r c)
+      (if (or (< r 0) (>= r rows) (< c 0) (>= c cols) (== (get-element (get-element labyrinth r) c) 1) (get-element (get-element visited r) c))
+        (return False)
+        (progn
+          (if (and (== r (get-element end 0)) (== c (get-element end 1)))
+            (return True)
+            (progn
+              ; Mark current cell as visited by mutating the 'visited' matrix
+              (set-element (get-element visited r) c True)
+              
+              ; Explore neighbors
+              (or (dfs (+ r 1) c) ; Down
+                  (dfs (- r 1) c) ; Up
+                  (dfs r (+ c 1)) ; Right
+                  (dfs r (- c 1)) ; Left
+              )
+            )
+          )
+        )
+      )
+    )
+    
+    ; Initial call to DFS
+    (return (json-dumps (dfs (get-element start 0) (get-element start 1))))
+  )
+)

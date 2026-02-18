@@ -1,0 +1,62 @@
+(defun procedural_matrix_multiplication (matrix-a matrix-b)
+  ;; Concept: Returns the product of two matrices as a 2D list.
+  ;; Data structures are immutable.
+  (let ((rows-a (len matrix-a))
+        (cols-a (len (get matrix-a 0)))
+        (rows-b (len matrix-b))
+        (cols-b (len (get matrix-b 0))))
+    (if (not (= cols-a rows-b))
+        (format nil "Error: Incompatible dimensions for matrix multiplication")
+        (let ((result-matrix (make-2d-array rows-a cols-b 0)))
+          (loop for i from 0 below rows-a
+                do
+                (loop for j from 0 below cols-b
+                      do
+                      (let ((dot-product-sum 0))
+                        (loop for k from 0 below cols-a
+                              do
+                              (let ((elem-a (get-2d-array matrix-a i k)))
+                                (let ((elem-b (get-2d-array matrix-b k j)))
+                                  (setq dot-product-sum (+ dot-product-sum (* elem-a elem-b)))))))
+                        (setq result-matrix (set-2d-array result-matrix i j dot-product-sum))))
+          result-matrix)))
+    "Error: Empty matrices provided"))))
+
+(defun make-2d-array (rows cols init-value)
+  "Concept: Creates an immutable 2D array filled with INIT-VALUE.
+Rows and COLS are expected to be positive integers.
+Returns an empty array if either ROWS or COLS is 0."
+  (if (or (<= rows 0) (<= cols 0))
+      '()
+      (loop for i from 0 below rows
+            collect (loop for j from 0 below cols
+                           collect init-value))))
+
+(defun get-2d-array (matrix i j)
+  "Concept: Returns the value at INDEX J of ROW I in MATRIX."
+  (get (get matrix i) j))
+
+(defun set-2d-array (matrix i j new-value)
+  "Concept: Returns a new 2D array where the value at INDEX J of ROW I in MATRIX is updated to NEW-VALUE."
+  (let ((new-row (loop for k from 0 below (len (get matrix 0)))
+                 collect (if (and (= k j) (= i 0))
+                             new-value
+                             (get (get matrix i) k))))))
+    (loop for k from 0 below (len matrix)
+          collect (if (or (and (= k i) (= 0 j)) (>= k i))
+                     (if (= k i) (make-2d-array cols-b init-value) (get (get matrix k) j))
+                     (if (and (= k i) (= 0 j)) (make-2d-array cols-b init-value) (get (get matrix k) j))))))))
+    (progn (loop for k from 0 below rows-a do
+               (setf (get matrix k) (nth k new-matrix)))
+           new-matrix)))
+
+(defun len (lst)
+  "Concept: Returns the length of LST."
+  (loop for i from 0 below (len lst)
+        count t))
+
+(defun format (format-string &rest args)
+  "Concept: Returns the formatted string."
+  (progn (loop for arg in args do
+             (format nil format-string arg))
+         nil))

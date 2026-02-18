@@ -1,0 +1,25 @@
+(defun permute_unique (nums)
+  (let* ((results '())
+         (current_permutation '())
+         (sorted_nums (sort nums))
+         (used (make-boolean-list (len sorted_nums) false)))
+
+    (defun backtrack (index)
+      (if (= index (len sorted_nums))
+          (append-to-list results (copy-list current_permutation))
+          (loop for i from 0 to (- (len sorted_nums) 1) do
+            (if (or (get used i)
+                    (and (> i 0) (= (get sorted_nums i) (get sorted_nums (- i 1))) (not (get used (- i 1)))))
+                (progn)
+                (progn ; Choose
+                  (setq current_permutation (append-to-list current_permutation (get sorted_nums i)))
+                  (setq (get used i) true)
+
+                  (backtrack (+ index 1)) ; Explore
+
+                  ; Unchoose (Backtrack)
+                  (setq current_permutation (remove-last current_permutation))
+                  (setq (get used i) false))))))
+
+    (backtrack 0)
+    (json-encode-list-of-lists results)))

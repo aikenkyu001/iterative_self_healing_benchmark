@@ -1,0 +1,119 @@
+(defun _format_line (words max_width is_last_line)
+  (let ((num_words (length words))
+        (line_length (reduce + (map length words)))
+        (result ""))
+
+    (if (or is_last_line (== num_words 1)) ; Left-justified
+      (progn
+        (setq result (join " " words))
+        (setq result (pad-right result max_width #\space))
+        (return result)
+      )
+      ; Fully justified
+      (let ((total_spaces (- max_width line_length))
+            (gaps (- num_words 1)))
+        (if (== gaps 0) ; Handle single word case separately for safety, though it should be caught above
+          (progn
+            (setq result (first words))
+            (setq result (pad-right result max_width #\space))
+            (return result)
+          )
+          (let ((spaces_per_gap (div total_spaces gaps))
+                (extra_spaces (mod total_spaces gaps)))
+            (loop for i from 0 to (- num_words 1) do
+              (setq result (concat result (nth i words)))
+              (if (< i (- num_words 1))
+                (progn
+                  (loop for j from 0 to (- spaces_per_gap 1) do (setq result (concat result #\space)))
+                  (if (> extra_spaces 0)
+                    (progn
+                      (setq result (concat result #\space))
+                      (setq extra_spaces (- extra_spaces 1))
+                    )
+                    ()
+                  )
+                )
+                ()
+              )
+            )
+            (return result)
+          )
+        )
+      )
+    )
+  )
+)
+
+
+(defun fullJustify (words max_width)
+  (let ((result_lines '())
+        (current_line_words '())
+        (current_line_length 0)
+        (num_words (length words))
+        (i 0))
+
+    (loop while (< i num_words) do
+      (let ((word (nth i words))
+            (word_len (length (nth i words))))
+        
+        ; Calculate potential new line length: current_words_length + (1 space per word) + new_word_length
+        ; The current_line_words already has (length current_line_words - 1) spaces if not empty
+        (let ((potential_length (+ current_line_length word_len)))
+          (if (> (length current_line_words) 0)
+            (setq potential_length (+ potential_length 1)) ; Add space for new word
+            ()
+          )
+
+          (if (or (is-empty current_line_words) (<= potential_length max_width))
+            ; Word fits in current line
+            (progn
+              (setq current_line_words (append current_line_words (list word)))
+              (setq current_line_length (+ current_line_length word_len))
+              (if (is-empty (cdr current_line_words)) ; If just one word, no space added yet
+                ()
+                (setq current_line_length (+ current_line_length 1)) ; Account for space
+              )
+            )
+            ; Word does not fit, format current line and start new one
+            (progn
+              (setq result_lines (append result_lines (list (_format_line current_line_words max_width False))))
+              (setq current_line_words (list word))
+              (setq current_line_length (length word))
+            )
+          )
+        )
+      )
+      (setq i (+ i 1))
+    )
+
+    ; Format the last line
+    (setq result_lines (append result_lines (list (_format_line current_line_words max_width True))))
+
+    (return (json-dumps result_lines))
+  )
+)
+
+;; Utility functions (conceptual, for LLM's understanding)
+(defun length (list_or_str) ())
+(defun reduce (func list) ())
+(defun map (func list) ())
+(defun join (separator list) ())
+(defun pad-right (str target_length pad_char) ())
+(defun is-empty (list_or_map) ())
+(defun div (num1 num2) ()) ; Integer division
+(defun mod (num1 num2) ()) ; Modulo
+(defun concat (str1 str2) ())
+(defun append (list1 list2) ())
+(defun list (&rest args) ())
+(defun nth (index list) ())
+(defun first (list) ())
+(defun cdr (list) ())
+(defun json-dumps (data) ())
+(defun progn (&rest args) ()) ; For sequential evaluation
+(defun setq (var value) ()) ; For assignment
+(defun loop while (condition) do (body)) ; While loop
+(defun if (condition true_branch false_branch) ())
+(defun or (cond1 cond2) ())
+(defun == (val1 val2) ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())

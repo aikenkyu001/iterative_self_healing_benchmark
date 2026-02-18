@@ -1,0 +1,31 @@
+(defun merge_intervals (intervals)
+  (if (not intervals)
+    (return (json-dumps '()))
+    (progn
+      (sort intervals by-first-element) ; Explicitly sort the intervals
+      (let ((merged '()))
+        ; Assumption: input 'intervals' is now sorted by its start time.
+
+        (loop for interval in intervals do
+          (if (or (is-empty merged) (> (get-element interval 0) (get-element (get-last-element merged) 1)))
+            (setf merged (append merged (list interval))) ; Append current interval if no overlap
+            (setf (get-last-element merged 1) (max (get-element (get-last-element merged) 1) (get-element interval 1))) ; Merge overlap
+          )
+        )
+        (return (json-dumps merged))
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; These are not part of the core grammar but assumed to be available or inferable.
+
+(defun is-empty (list) ()) ; Returns True if list is empty
+(defun get-element (list index) ()) ; Returns element at index
+(defun get-last-element (list) ()) ; Returns the last element of a list
+(defun setf (variable value) ()) ; Conceptual assignment/mutation for list element.
+                                 ; (setf (get-last-element merged 1) value)
+                                 ; Implies an operation like changing the second element of the last list in merged.
+(defun append (list item) ()) ; Appends item to list (returns new list)
+(defun list (item) ()) ; Creates a list

@@ -1,0 +1,86 @@
+(defconstant infinity (expt 10 9))
+
+;; Item structure for Skyline Problem
+(defun make-skyline-event (x height type)
+  (list x height type))
+
+(defun get-event-x (event) (get event 0))
+(defun get-event-height (event) (get event 1))
+(defun get-event-type (event) (get event 2))
+
+;; Immutable Max-Heap Functions (Conceptual implementations)
+(defun make-max-heap () (list))
+(defun max-heap-push heap height) (append heap (list height))
+(defun max-heap-peek heap) (if (null heap) 0 (car heap))
+(defun max-heap-remove heap height) (remove height heap)
+(defun heap-size heap) (length heap)
+
+;; Comparison function for sorting Skyline events
+(defun skyline-event-compare (event1 event2)
+  (let ((x1 (get-event-x event1))
+        (x2 (get-event-x event2))
+        (h1 (get-event-height event1))
+        (h2 (get-event-height event2))
+        (t1 (get-event-type event1))
+        (t2 (get-event-type event2)))
+    (if (/= x1 x2)
+        (compare x1 x2) ; Ascending by x-coordinate
+      (if (/= t1 t2)
+          (compare t1 t2) ; Start events before end events
+        (if (= t1 1) ; Both start events
+            (compare (> h1 h2) (< h1 h2)) ; Descending by height
+          (compare (< h1 h2) (> h1 h2))))))))
+
+;; Skyline Problem Function
+(defun skyline_problem (buildings)
+  (let ((events (make-list 0))
+        (skyline-key-points (make-list 0))
+        (active-heights (make-max-heap)))
+    ; Generate Events
+    (loop for building in buildings do
+          (let ((left (get (car building) 0))
+                (right (get (car building) 1))
+                (height (get (car building) 2)))
+            (let ((start-event (make-skyline-event left height 1)))
+              (setf events (append events (list start-event)))
+              (let ((end-event (make-skyline-event right height -1)))
+                (setf events (append events (list end-event))))))))
+
+    ; Sort Events
+    (setf events (sort events (lambda (event1 event2) (skyline-event-compare event1 event2))))
+
+    ; Process Events
+    (let ((current-max-height 0))
+      (loop for event in events do
+            (let ((x (get-event-x event))
+                  (height (get-event-height event))
+                  (type (get-event-type event)))
+              (if (= type 1)
+                  (progn
+                    (setf active-heights (max-heap-push active-heights height))
+                    (let ((new-max-height (max-heap-peek active-heights)))
+                      (if (/= new-max-height current-max-height)
+                          (progn
+                            (setf skyline-key-points (append skyline-key-points (list (list x new-max-height))))
+                            (setf current-max-height new-max-height))))
+                    )
+                  (if (= type -1)
+                      (progn
+                        (setf active-heights (max-heap-remove active-heights height))
+                        (let ((new-max-height (if (null active-heights) 0 (max-heap-peek active-heights))))
+                          (if (/= new-max-height current-max-height)
+                              (progn
+                                (setf skyline-key-points (append skyline-key-points (list (list x new-max-height))))
+                                (setf current-max-height new-max-height))))
+                      ))))
+      )
+    ; Add a closing point with height 0
+    (setf skyline-key-points (append skyline-key-points (list (list (car (last skyline-key-points)) 0))))
+    skyline-key-points
+  )
+)
+
+; Example Usage
+(defvar buildings (list (list 1 3 2) (list 2 4 3) (list 3 5 1)))
+
+(format t "Skyline: ~A~%" (skyline_problem buildings))

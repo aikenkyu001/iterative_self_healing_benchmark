@@ -1,0 +1,23 @@
+;; Optimal Binary Search Tree algorithm
+
+(defconstant infinity (expt 10 9))
+
+(defun optimal_bst_cost (keys freq dummy_freq)
+  (let ((n (len freq)))
+    (def 2d-array cost ((n + 1) (n + 1)))
+    (loop for i from 0 to (1- n) do
+      (set-2d-array cost (+ i 1) i (get dummy_freq i)))
+    (loop for length from 1 to n do
+      (loop for i from 0 to (1- n length) do
+        (let ((j (+ i (1- length))))
+          (set-2d-array cost (+ i 1) (+ j 1) infinity)
+          (let ((w (+ (sum-range freq i j) (sum-range dummy_freq i (+ j 1))))))
+            (loop for r from i to j do
+              (let ((current_cost (+ (get-2d-array cost (+ i 1) r) (get-2d-array cost (+ r 2) (+ j 1))))))
+                (if (< current_cost (get-2d-array cost (+ i 1) (+ j 1)))
+                    (set-2d-array cost (+ i 1) (+ j 1) current_cost))))
+            (set-2d-array cost (+ i 1) (+ j 1) (+ (get-2d-array cost (+ i 1) (+ j 1)) w))))
+        ))
+    )
+    (json-encode-float (get-2d-array cost 1 n)))
+)

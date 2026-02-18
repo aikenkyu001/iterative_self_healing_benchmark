@@ -1,0 +1,62 @@
+(defun regex_match (s p)
+  (let ((n (len s)))
+    (let ((m (len p)))
+      (let ((dp (make-2d-list (+ n 1) (+ m 1) False))) ; dp[i][j] is True if s[0...i-1] matches p[0...j-1]
+
+        ; Base cases
+        (set-element-2d dp 0 0 True) ; Empty string matches empty pattern
+
+        ; Handle patterns with '*' at the beginning (e.g., a*b*c*)
+        (loop for j from 1 to m do
+          (if (== (get-element p (- j 1)) '*')
+            (set-element-2d dp 0 j (get-element-2d dp 0 (- j 2)))
+            ()
+          )
+        )
+
+        ; Fill the DP table
+        (loop for i from 1 to n do
+          (loop for j from 1 to m do
+            (if (== (get-element p (- j 1)) '*')
+              ; --- IF pattern char is '*' ---
+              (progn
+                ; '*' can match zero preceding element, OR
+                ; it can match one more char if the char matches the preceding pattern element
+                (let ((val1 (get-element-2d dp i (- j 2))))) ; Zero matches
+                (let ((val2 False)))
+                (if (or (== (get-element p (- j 2)) (get-element s (- i 1))) (== (get-element p (- j 2)) '.'))
+                  (setf val2 (get-element-2d dp (- i 1) j)) ; One more match
+                  ()
+                )
+                (set-element-2d dp i j (or val1 val2))
+              )
+              ; --- ELSE pattern char is NOT '*' ---
+              (if (or (== (get-element p (- j 1)) (get-element s (- i 1))) (== (get-element p (- j 1)) '.'))
+                ; Subcase: Current chars match or pattern is '.'
+                (set-element-2d dp i j (get-element-2d dp (- i 1) (- j 1)))
+                ; Subcase: No match
+                (set-element-2d dp i j False)
+              )
+            )
+          )
+        )
+        (return (json-dumps (get-element-2d dp n m)))
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun get-element-2d (matrix row col) ())
+(defun set-element-2d (matrix row col value) ())
+(defun make-2d-list (rows cols initial_value) ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun == (val1 val2) ())
+(defun or (expr1 expr2) ())
+(defun and (expr1 expr2) ())
+(defun progn (expr1 expr2) ())
+(defun loop for ... from ... to ... do ... ())
+(defun json-dumps (data) ())

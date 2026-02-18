@@ -1,0 +1,10 @@
+markdown
+(defun alternating-subsequence-processor (items)
+  (let ((list-a '()) (list-b '()))
+    (loop for i in items do
+      (if (= 0 (mod i 2))
+          (progn
+            (setf list-a (append-to-list list-a (slice items (+ i 1) (+ i (* 2 1))))))
+          (progn
+            (setf list-b (append-to-list list-b (slice items (+ i 1) (+ i (* 2 1)))))))
+      (return (json-dumps (dict ((key "A") (value list-a)) ((key "B") (value list-b)))))))

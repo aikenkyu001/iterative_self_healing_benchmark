@@ -1,0 +1,34 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+;; Interval structure
+(defun make-interval (start end)
+  (list start end))
+
+(defun get-interval-start (interval)
+  (get interval 0))
+
+(defun get-interval-end (interval)
+  (get interval 1))
+
+(defun sort-intervals (intervals)
+  ;; CONCEPT: Returns a NEW list of intervals sorted by start time.
+  ;; In a real system, you would use a more efficient sorting algorithm.
+  (sort intervals (lambda (interval1 interval2) (< (get-interval-start interval1) (get-interval-start interval2)))))
+
+(defun merge_intervals (intervals)
+  (let ((sorted-intervals (sort-intervals intervals)))
+    (if (null sorted-intervals)
+        '()
+        (let ((merged-intervals '()))
+          (let ((current-interval (car sorted-intervals)))
+            (loop for next-interval in (cdr sorted-intervals) do
+                  (if (< (get-interval-end current-interval) (get-interval-start next-interval))
+                      (push (make-interval (get-interval-start current-interval) (max (get-interval-end current-interval) (get-interval-end next-interval))) merged-intervals)
+                      (setf current-interval (make-interval (get-interval-start current-interval) (max (get-interval-end current-interval) (get-interval-end next-interval)))))
+              (if (not (null merged-intervals))
+                (push (make-interval (get-interval-start current-interval) (max (get-interval-end current-interval) (get-interval-end (last sorted-intervals)))) merged-intervals)
+                )
+            (reverse merged-intervals)))))
+
+(defun json-dumps (data)
+  (format nil "~S" data)) ; Placeholder for JSON conversion

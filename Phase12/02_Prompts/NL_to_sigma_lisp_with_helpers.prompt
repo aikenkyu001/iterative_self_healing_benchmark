@@ -1,0 +1,124 @@
+You are an expert Lisp programmer. You will be provided with a library of pre-written, correct helper functions. Your task is to use these functions to implement one final function based on a natural language description.
+
+**CRITICAL RULE:** Do NOT redefine the helper functions. They are already provided and are correct. You must write ONLY the main `solve-sudoku` function.
+
+---
+### **PROVIDED HELPER FUNCTION LIBRARY**
+```lisp
+(defun copy-list (lst)
+  ;; Returns a new, separate copy of a list.
+  (if (null lst)
+      '()
+      (cons (car lst) (copy-list (cdr lst)))))
+
+(defun copy-board (board)
+  ;; Returns a new, separate deep copy of a 2D board (list of lists).
+  (if (null board)
+      '()
+      (cons (copy-list (car board)) (copy-board (cdr board)))))
+
+(defun find-empty-cell (board)
+  ;; Finds the first empty cell (0) in the board. Returns (row col) list or nil.
+  (loop for r from 0 to 8 do
+    (loop for c from 0 to 8 do
+      (if (== (get-element-2d board r c) 0)
+          (return (list r c)))))
+  nil)
+
+(defun contains-in-row (board row num)
+  ;; Checks if a number exists in a given row.
+  (loop for c from 0 to 8 do
+    (if (== (get-element-2d board row c) num)
+        (return T)))
+  nil)
+
+(defun contains-in-col (board col num)
+  ;; Checks if a number exists in a given column.
+  (loop for r from 0 to 8 do
+    (if (== (get-element-2d board r col) num)
+        (return T)))
+  nil)
+
+(defun contains-in-box (board row col num)
+  ;; Checks if it's safe to place a number at (row, col).
+  (let ((start-row (* 3 (/ row 3)))
+        (start-col (* 3 (/ col 3))))
+    (loop for r-idx from start-row to (+ start-row 2) do
+      (loop for c-idx from start-col to (+ start-col 2) do
+        (if (== (get-element-2d board r-idx c-idx) num)
+            (return T)))))
+  nil)
+
+(defun is-safe (board row col num)
+  ;; Checks if it's safe to place a number at (row, col).
+  (and (not (contains-in-row board row num))
+       (not (contains-in-col board col num))
+       (not (contains-in-box board row col num))))
+```
+
+---
+### **EXAMPLE: Sudoku Solver**
+
+**Natural Language Description:**
+```
+You will define a function `solve_sudoku` that solves a Sudoku puzzle.
+
+**Function `solve_sudoku(board)`:**
+- This function's primary role is to initiate the solving process and format the final result.
+- It calls a helper function, `solve_recursive_internal`, with the initial `board`.
+- It takes the result from `solve_recursive_internal` and returns it formatted as a JSON string using `json-dumps`.
+
+**Helper Function `solve_recursive_internal(current_board)`:**
+- This is a recursive function that returns a solved board if a solution is possible from `current_board`, otherwise it returns an empty list `'()`.
+- It first finds an empty cell using the **provided** `find-empty-cell` helper.
+- **Base Case:** If `find-empty-cell` returns an empty result (checked with `is-empty`), it means the board is solved, and the function returns the `current_board`.
+- **Recursive Case:** If an empty cell `(row, col)` is found, the function's return value is the result of another helper function, `try_numbers_for_cell(current_board, row, col)`.
+
+**Helper Function `try_numbers_for_cell(board, row, col)`:**
+- This function recursively tries placing numbers from 1 to 9 in the cell at `(row, col)`.
+- It returns the first successfully solved board it finds, otherwise it returns an empty list `'()`.
+- **Logic:**
+    - For a given number `num` (from 1 to 9):
+        - If `is-safe(board, row, col, num)` is true:
+            - A `new_board` is created by placing `num` at `(row, col)` on a copy of the `board` (using `copy-board` and `set-element-2d`).
+            - A recursive call is made: `solve_recursive_internal(new_board)`.
+            - If this recursive call returns a non-empty list (a solved board), that solved board is immediately returned by this `try_numbers_for_cell` function.
+    - If trying all numbers from 1 to 9 does not result in a solved board, this function returns an empty list `'()`.
+```
+
+**Your generated Sigma-Lisp code (MUST only be the `solve-sudoku` function):**
+```lisp
+(defun solve_sudoku (board)
+  (defun solve_recursive_internal (current_board)
+    (let ((find_result (find-empty-cell current_board)))
+      (if (is-empty find_result)
+          (return current_board)
+          (let* ((row (get-element find_result 0))
+                 (col (get-element find_result 1)))
+            (loop for num from 1 to 9 do
+              (if (is-safe current_board row col num)
+                  (progn
+                    (let ((new_board (copy-board current_board)))
+                      (set-element-2d new_board row col num)
+                      (let ((solved_sub_board (solve_recursive_internal new_board)))
+                        (if (not (is-empty solved_sub_board))
+                            (return solved_sub_board))))))
+            (return '()) ; No solution from this path, backtrack
+          )))))
+
+  (let ((solved_board (solve_recursive_internal board)))
+    (return (json-dumps solved_board))
+  )
+)
+```
+
+---
+### **YOUR TASK**
+
+**Natural Language Description:**
+{natural_language_description}
+
+**Your generated Sigma-Lisp code (MUST only be the `solve-sudoku` function):**
+
+```lisp
+```

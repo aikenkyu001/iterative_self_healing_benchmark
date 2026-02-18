@@ -1,0 +1,9 @@
+(defun custom_bitmask_grouper (numbers bitmask)
+  (let ((zero_group '())
+        (non_zero_group '()))
+    (loop for num in numbers
+          do (if (== (bitwise_and num bitmask) 0)
+                 (append zero_group num)
+                 (append non_zero_group num)))
+    (let ((result_dict (dict "zero" zero_group "non_zero" non_zero_group)))
+      (json_dumps result_dict))))

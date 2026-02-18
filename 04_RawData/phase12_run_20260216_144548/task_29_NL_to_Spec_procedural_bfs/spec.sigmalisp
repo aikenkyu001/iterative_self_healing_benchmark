@@ -1,0 +1,25 @@
+(defun procedural-bfs (graph start-node)
+  (let ((visited (make-hash-map))
+        (queue (make-queue))
+        (result '()))
+    (if (not (has-key-hash-map graph start-node))
+        result
+      (set-hash-map-value visited start-node T)
+      (enqueue queue start-node)
+      (bfs-helper queue visited result graph))))
+
+(defun bfs-helper (queue visited result graph)
+  (if (is-empty-queue queue)
+      result
+    (let ((dequeue-result (dequeue queue))
+          (current-node (get dequeue-result 1))
+          (new-queue (get dequeue-result 0)))
+      (setq result (append result (list current-node)))
+      (loop for neighbor in (get-hash-map-value graph current-node '())
+        do
+         (if (not (has-key-hash-map visited neighbor))
+             (progn
+               (set-hash-map-value visited neighbor T)
+               (enqueue new-queue neighbor))
+          (setq queue new-queue))))
+    (bfs-helper queue visited result graph)))

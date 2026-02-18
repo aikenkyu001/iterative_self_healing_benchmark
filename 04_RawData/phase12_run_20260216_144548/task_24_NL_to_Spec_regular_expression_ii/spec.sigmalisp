@@ -1,0 +1,22 @@
+(defun regex-match (s p)
+  (let ((dp (make-2d-array (+ (len s) 1) (+ (len p) 1) nil))
+        (m (len s))
+        (n (len p)))
+    (set-2d-array dp 0 0 T) ; Initialize base case
+
+    (loop for j from 1 to n do
+      (if (= (get-char p (- j 1)) #\*)
+          (let ((dp-new (set-2d-array dp 0 j (get-2d-array dp 0 (- j 2)))))
+            (setf dp dp-new))))
+
+    (loop for i from 1 to m do
+      (loop for j from 1 to n do
+        (if (or (= (get-char p (- j 1)) (get-char s (- i 1))) (= (get-char p (- j 1)) #\.))
+            (setf dp-new (set-2d-array dp i j (get-2d-array dp (- i 1) (- j 1))))
+          (if (= (get-char p (- j 1)) #\*)
+              (let ((val1 (get-2d-array dp i (- j 2)))
+                    (val2 (and (or (= (get-char p (- j 2)) (get-char s (- i 1))) (= (get-char p (- j 2)) #\.))
+                               (get-2d-array dp (- i 1) j))))
+                (setf dp-new (or val1 val2)))
+            (setf dp-new (get-2d-array dp i j)))))
+    (get-2d-array dp m n)))

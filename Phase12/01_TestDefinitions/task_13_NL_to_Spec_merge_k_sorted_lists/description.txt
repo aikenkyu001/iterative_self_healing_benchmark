@@ -1,0 +1,15 @@
+The task is to implement a function that merges 'k' sorted lists into one single sorted list.
+
+The function, `merge_k_sorted_lists(lists)`, takes a list of 'k' lists, where each inner list is already sorted in ascending order.
+
+The goal is to efficiently merge all these lists into a single output list that is also sorted in ascending order.
+
+An efficient approach to this problem involves using a min-heap (or priority queue) to keep track of the smallest element across all 'k' lists at any given time.
+
+The process is as follows:
+1.  Initialize a min-heap and insert the first element from each of the 'k' lists.
+2.  Repeatedly extract the minimum element from the heap, add it to the result list.
+3.  After extracting an element from a list, insert the next element from that same list into the heap.
+4.  Continue this process until all elements from all lists have been processed.
+
+The function should handle edge cases, such as an empty input list or lists that are themselves empty.

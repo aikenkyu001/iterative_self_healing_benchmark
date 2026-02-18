@@ -1,0 +1,70 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for a Boggle solver into a complete, runnable Python file.
+
+The goal is to implement the function `boggle_solver(board, dictionary)` using a Trie and a recursive Depth-First Search (DFS).
+
+### **File Structure Template:**
+```python
+import json
+
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end_of_word = False
+
+class BoggleSolver:
+    def __init__(self, board, dictionary):
+        self.board = board
+        self.rows = len(board)
+        self.cols = len(board[0]) if self.rows > 0 else 0
+        self.root = TrieNode()
+        for word in dictionary:
+            self._insert_word(word)
+        self.result = set()
+
+    def _insert_word(self, word):
+        node = self.root
+        for char in word:
+            if char not in node.children:
+                node.children[char] = TrieNode()
+            node = node.children[char]
+        node.is_end_of_word = True
+
+    def _dfs(self, r, c, node, current_word, visited):
+        # Implementation of the recursive DFS logic goes here
+        
+    def solve(self):
+        # Implementation of the main solving logic goes here
+        
+        return list(self.result)
+
+def boggle_solver(board: list[list[str]], dictionary: list[str]) -> str:
+    solver = BoggleSolver(board, dictionary)
+    found_words = solver.solve()
+    return json.dumps(found_words)
+```
+
+### **Core Logic to Implement (inside the `_dfs` method):**
+
+1.  **Boundary & Visited Check:** If `r` or `c` are out of bounds, or `visited[r][c]` is `True`, return immediately.
+2.  **Prefix Check:** Get the character `char = self.board[r][c]`. If `char` is not in the current `node.children`, return.
+3.  **Recursive Step:**
+    *   Mark the current cell as visited: `visited[r][c] = True`.
+    *   Move to the next node in the Trie: `node = node.children[char]`.
+    *   Update the current word: `current_word += char`.
+    *   **Word Check:** If `node.is_end_of_word` is `True`, add `current_word` to `self.result`.
+    *   **Explore Neighbors:** For each of the 8 neighbors `(next_r, next_c)`:
+        *   Recursively call `self._dfs(next_r, next_c, node, current_word, visited)`.
+    *   **Backtrack:** Un-mark the current cell: `visited[r][c] = False`.
+
+### **Core Logic to Implement (inside the `solve` method):**
+
+1.  **Initialization:** Check if the board is empty. If so, return an empty list.
+2.  **Iterate and Search:**
+    *   Loop `r` from `0` to `self.rows - 1`.
+    *   Loop `c` from `0` to `self.cols - 1`.
+    *   For each cell `(r, c)`, create a new `visited` 2D array of booleans (all `False`), and start the DFS from this cell: `self._dfs(r, c, self.root, "", visited)`.
+3.  **Return:** Return the `self.result` converted to a list.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must be a complete Python file containing the necessary imports, the `TrieNode` class, the `BoggleSolver` class (with all methods implemented), and the `boggle_solver` wrapper function, as specified in the template.

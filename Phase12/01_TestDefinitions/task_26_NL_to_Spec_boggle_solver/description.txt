@@ -1,0 +1,28 @@
+The task is to implement a Boggle solver that finds all valid words in a given Boggle board, based on a provided dictionary.
+
+The function, `boggle_solver(board, dictionary)`, takes:
+- `board`: A 2D list of characters representing the Boggle grid.
+- `dictionary`: A list of valid words.
+
+### Lisp-Cognizant Algorithm (Trie + Recursive DFS):
+
+1.  **Build Trie:**
+    *   Initialize an empty Trie: `(let ((trie (make-trie))) ...)`
+    *   Loop through each `word` in the `dictionary`.
+    *   For each word, update the trie immutably: `(setq trie (insert-word-trie trie word))`.
+2.  **Recursive DFS Search:**
+    *   Initialize an empty list for found words, e.g., `found-words`.
+    *   Iterate through each cell `(r, c)` of the `board` to start a DFS from that point.
+    *   For each starting cell, call a recursive helper function, e.g., `(find-words-from board r c trie (make-boolean-array rows cols nil) "" found-words)`.
+    *   The `find-words-from` helper function would have a signature like `(find-words-from board row col trie-node visited-board current-word found-words)`.
+3.  **`find-words-from` Helper Function Logic:**
+    *   **Boundary & Visited Check:** If `(r, c)` is out of bounds or already visited, return `found-words`.
+    *   **Prefix Check:** Get the character `c = (get-2d-array board r c)`. `current-word-new = (concat current-word c)`. Check if `current-word-new` is a valid prefix in the Trie: `(has-prefix-trie trie current-word-new)`. If not, return `found-words`.
+    *   **Mark Visited:** Create a new `visited-board` with the current cell marked as visited: `visited-board-new = (set-2d-array visited-board r c T)`.
+    *   **Word Check:** If `current-word-new` is a complete word in the Trie (`(is-word-trie trie current-word-new)`), add it to a new `found-words` list.
+    *   **Recursive Step:** For each of the 8 neighbors `(next-r, next-c)` of `(r, c)`:
+        *   Recursively call `find-words-from` with the updated state: `(find-words-from board next-r next-c ... visited-board-new current-word-new found-words-after-check)`.
+        *   The returned `found-words` list from each recursive call must be passed to the next one to accumulate results.
+4.  **Collect and Return Results:**
+    *   The final `found-words` list, after all starting cells have been explored, will contain all unique words. The use of a set-like data structure (or post-processing to get unique elements) is implicitly handled by careful additions to the `found-words` list.
+    *   Return the list as a JSON string.

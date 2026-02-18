@@ -1,0 +1,39 @@
+The task is to implement a function that finds the smallest substring in a given string `s` which contains all the characters of another given string `t`. The function, `min_window(s, t)`, takes two strings: `s` (the main string) and `t` (the target string). It returns the minimum window substring of `s` that contains all characters from `t`. If no such window exists, it returns an empty string.
+
+This problem is typically solved using a sliding window approach combined with hash maps to count character frequencies. **When implementing in Sigma-Lisp, always remember that data structures are immutable. Functions that "update" a hash map or list should return a NEW, updated data structure.**
+
+### INPUT:
+- `s`: The main string in which to search for the window.
+- `t`: The target string whose characters must be present in the window.
+
+### OUTPUT:
+- A JSON string representing the minimum window substring of `s` that contains all the characters from `t` (including duplicates, if any). If no such window exists, return an empty JSON string (`""`).
+
+### Lisp-Cognizant Algorithm (Functional Sliding Window with Hash Maps):
+
+1.  **`t_counts` Initialization:**
+    *   Create `t_counts` (a hash map) to store the frequency of each character in `t`. Iterate through `t`, and for each character, use `inc-hash-map-value` to update `t_counts` immutably.
+2.  **`min_window_loop` Function (Recursive/Iterative Sliding Window):**
+    *   Define a recursive helper function, e.g., `(min-window-loop l r window_counts formed_chars min_len min_start_idx)`
+    *   **Base Case:** If `r` reaches `(str-len s)`, return `min_len` and `min_start_idx`.
+    *   **Expand Window (Right Pointer `r`):**
+        *   Get `char_r = (get-char s r)`.
+        *   `window_counts_new = (inc-hash-map-value window_counts char_r)`.
+        *   `formed_chars_new = formed_chars`.
+        *   If `(has-key-hash-map t_counts char_r)` AND `(get-hash-map-value window_counts_new char_r 0)` equals `(get-hash-map-value t_counts char_r 0)`, then `formed_chars_new = (+ formed_chars_new 1)`.
+    *   **Contract Window (Left Pointer `l` - Inner Loop/Recursion):**
+        *   Define another helper or an inner loop/recursion to handle window contraction.
+        *   **Condition:** While `formed_chars_new` equals `(len (get-all-keys-hash-map t_counts))` (assuming a conceptual function `get-all-keys-hash-map` or derived as `len t` for unique chars, which is typical for simple cases):
+            *   **Update Minimum:** If `(< (- r l) min_len)`, update `min_len` and `min_start_idx`.
+            *   Get `char_l = (get-char s l)`.
+            *   `window_counts_next = (dec-hash-map-value window_counts_new char_l)`.
+            *   `formed_chars_next = formed_chars_new`.
+            *   If `(has-key-hash-map t_counts char_l)` AND `(< (get-hash-map-value window_counts_next char_l 0) (get-hash-map-value t_counts char_l 0))`, then `formed_chars_next = (- formed_chars_next 1)`.
+            *   `l_next = (+ l 1)`.
+            *   Continue contracting recursively with `l_next`, `window_counts_next`, `formed_chars_next`.
+    *   **Recursive Call:** After potentially contracting the window, call `(min-window-loop l_final (+ r 1) window_counts_final formed_chars_final min_len_final min_start_idx_final)`.
+3.  **Main Function `min-window`:**
+    *   Call `t_counts` initialization.
+    *   Start `min-window-loop` with initial state (`l=0, r=0, empty-hash-map, 0, infinity, 0`).
+    *   After the loop returns the final `min_len` and `min_start_idx`, extract the substring using `str-sub`.
+    *   Return the result as a JSON string (`json-dumps`).

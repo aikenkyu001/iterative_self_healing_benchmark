@@ -1,0 +1,36 @@
+(defun full_justify (words max_width)
+  (let ((result_lines '()) ; initialization for the result list
+        (current_line_words '()) ; initialize current line words and length
+        (current_line_length 0))
+    (loop for word in words do
+      (cond ((> (+ current_line_length (len word) (len current_line_words)) max_width)
+             (progn
+               (if (> (len current_line_words) 1)
+                   (let ((spaces_to_distribute (- max_width current_line_length))
+                         (number_of_gaps (- (len current-line-words) 1)))
+                     (cond ((= number_of_gaps 0)
+                            (setq line (concatenate-to-string word (repeat-string spaces_to_distribute " "))))
+                              ((> number-of-gaps 0)
+                               (let ((base_spaces_per_gap (/ spaces-to-distribute number-of-gaps))
+                                     (extra_spaces_to_distribute (% spaces-to-distribute number-of-gaps)))
+                                 (setq line
+                                       (loop for i from 1 to number-of-gaps do
+                                         (concatenate-to-string word " "
+                                                                  (repeat-string (+ base_spaces-per-gap 1) " ")
+                                                                  (when (< extra_spaces-to-distribute 0)
+                                                                    (-1- extra-spaces-to-distribute)))
+                                         finally (return (concatenate-to-string word " "
+                                                                              (repeat-string base_spaces_per_gap " ")
+                                                                              (when (> extra_spaces_to_distribute 0)
+                                                                                (+ extra-spaces-to-distribute))))
+                                       ))
+                             )
+                   )
+                 (setq result_lines (append result-lines (list line)))
+                 (setq current_line_words '())
+                 (setq current_line_length 0))
+               )
+               (else
+                (setq current_line_words (append current_line_words (list word)))
+                (setq current_line_length (+ current_line_length (len word)))))
+      finally (return (json-encode-list result_lines))))

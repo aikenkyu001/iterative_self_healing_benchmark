@@ -1,0 +1,58 @@
+**1. High-Level Summary**
+*   **Function:** permute_unique
+*   **Purpose:** 重複を含む可能性のある数値リストのすべての一意な順列を生成します。
+
+**2. Signature**
+*   **Inputs:**
+    *   `nums` (List of Numbers): 重複を含む可能性のある数値のリスト。
+*   **Output:**
+    *   `type`: (String)
+    *   `description`: 各内部リストが一意な順列である、数値リストのリストを表すJSON形式の文字列。
+
+**3. Required Helper Functions (Conceptual)**
+*   このタスクを解決するために、以下の概念的なヘルパー関数を使用してください。
+    *   `len (list)`: リストの長さを取得します。
+    *   `get (list index)`: インデックスを指定してリストの要素を取得します。
+    *   `setq (location new-value)`: 指定された位置の値を更新します。
+    *   `append-to-list (list item)`: リストにアイテムを追加します。
+    *   `remove-last (list)`: リストの最後の要素を削除して新しいリストを返します。
+    *   `copy-list (list)`: リストのディープコピーを作成します。
+    *   `sort (list)`: リストを昇順にソートします。
+    *   `make-boolean-list (size initial-value)`: 指定されたサイズのブール値のリストを作成します。
+    *   `json-dumps (data)`: リストのリストをJSON形式の文字列にエンコードします。
+    *   `T` and `nil`: 論理値。
+
+**4. Logic Flow (using Lisp concepts)**
+
+a. **Main Function (`permute_unique`):**
+   *   **Establish Main Variables (`let*` block):**
+       *   `results`: 空のリスト `'()` に初期化します。
+       *   `current_permutation`: 空のリスト `'()` に初期化します。
+       *   `sorted_nums`: `nums` リストに `(sort nums)` を適用して作成します。
+       *   `used`: `(make-boolean-list (len sorted_nums) nil)` に初期化します。
+
+b. **Recursive Helper Function (`backtrack`):**
+   *   **Signature:** `(defun backtrack (index))`
+   *   **Base Case (`if (= index (len sorted_nums))`):**
+       *   **もし** `index` が `(len sorted_nums)` に等しいならば:
+           *   `(append-to-list results (copy-list current_permutation))` を実行します。
+           *   `return nil` (またはLispの慣例に従って暗黙的に)。
+   *   **Recursive Step (`loop for i from 0 to (- (len sorted_nums) 1)`):**
+       *   `i` を `0` から `(- (len sorted_nums) 1)` までループします。
+           *   **Skip Conditions (`if (or (get used i) (and (> i 0) (= (get sorted_nums i) (get sorted_nums (- i 1))) (not (get used (- i 1)))))`):**
+               *   **もし** `(get used i)` が `T` ならば、次のイテレーションに進みます。
+               *   **もし** `(> i 0)` かつ `(= (get sorted_nums i) (get sorted_nums (- i 1)))` かつ `(not (get used (- i 1)))` ならば、次のイテレーションに進みます（重複を避けるため）。
+           *   **Choose (`progn`):**
+               *   `(append-to-list current_permutation (get sorted_nums i))` を実行します。
+               *   `(setq (get used i) T)` を実行します。
+           *   **Explore:**
+               *   `(backtrack (+ index 1))` を再帰的に呼び出します。
+           *   **Unchoose (Backtrack) (`progn`):**
+               *   `(setq current_permutation (remove-last current_permutation))` を実行します。
+               *   `(setq (get used i) nil)` を実行します。
+
+c. **Start Backtracking:**
+   *   `(backtrack 0)` を呼び出します。
+
+d. **Final Return Value:**
+   *   `(json-dumps results)` の結果を返します。

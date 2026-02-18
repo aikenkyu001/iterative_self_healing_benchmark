@@ -1,0 +1,54 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for a functional Breadth-First Search (BFS) into a complete, runnable Python file.
+
+The goal is to implement the `procedural_bfs(graph, start_node)` function. While the Lisp specification uses immutable operations (returning new queues and visited sets), the Python implementation should leverage Python's capabilities for efficient queue (`collections.deque`) and set (`set`) manipulation.
+
+### **File Structure Template:**
+```python
+import json
+from collections import deque
+
+def procedural_bfs(graph: dict, start_node: any) -> str:
+    if start_node not in graph and len(graph) > 0:
+        return json.dumps([]) # Return empty if start_node is not in graph but graph is not empty
+
+    # Initialization
+    visited = set()
+    queue = deque()
+    result = []
+
+    if start_node in graph: # Only proceed if start_node is valid
+        # Add the start_node to the queue and visited set
+        queue.append(start_node)
+        visited.add(start_node)
+
+        # Traversal
+        while queue:
+            current_node = queue.popleft()
+            result.append(current_node)
+
+            for neighbor in graph.get(current_node, []):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+    
+    return json.dumps(result)
+```
+
+### **Core Logic to Implement (within `procedural_bfs`):**
+
+The template already provides a correct imperative implementation of BFS. Ensure the Python code generated strictly adheres to this structure.
+Specifically:
+1.  **Initialization:** Initialize an empty `visited` set, an empty `deque` for the queue, and an empty `result` list. Handle the edge case where `start_node` might not be in the graph.
+2.  **Initial State Setup:** If `start_node` is valid, add it to both the `queue` and `visited` set.
+3.  **Traversal Loop:** Implement a `while queue:` loop.
+    *   `popleft` the `current_node`.
+    *   `append` `current_node` to `result`.
+    *   Iterate `for neighbor in graph.get(current_node, [])`.
+    *   Check `if neighbor not in visited:`.
+    *   `add` `neighbor` to `visited`.
+    *   `append` `neighbor` to `queue`.
+4.  **Return:** `json.dumps(result)`.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must be a complete Python file containing the necessary imports and the `procedural_bfs` function as specified in the template, with all core logic fully implemented based on the detailed explanation.

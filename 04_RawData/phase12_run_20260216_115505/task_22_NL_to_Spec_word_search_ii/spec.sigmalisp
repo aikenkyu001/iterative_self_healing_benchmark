@@ -1,0 +1,56 @@
+(defun word_search_ii (board words)
+  (let ((found_words '())
+        (trie-root (build-trie words)))
+    (let ((num-rows (length board))
+          (num-cols (length (car board))))
+      (loop for row from 0 below num-rows
+            for col from 0 below num-cols
+            do (dfs row col trie-root (build-path board row col) found_words)))
+      found_words)))
+
+(defun build-trie (words)
+  (let ((trie-root (make-trie-node)))
+    (loop for word in words
+          do (insert-word-into-trie trie-root word))
+    trie-root))
+
+(defun make-trie-node ()
+  (set-hash-map-value (make-hash-map) '#is-word nil))
+
+(defun insert-word-into-trie (trie root word)
+  (let ((current-node trie))
+    (loop for char in word
+          do (let ((child (trie-get-child current-node char)))
+              (if (null child)
+                  (set-hash-map-value current-node char (make-trie-node)))
+              (setf current-node (trie-get-child current-node char)))))
+    (trie-mark-as-word current-node)))
+
+(defun dfs (row col current-trie-node current-path found-words)
+  (let ((board (nth row board)))
+    (if (not (and (>= row 0) (>= col 0) (<= row (1- num-rows)) (<= col (1- num-cols))))
+        (return-from dfs))
+    (let ((char (nth col (nth row board)))))
+      (if (not (trie-has-child current-trie-node char))
+          (return-from dfs))
+      (let ((next-trie-node (trie-get-child current-trie-node char)))
+        (if (trie-is-word next-trie-node)
+            (setf found-words (cons current-path found-words))
+            (setf (trie-get-child next-trie-node '#is-word) nil)))
+        (if (not (mark-cell-as-visited board row col))
+            (error "Cannot visit cell again")
+            (setf (nth col (nth row board)) '#))
+        (let ((neighbors '(
+                               (1+ row) col
+                               (1- row) col
+                               row (1+ col)
+                               row (1- col))))
+          (loop for neighbor in neighbors
+                do (dfs neighbor row col current-path found-words))))
+        (unmark-cell-as-visited board row col))))))
+
+(defun mark-cell-as-visited (board row col)
+  (setf (nth col (nth row board)) '#))
+
+(defun unmark-cell-as-visited (board row col)
+  (setf (nth col (nth row board)) (nth col (nth row board)))))

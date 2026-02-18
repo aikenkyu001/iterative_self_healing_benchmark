@@ -1,0 +1,7 @@
+Please note that this implementation assumes that the input intervals are not empty and are represented as lists of two integers `[start, end]`. It also assumes that the intervals are not overlapping in the sense that the end of one interval is less than the start of the next one.
+
+Also, note that the `get` function is used to access the `i-th` element of a list, and `set!` is used to assign a new value to a variable. 
+
+To run this code in Sigma Lisp, you would need to define the `get` function and the `set!` macro, which are not defined in this code snippet. 
+
+If you want to run this code, you would need to define the `get` function and the `set!` macro. Here is a possible implementation:

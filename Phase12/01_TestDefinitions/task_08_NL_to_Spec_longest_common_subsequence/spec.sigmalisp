@@ -1,0 +1,25 @@
+(defun longest_common_subsequence (text1 text2)
+  (let ((m (len text1)) (n (len text2)))
+    (let ((dp (make-2d-list (+ m 1) (+ n 1) 0))) ; Conceptual: make a (m+1)x(n+1) 2D list initialized with 0
+      (loop for i from 1 to m do
+        (loop for j from 1 to n do
+          (if (char-eq (char-at text1 (- i 1)) (char-at text2 (- j 1)))
+            (set-element-2d dp i j (+ 1 (get-element-2d dp (- i 1) (- j 1)))) ; Conceptual set/get for 2D list
+            (set-element-2d dp i j (max (get-element-2d dp (- i 1) j) (get-element-2d dp i (- j 1))))
+          )
+        )
+      )
+      (return (json-dumps (get-element-2d dp m n)))
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun make-2d-list (rows cols initial_value) ()) ; Creates and initializes a 2D list
+(defun get-element-2d (matrix row col) ()) ; Gets element from 2D list
+(defun set-element-2d (matrix row col value) ()) ; Sets element in 2D list (conceptual mutation)
+
+(defun char-at (string index) ()) ; Returns character at index
+(defun char-eq (char1 char2) ()) ; Returns True if char1 == char2

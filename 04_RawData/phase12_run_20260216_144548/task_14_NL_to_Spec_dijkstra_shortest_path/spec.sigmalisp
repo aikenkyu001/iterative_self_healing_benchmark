@@ -1,0 +1,76 @@
+Here is the generated Sigma-Lisp specification based on the task description:
+
+```sigma-lisp
+(defun dijkstra_shortest_path (num_nodes edges start_node)
+  (let ((distances (make-array num_nodes :initial-element infinity))
+        (visited '()))
+    (setf (aref distances start_node) 0)
+
+    (loop until (= (length visited) num_nodes) do
+      (let* ((current-node (find-min-unclosed-distance nodes visited distances))
+             (neighbors (loop for edge in edges
+                              when (and (< (length visited) num_nodes)
+                                        (equal current-node (car edge)))
+                                collect (cadr edge))))
+        (dolist (neighbor neighbors)
+          (let ((distance (aref distances neighbor) + 1)))
+            (if (> distance (aref distances neighbor))
+              (setf (aref distances neighbor) distance))))))
+
+(defun find-min-unclosed-distance (nodes visited distances)
+  (let* ((min-distance infinity)
+         (min-node nil))
+    (loop for node across nodes do
+      (when (and (< (length visited) num_nodes)
+                 (null (find node visited)))
+        (let ((distance (aref distances node)))
+          (if (> distance min-distance)
+            (progn (setf min-distance distance)
+                   (setf min-node node))))))
+    min-node))
+
+(defun make-array (size &optional initial-element)
+  (list* initial-element (make-list size :initial-element initial-element)))
+
+(defun find-min-unclosed-distance (nodes visited distances)
+  (let* ((min-distance infinity)
+         (min-node nil))
+    (loop for node across nodes do
+      (when (and (< (length visited) num_nodes)
+                 (null (find node visited)))
+        (let ((distance (aref distances node)))
+          (if (> distance min-distance)
+            (progn (setf min-distance distance)
+                   (setf min-node node))))))
+    min-node))
+
+(defun dijkstra_shortest_path (num_nodes edges start_node)
+  (let ((distances (make-array num_nodes :initial-element infinity))
+        (visited '()))
+    (setf (aref distances start_node) 0)
+
+    (loop until (= (length visited) num_nodes) do
+      (let* ((current-node (find-min-unclosed-distance nodes visited distances))
+             (neighbors (loop for edge in edges
+                              when (and (< (length visited) num_nodes)
+                                        (equal current-node (car edge)))
+                                collect (cadr edge))))
+        (dolist (neighbor neighbors)
+          (let ((distance (aref distances neighbor) + 1)))
+            (if (> distance (aref distances neighbor))
+              (setf (aref distances neighbor) distance))))))
+
+(defun find-min-unclosed-distance (nodes visited distances)
+  (let* ((min-distance infinity)
+         (min-node nil))
+    (loop for node across nodes do
+      (when (and (< (length visited) num_nodes)
+                 (null (find node visited)))
+        (let ((distance (aref distances node)))
+          (if (> distance min-distance)
+            (progn (setf min-distance distance)
+                   (setf min-node node))))))
+    min-node))
+```
+
+This Sigma-Lisp specification implements Dijkstra's algorithm for finding the shortest paths from a single source node to all other nodes in a weighted, directed graph.

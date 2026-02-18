@@ -1,0 +1,40 @@
+(defun optimal_bst_cost (keys freq)
+  (let ((n (len keys)))
+    (when (null n) (error "Invalid input: `keys` list is empty"))
+    (when (> (length freq) n) (error "Invalid input: frequency list has more than `n+1` elements"))
+    
+    (defconstant infinity (expt 10 9)) ; A large number representing infinity
+    
+    (let ((cost (make-2d-array (+ n 2) (+ n 1) 0.0))) ; Initialize cost table
+      (loop for i from 0 to n do
+        (loop for j from 0 to n do
+          (when (= i (+ j 2)) (setf (get-2d-array cost (+ i 1) (+ j 1)) (json-encode-float (- dummy_freq i)))))
+        
+      (loop for length from 1 to n do
+        (let ((i 0) (j nil))
+          (when (> length 1)
+            (setf j (+ i length - 1)))
+            
+          (when (< length 2)
+            (error "Invalid subproblem: Length `length` is less than 2"))
+            
+          (loop for r from i to j do
+            (let ((current_cost (+ (get-2d-array cost (+ i 1) r) (get-2d-array cost (+ r 2) (+ j 1)))))
+              (when (< current_cost (get-2d-array cost (+ i 1) (+ j 1)))
+                (setf (get-2d-array cost (+ i 1) (+ j 1)) current_cost))
+            )
+            
+          (setf (get-2d-array cost (+ i 1) (+ j 1)) (+ (get-2d-array cost (+ i 1) (+ j 1)) w))))
+      
+    (json-encode-float (get-2d-array cost 1 n))))
+
+(defun sum-range (list start end)
+  (let ((sum 0.0))
+    (loop for x in (sublist list start (+ end 1)) do
+      (setf sum (+ sum x)))
+    sum))
+
+(defun json-encode-float (number)
+  (format nil "~F" number))
+
+(defconstant dummy_freq '(1.0 2.0 3.0))

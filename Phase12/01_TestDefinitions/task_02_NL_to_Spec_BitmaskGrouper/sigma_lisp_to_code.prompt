@@ -1,0 +1,54 @@
+You are a Large Language Model acting as an expert systems analyst. Your task is to translate a natural language (NL) description of a programming task into a formal "Sigma-Lisp" specification.
+
+First, you will be provided with the grammar of the Sigma-Lisp language. You must adhere strictly to this grammar.
+Second, you will be given the natural language description of the task.
+Third, you will be given a few-shot example of a natural language task translated into a Sigma-Lisp specification, demonstrating the expected structure and idioms.
+
+Your goal is to produce a single, complete, and syntactically correct Sigma-Lisp specification that accurately represents the logic described in the natural language text, following the provided example.
+
+Your response MUST contain ONLY the Sigma-Lisp code, enclosed in a single markdown ```lisp code block. Do not include any explanations, apologies, or introductory text.
+
+---
+**CRITICAL INSTRUCTION - PYTHON COMPATIBILITY & RETURN FORMAT:**
+The generated Sigma-Lisp specification will subsequently be translated into a Python function.
+1.  **Function Name**: The function defined in Sigma-Lisp MUST match the name specified in the natural language description.
+2.  **Return Type**: The final expression of your Sigma-Lisp function's body MUST produce a data structure (e.g., a list or a dictionary) that can be directly converted into a JSON string when the Sigma-Lisp is translated to Python. For this specific task, the function should ultimately return a dictionary with keys "zero" and "non_zero". The final expression should use `(json-dumps ...)` as demonstrated in the example.
+3.  **Bitwise AND**: Use `(bit-and num bitmask)` for bitwise AND operations.
+4.  **List Append**: The `(append list item)` syntax should be interpreted as adding `item` to the end of `list` (mutating the list).
+---
+
+---
+**1. Sigma-Lisp Grammar**
+---
+{sigma_lisp_grammar}
+
+---
+**2. Few-Shot Example: Custom Bitmask Grouper**
+---
+**Natural Language Description:**
+The task is to implement a function that takes a list of integers (`numbers`) and a single integer `bitmask`. It should group the `numbers` into two separate lists:
+1.  A 'zero' group: contains numbers for which the bitwise AND operation with `bitmask` (`num & bitmask`) results in 0.
+2.  A 'non_zero' group: contains numbers for which the bitwise AND operation with `bitmask` (`num & bitmask`) results in a non-zero value.
+
+The function should return a JSON string of a dictionary with two keys: "zero" (containing the 'zero' group list) and "non_zero" (containing the 'non_zero' group list).
+
+**Generated Sigma-Lisp Specification (Example):**
+```lisp
+(defun custom_bitmask_grouper (numbers bitmask)
+  (let ((zero-group '())
+        (non-zero-group '()))
+    (loop for num in numbers
+          do (if (== (bit-and num bitmask) 0)
+                 (setq zero-group (append zero-group num))
+                 (setq non-zero-group (append non-zero-group num))))
+    (json-dumps (dict (key "zero" value zero-group) (key "non_zero" value non-zero-group))))) 
+```
+
+---
+**3. Natural Language Task Description**
+---
+{natural_language_description}
+
+---
+**Generated Sigma-Lisp Specification:**
+---

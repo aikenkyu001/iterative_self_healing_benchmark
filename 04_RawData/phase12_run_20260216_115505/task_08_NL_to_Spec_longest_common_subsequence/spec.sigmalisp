@@ -1,0 +1,15 @@
+(defun longest_common_subsequence (text1 text2)
+  (let ((rows (make-boolean-array (str-len text1) (str-len text2) 0)))
+    (loop for i from 0 below (str-len text1) do
+      (loop for j from 0 below (str-len text2) do
+        (if (== (str-get text1 i) (str-get text2 j))
+            (set-list-element rows i j 1))))
+    (let ((max-length 0))
+      (loop for i from 0 below (str-len text1) do
+        (loop for j from 0 below (str-len text2) do
+          (if (> (get-2d-array rows i j) max-length)
+              (setq max-length (get-2d-array rows i j)))))
+      max-length)))
+
+(defun json-encode-number (number)
+  (format nil "~F" number))

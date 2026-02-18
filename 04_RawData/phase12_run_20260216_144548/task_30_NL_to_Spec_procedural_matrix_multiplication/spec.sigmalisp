@@ -1,0 +1,26 @@
+(defun procedural-matrix-multiplication (matrix-a matrix-b)
+  ; Dimension compatibility check
+  (let ((rows-a (len matrix-a)) (cols-a (len (get matrix-a 0)))
+        (rows-b (len matrix-b)) (cols-b (len (get matrix-b 0))))
+    (if (= cols-a rows-b)
+      ; Initialize result matrix
+      (let ((result-matrix (make-2d-array rows-a cols-b 0)))
+        ; Element calculation (using nested loops)
+        (loop for i from 0 to (- rows-a 1) do
+          (loop for j from 0 to (- cols-b 1) do
+            ; Dot product calculation
+            (let ((dot-product-sum 0))
+              (loop for k from 0 to (- cols-a 1) do
+                (setq dot-product-sum (+ dot-product-sum (* (get-2d-array matrix-a i k)
+                                                            (get-2d-array matrix-b k j)))))
+              ; Update result matrix (Immutably)
+              (setq result-matrix (set-2d-array result-matrix i j dot-product-sum)))
+          )
+        ; Return result
+        (json-dumps result-matrix))
+      "Error: Incompatible dimensions for matrix multiplication")))
+
+
+(defun json-dumps (data)
+  ; Placeholder for JSON conversion
+  (format nil "~S" data))

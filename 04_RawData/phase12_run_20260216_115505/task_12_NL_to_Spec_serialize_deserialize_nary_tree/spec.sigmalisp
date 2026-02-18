@@ -1,0 +1,13 @@
+(defun serialize_nary_tree (root)
+  (if (null root)
+      '() ; Handle empty tree
+      (let ((queue (list root))) ; Initialize queue
+        (let ((result '())) ; Initialize result list
+          (loop while queue do ; Loop while queue is not empty
+            (let ((node (car queue))) ; Dequeue a node
+              (push (princ-to-string (node-val node)) result) ; Append node value
+              (push (princ-to-string (length (node-children node))) result) ; Append number of children
+              (dolist (child (node-children node)) ; Enqueue each child
+                (push child queue)))
+            (pop queue))) ; Dequeue node
+          result))) ; Return populated result list

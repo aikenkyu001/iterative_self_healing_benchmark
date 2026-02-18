@@ -1,0 +1,11 @@
+(defun procedural-quicksort (items)
+  (if (or (null items) (= (len items) 1))
+      items
+      (let ((pivot (get items (1- (len items))))) ; Select pivot as the last element of the list
+        (let ((less-than-pivot (filter (lambda (x) (< x pivot)) items))) ; Partition less than pivot
+          (let ((greater-than-pivot (filter (lambda (x) (>= x pivot)) items))) ; Partition greater than or equal to pivot
+            (append (procedural-quicksort less-than-pivot) ; Recursively sort less-than-pivot
+                    (list pivot) ; Add pivot to the sorted list
+                    (procedural-quicksort greater-than-pivot)))))))) ; Recursively sort greater-than-pivot
+
+  (json-dumps items)) ; Return the sorted list as a JSON string

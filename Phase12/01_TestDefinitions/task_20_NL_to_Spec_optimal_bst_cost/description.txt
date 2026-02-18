@@ -1,0 +1,50 @@
+This task is to implement the Optimal Binary Search Tree algorithm using dynamic programming.
+
+The function must be named `optimal_bst_cost`.
+
+### INPUT:
+- `keys`: A list of n sorted keys. (This is mostly for context, the probabilities are the primary input).
+- `freq`: A list of n frequencies (or probabilities) corresponding to each key in `keys`.
+- `dummy_freq`: A list of n+1 frequencies (or probabilities) for the dummy keys between the actual keys.
+
+### OUTPUT:
+- A JSON string representing a single floating-point number, which is the minimum cost of the optimal binary search tree.
+
+### Lisp-Cognizant NL Specification:
+
+This section outlines the required logic in a way that is cognizant of the Sigma-Lisp structure we are targeting. The LLM should use this as the primary guide for generating the `.sigmalisp` file.
+
+**Required Conceptual Helper Functions (to be defined in `sigma_lisp_grammar.prompt`):**
+- `(len list)`: Returns the length of a list.
+- `(get list index)`: Gets an element at a specific index.
+- `(json-encode-float number)`: Encodes a float into a JSON string.
+- `(infinity)`: Represents the floating-point infinity value.
+- `(make-2d-array rows cols initial_value)`: Creates a 2D array (list of lists).
+- `(get-2d-array array row col)`: Gets a value from a 2D array.
+- `(set-2d-array array row col value)`: Sets a value in a 2D array.
+- `(sum-range list start end)`: Sums elements of a list from `start` to `end` (inclusive).
+
+**Processing Flow:**
+
+1.  **Initialization:**
+    -   Get the number of keys `n` from the length of the `freq` list.
+    -   Create a 2D array `cost` of size `(n+2) x (n+1)` and initialize all its cells to `0.0`. This table will store the cost of optimal BSTs for subproblems.
+
+2.  **Base Case (Cost for a single dummy key):**
+    -   Use a `loop` from `i = 0` to `n` (inclusive).
+    -   Inside the loop, set `cost[i+1][i]` to the value of `dummy_freq[i]`. This represents the cost of a subtree with only a dummy key.
+
+3.  **Main DP Loop (Build up solutions for longer key sequences):**
+    -   Use a `loop` for `length` from `1` to `n` (inclusive). `length` is the number of keys in the current subproblem.
+    -   Inside this loop, use another `loop` for `i` from `0` to `n-length` (inclusive). `i` is the starting index of the keys.
+    -   Calculate the ending index `j = i + length - 1`.
+    -   Initialize `cost[i+1][j+1]` to `infinity`.
+    -   Calculate `w`, the sum of frequencies for the current range: `(+ (sum-range freq i j) (sum-range dummy_freq i (+ j 1)))`.
+    -   Use an inner `loop` for `r` from `i` to `j` (inclusive). `r` is the root of the current sub-tree.
+        -   Calculate the total cost for this root choice: `current_cost = (+ (get-2d-array cost (+ i 1) r) (get-2d-array cost (+ r 2) (+ j 1)))`.
+        -   If `current_cost` is less than `(get-2d-array cost (+ i 1) (+ j 1))`, update `cost` table: `(set-2d-array cost (+ i 1) (+ j 1) current_cost)`.
+    -   After the `r` loop, add the sum of frequencies `w` to the final `cost` table: `(set-2d-array cost (+ i 1) (+ j 1) (+ (get-2d-array cost (+ i 1) (+ j 1)) w))`.
+
+4.  **Final Result:**
+    -   The final answer is the value at `(get-2d-array cost 1 n)`.
+    -   Return this value encoded as a JSON string using `(json-encode-float ...)`.

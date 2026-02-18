@@ -1,0 +1,28 @@
+sigma-lisp
+(defun procedural-quicksort (items)
+  "Sorts a list of items using the quicksort algorithm.  Returns the sorted list as a JSON string."
+  (cond
+    ((or (null items) (1= (len items) 1))
+     (json-encode-list items)) ; Base case: return as JSON
+    (t
+     (let* ((pivot (get items (1- (len items)))) ; Pick pivot (last element)
+            (less-than-pivot (make-list))
+            (greater-than-pivot (make-list))
+            (partitioned-items (make-list)) ; To store result of partition
+
+             ; Partition items - this creates a new list state for each comparison
+             (loop for item in (sublist items 0 (1- (len items)))) do
+               (cond
+                 ((< item pivot)
+                  (push item less-than-pivot)) ; Push to new list
+                 (t ; >= pivot
+                  (push item greater-than-pivot))))
+
+             (let* ((sorted-less (procedural-quicksort less-than-pivot)) ; Recurse on less-than
+                    (sorted-greater (procedural-quicksort greater-than-pivot))) ; Recurse on greater-than
+               (json-encode-list (append sorted-less (json-encode-list (list pivot)) sorted-greater))))))) ; Combine results.  Encode pivot as list.
+
+(defun json-encode-list (lst)
+  ; Placeholder for actual JSON encoding.  Would involve converting Lisp list
+  ; to a JSON string representation.
+  (format nil "[~{~A~^ ~}]" lst)) ; Placeholder

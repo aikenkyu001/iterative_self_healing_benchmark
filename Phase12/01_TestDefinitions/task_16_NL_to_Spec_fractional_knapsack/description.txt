@@ -1,0 +1,49 @@
+**1. High-Level Summary**
+*   **Function:** fractional_knapsack
+*   **Purpose:** 貪欲法を用いて、与えられた容量のナップサックに入れることができるアイテムの最大合計価値を計算します。アイテムは分数で取得できます。
+
+**2. Signature**
+*   **Inputs:**
+    *   `weights` (List of Numbers): 各アイテムの重さのリスト。
+    *   `values` (List of Numbers): 各アイテムの価値のリスト。
+    *   `capacity` (Number): ナップサックの最大容量。
+*   **Output:**
+    *   `type`: (String)
+    *   `description`: 計算された最大合計価値（浮動小数点数）をJSON形式の文字列にしたもの。
+
+**3. Required Helper Functions (Conceptual)**
+*   このタスクを解決するために、以下の概念的なヘルパー関数を使用してください。
+    *   `make-item (weight value)`: アイテム構造体 `(weight value ratio)` を作成します。
+    *   `get-item-weight (item)`: アイテムから重さを取得します。
+    *   `get-item-value (item)`: アイテムから価値を取得します。
+    *   `get-item-ratio (item)`: アイテムから比率を取得します。
+    *   `sort-items-by-ratio-desc (items)`: アイテムのリストを比率の降順でソートします。
+    *   `json-encode-float (number)`: 数値をJSON形式の文字列にエンコードします。
+    *   `len (list)`: リストの長さを取得します。
+    *   `get (list index)`: インデックスを指定してリストの要素を取得します。
+
+**4. Logic Flow (using Lisp concepts)**
+
+a. **Establish Local Variables (`let*` block):**
+   *   `items`: `0` から `(len weights) - 1` までのインデックス `i` で**ループ**し、各 `i` に対して `(make-item (get weights i) (get values i))` を実行した結果を**収集 (collect)** してリストを作成します。
+   *   `sorted-items`: `items` リストに `(sort-items-by-ratio-desc)` を適用して作成します。
+   *   `total-value`: `0.0` に初期化します。
+   *   `current-capacity`: 入力の `capacity` に初期化します。
+
+b. **Main Processing Loop (`loop` through `sorted-items`):**
+   *   `sorted-items` の各 `item` に対してループ処理を行います。
+       *   **Define loop variables:**
+           *   `weight`: `(get-item-weight item)` から取得します。
+           *   `value`: `(get-item-value item)` から取得します。
+       *   **Termination Condition:** `(<= current-capacity 0.0)` の場合、ループを**中断 (break)** します。
+       *   **Conditional Logic (`if`):**
+           *   **もし** `(<= weight current-capacity)` ならば（アイテムが完全に収まる場合）:
+               *   `(setq total-value (+ total-value value))` を実行します。
+               *   `(setq current-capacity (- current-capacity weight))` を実行します。
+           *   **でなければ**（アイテムが部分的にしか収まらない場合）:
+               *   **Define local variable (`let`):** `fraction = (/ current-capacity weight)` を計算します。
+               *   `(setq total-value (+ total-value (* value fraction)))` を実行します。
+               *   `(setq current-capacity 0.0)` を実行します。
+
+c. **Final Return Value:**
+   *   `(json-encode-float total-value)` の結果を返します。

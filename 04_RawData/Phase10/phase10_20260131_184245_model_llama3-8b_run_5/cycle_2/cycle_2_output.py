@@ -1,0 +1,1 @@
+API_ERROR: HTTPConnectionPool(host='192.168.3.213', port=11434): Read timed out. (read timeout=300)

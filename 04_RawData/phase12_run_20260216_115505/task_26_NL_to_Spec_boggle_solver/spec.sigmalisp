@@ -1,0 +1,25 @@
+(defun boggle_solver (board dictionary)
+  (let ((trie (make-trie)))
+    (loop for word in dictionary do
+      (setq trie (insert-word-trie trie word)))
+    (let ((found-words '()))
+      (loop for r from 0 below (length board) do
+        (loop for c from 0 below (length (car board)) do
+          (let ((trie-node (search-trie-prefix trie ""))))
+            (find-words-from board r c trie-node (make-boolean-array (length board) (length (car board))) "" found-words))))
+      found-words)))
+
+(defun find-words-from (board row col trie-node visited-board current-word found-words)
+  (if (> row (length board)) (return-from find-words-from found-words))
+  (if (> col (length (car board))) (return-from find-words-from found-words))
+  (if (eq (aref visited-board row col) T) (return-from find-words-from found-words))
+  (let ((trie-child (search-trie-prefix trie-node (aref board row col)))))
+    (if (null trie-child) (return-from find-words-from found-words))
+    (if (eq (trie-is-word trie-child) nil) (return-from find-words-from found-words))
+    (if (eq (trie-is-word trie-child) T) (push current-word found-words))
+    (let ((visited-board-new (set-2d-array visited-board row col T)))
+      (loop for next-row from (max 0 (- row 1)) below (max (length board) (+ row 1)) do
+        (loop for next-col from (max 0 (- col 1)) below (max (length (car board)) (+ col 1)) do
+          (let ((found-words-after-check (find-words-from board next-row next-col trie-child visited-board-new (concat current-word (aref board row col)) found-words)))
+            (return-from find-words-from found-words-after-check))))
+      found-words)))

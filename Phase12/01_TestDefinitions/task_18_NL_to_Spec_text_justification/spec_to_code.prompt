@@ -1,0 +1,48 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for a text justification function into a complete, idiomatic Python function.
+
+You MUST follow this precise structure and logic.
+
+### **Function to Implement:**
+
+**`full_justify(words: list[str], max_width: int) -> str`**
+
+### **Required Imports:**
+
+*   You must `import json`.
+
+### **Detailed Implementation Steps:**
+
+1.  **Initialization:**
+    *   Initialize three variables: `result = []`, `current_line = []`, and `num_of_letters = 0`.
+
+2.  **Main Loop:**
+    *   Iterate through each `word` in the input `words` list.
+    *   **Check if the word fits:** The condition to check if the current `word` fits on the line is `num_of_letters + len(word) + len(current_line) > max_width`.
+    *   **If the word does NOT fit (process the line):**
+        *   Calculate the total number of spaces to add: `spaces = max_width - num_of_letters`.
+        *   Calculate the number of gaps between words: `gaps = len(current_line) - 1`.
+        *   **Handle single-word lines:** If `len(current_line) == 1`, the line is the single word followed by trailing spaces. Append `current_line[0] + ' ' * spaces` to `result`.
+        *   **Handle multi-word lines:** If `gaps > 0`, you must distribute the spaces.
+            *   Calculate the number of spaces for each gap: `space_per_gap = spaces // gaps`.
+            *   Calculate the number of extra spaces for the left-most gaps: `extra_spaces = spaces % gaps`.
+            *   Build the line: Loop from `0` to `gaps - 1`. For each `i`, append `current_line[i]`, `' ' * space_per_gap`, and an additional `' '` if `i < extra_spaces`.
+            *   Append the final word `current_line[-1]` to complete the line.
+            *   Add the fully constructed line to `result`.
+        *   **Reset for the next line:** After processing the line, you must reset `current_line = [word]` and `num_of_letters = len(word)`.
+    *   **If the word DOES fit:**
+        *   Append the `word` to `current_line`.
+        *   Update `num_of_letters += len(word)`.
+
+3.  **Process the Last Line:**
+    *   After the loop, any words left in `current_line` form the last line.
+    *   This line must be **left-justified**.
+    *   Join the words with a single space: `last_line = " ".join(current_line)`.
+    *   Calculate the number of trailing spaces needed: `trail_spaces = max_width - len(last_line)`.
+    *   Append `last_line + ' ' * trail_spaces` to `result`.
+
+4.  **Return Value:**
+    *   The function must return the `result` list, serialized into a JSON string. The final line of the function should be `return json.dumps(result)`.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain the `full_justify` function as described, including the necessary import.

@@ -1,0 +1,61 @@
+You are a Large Language Model acting as an expert systems analyst. Your task is to translate a natural language (NL) description of a programming task into a formal "Sigma-Lisp" specification.
+
+First, you will be provided with the grammar of the Sigma-Lisp language. You must adhere strictly to this grammar.
+Second, you will be given the natural language description of the task.
+
+Your goal is to produce a single, complete, and syntactically correct Sigma-Lisp specification that accurately represents the logic described in the natural language text.
+
+Your response MUST contain ONLY the Sigma-Lisp code, enclosed in a single markdown ```lisp code block. Do not include any explanations, apologies, or introductory text.
+
+{last_failed_spec_feedback}
+
+---
+**CRITICAL GUIDANCE FOR SUDOKU SOLVER BACKTRACKING LOGIC**
+---
+
+To successfully generate the Sudoku solver, you MUST follow this precise recursive backtracking structure. The most common point of failure is incorrect handling of the board's state. When you explore a path, you CANNOT modify the original board of the parent recursive call. You MUST work on a deep copy using the `copy-board` function defined in the Sigma-Lisp grammar.
+
+**Implement the Main `solve-sudoku` Function and its Helpers:**
+
+- **Base Case:** If `find-empty-cell` returns `nil`, the board is solved. Return the `board`.
+- **Recursive Step:**
+    - Call `is-safe` to check if a number can be placed.
+    - If it is safe, create a `new_board` using `(copy-board board)`.
+    - Place the number on the `new_board` using `(setq (get (get new_board row) col) num)`.
+    - **Recurse:** Call `(solve-sudoku new_board)`.
+    - **Crucially**, check the `solution` from the recursive call. If it is NOT `nil`, a solution was found, so you must `return` it immediately.
+- **Backtracking:** If the loop finishes without finding a solution (all numbers 1-9 tried and failed for `(row, col)`), it means this path was a dead end. Return `nil` to signal failure to the parent caller.
+
+**Correct `solve-sudoku` Structure:**
+```lisp
+(defun solve-sudoku (board)
+  (let ((empty_cell (find-empty-cell board)))
+    (if (null empty_cell)
+        (return board) ; BASE CASE: Solved! Return the board.
+        (let ((row (get empty_cell 0))
+              (col (get empty_cell 1)))
+          (loop for num from 1 to 9 do
+            (if (is-safe board row col num)
+                (let ((new_board (copy-board board))) ; DEEP COPY HERE using the provided copy-board function
+                  (setq (get (get new_board row) col) num) ; Place the number on the copy
+                  (let ((solution (solve-sudoku new_board))) ; Recurse on the copy
+                    (if solution ; Check if the recursive call found a solution (solution is not nil)
+                        (return solution)))))) ; If yes, propagate the solution up.
+          (return nil))))) ; BACKTRACK: No number worked for this cell, return nil.
+```
+
+You MUST also implement the helper functions `find-empty-cell` and `is-safe`, as well as `contains-in-row`, `contains-in-col`, and `contains-in-box` based on the design document and the provided Sigma-Lisp grammar. Remember to use `T` for true and `nil` for false explicitly where boolean values are expected.
+
+---
+**1. Sigma-Lisp Grammar**
+---
+{sigma_lisp_grammar}
+
+---
+**2. Natural Language Task Description**
+---
+{natural_language_description}
+
+---
+**Generated Sigma-Lisp Specification:**
+---

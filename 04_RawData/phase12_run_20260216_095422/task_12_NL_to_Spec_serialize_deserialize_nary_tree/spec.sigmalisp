@@ -1,0 +1,33 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defstruct node
+  val
+  children)
+
+(defun serialize-nary-tree (root)
+  (if (null root)
+      '()
+      (let ((result '())
+            (queue (list root)))
+        (loop while queue
+              do
+                (let ((node (car queue))
+                      (value (node-val node))
+                      (num-children (len (node-children node))))
+                  (push value result)
+                  (push (string-to-number (string-from-number num-children)) result)
+                  (let ((children (node-children node)))
+                    (loop for child in children
+                          do (push child queue))))
+                (setf queue (cdr queue))
+                )
+        result
+        )))
+
+(defun string-to-number (s)
+  ; Converts a string to a number.  Basic version.  Could use more error handling.
+  (parse-integer s))
+
+(defun string-from-number (num)
+  ; Converts a number to a string.  Basic version.
+  (write-to-string num))

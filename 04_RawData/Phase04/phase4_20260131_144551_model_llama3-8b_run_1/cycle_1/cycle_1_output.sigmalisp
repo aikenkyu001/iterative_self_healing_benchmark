@@ -1,0 +1,13 @@
+markdown
+(defun alternating-subsequence-processor (items)
+  (let ((list-a '()) (list-b '()))
+    (loop for i in (range (len items)) do
+      (let ((subsequence (slice items i (+ i (dec (len items))))))
+        (if target-list-is-a
+          (setf list-a (append list-a subsequence))
+          (setf list-b (append list-b subsequence)))
+        (incf i)
+        (incf (dec (len (range (len items)))))
+        (setf target-list-is-a (not target-list-is-a))))
+    (json-dumps (dict ("A" list-a) ("B" list-b))))
+  )

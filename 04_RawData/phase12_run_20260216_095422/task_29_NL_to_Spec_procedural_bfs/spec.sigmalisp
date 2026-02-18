@@ -1,0 +1,60 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defun make-item (weight value)
+  (list weight value))
+
+(defun get-item-weight (item) (get item 0))
+(defun get-item-value (item) (get item 1))
+
+(defun make-graph () (make-hash-map))
+
+(defun add-edge (graph node1 node2)
+  (set-hash-map-value graph node1 (append (or (get-hash-map-value graph node1 '()) '()) (list node2))))
+
+(defun get-neighbors (graph node)
+  (get-hash-map-value graph node '()))
+
+(defun make-queue () (make-hash-map))
+
+(defun enqueue (queue node)
+  (set-hash-map-value queue node node))
+
+(defun dequeue (queue)
+  (if (hash-map-empty-p queue)
+      (values nil nil) ; Signal empty queue
+      (let ((keys (hash-map-keys queue)))
+        (let ((first-key (first keys)))
+          (multiple-value-bind (value new-queue) (remove-entry-if-any (lambda (key) (eq key first-key)) queue)
+            (values first-key new-queue))))))
+
+(defun is-empty-queue (queue) (hash-map-empty-p queue))
+
+(defun make-visited () (make-hash-map))
+
+(defun mark-visited (visited node) (set-hash-map-value visited node t))
+
+(defun is-visited (visited node) (get-hash-map-value visited node nil)) ; Use nil as default if not present
+
+(defun procedural_bfs (graph start_node)
+  "Breadth-First Search implementation."
+  (if (not (get-hash-map-value graph start_node nil))
+      '() ; Return empty list if start node not in graph
+      (let* ((visited (make-visited))
+             (queue (make-queue))
+             (result '()))
+        (enqueue queue start_node)
+        (mark-visited visited start_node)
+        (labels ((bfs-helper (queue visited result)
+                   (if (is-empty-queue queue)
+                       result
+                       (multiple-value-bind (node new-queue) (dequeue queue)
+                         (let ((neighbors (get-neighbors graph node)))
+                           (let ((new-result (append result (list node))))
+                             (loop for neighbor in neighbors do
+                               (if (not (is-visited visited neighbor))
+                                   (let* ((visited-new (mark-visited visited neighbor))
+                                           (queue-new (enqueue queue-new neighbor)))
+                                     (values visited-new queue-new)) ; Update state for recursion
+                                   ))))
+                         (bfs-helper new-queue visited-new new-result))))
+          (bfs-helper queue visited result))))))

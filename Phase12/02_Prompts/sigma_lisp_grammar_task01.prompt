@@ -1,0 +1,112 @@
+**Sigma-Lisp Grammar (S-expression based):**
+
+The grammar consists of the following forms:
+
+1.  **Function Definition:**
+    `(defun function-name (param1 param2 ...) (body-expressions...))`
+    - Defines a function with a name and a list of parameters.
+
+2.  **Variable Declaration:**
+    `(let ((var1 value1) (var2 value2) ...) (body-expressions...))`
+    - Declares one or more local variables and scopes them to the body.
+
+3.  **Looping:**
+    - `(loop (body-expressions...))` is an infinite loop.
+    - `(break)` exits the current loop.
+    - `(loop for var from start to end do (body))` iterates from start to end (inclusive).
+    - `(loop for var from start down-to end do (body))` iterates downwards.
+
+4.  **Conditional:**
+    `(if (condition-expression) (then-expressions...) (else-expressions...))`
+    - `else` is mandatory.
+
+5.  **Setting Variables:**
+    `(setq var new-value)`
+    - Assigns a new value to an existing variable.
+    - **CRITICAL NOTE**: `setq` ONLY changes which data a variable name points to. It CANNOT be used to modify elements inside a list or other data structure. The pattern `(setq (get ...))` is INVALID. Use functions like `set-element-2d` for this, which are designed to return a new data structure.
+
+6.  **List/Array Operations:**
+    - `(get list index)`: Gets an element by 0-based index. `(get (get matrix r) c)` for 2D.
+    - `(append list item)`: Adds an item to the end of a list, returning a new list.
+    - `(len list)`: Returns the length of a list.
+    - `(null expression)`: Checks if an expression is `nil` or an empty list `'()`.
+
+7.  **Operators:**
+    - `(+ a b)`, `(- a b)`, `(* a b)`, `(/ a b)`
+    - `(> a b)`, `(>= a b)`, `(< a b)`, `(<= a b)`
+    - `(and c1 c2)`, `(or c1 c2)`, `(not c)`
+    - `(== a b)`: Equality check.
+
+8.  **Return Value & Constants:**
+    - The last expression evaluated in a function is its return value.
+    - An empty list is represented as `'()`.
+    - `nil` represents a logical false or empty value.
+    - `T` represents a logical true value.
+
+; --- Core Conceptual Functions (Implemented) ---
+; These are higher-level functions provided to simplify common patterns.
+
+(defun copy-list (lst)
+  (if (null lst)
+      '()
+      (cons (car lst) (copy-list (cdr lst)))))
+
+(defun set-list-element (lst index val)
+  (if (null lst)
+      (error "set-list-element: index out of bounds")
+      (if (== index 0)
+          (cons val (cdr lst))
+          (cons (car lst) (set-list-element (cdr lst) (- index 1) val)))))
+
+(defun get-2d-array (array row col)
+  (get (get array row) col))
+
+(defun set-2d-array (array row col value)
+  ;; Returns a NEW 2D array with the element at (row, col) updated to 'value'.
+  ;; This is an immutable operation, returning new lists for the modified row and the array.
+  (let* ((old-row (get array row))
+         (new-row (set-list-element old-row col value)))
+    (set-list-element (copy-list array) row new-row)))
+
+(defun make-2d-array (rows cols initial_value)
+  (loop for r from 0 to (- rows 1)
+        collect (loop for c from 0 to (- cols 1)
+                      collect initial_value)))
+
+(defun make-boolean-array (rows cols initial_value)
+  (make-2d-array rows cols initial_value))
+
+;; Queue Implementations (Immutable using lists)
+(defun make-queue ()
+  '()) ; An empty list represents an empty queue
+
+(defun queue-push (queue item)
+  (append queue (list item))) ; Add item to the end of the queue
+
+(defun queue-pop (queue)
+  (if (null queue)
+      nil
+      (car queue))) ; Return the first item
+
+(defun queue-rest (queue)
+  (if (null queue)
+      '()
+      (cdr queue))) ; Return the queue without the first item
+
+(defun queue-is-empty (queue)
+  (null queue))
+
+(defun sum-list (lst)
+  (let ((total 0))
+    (loop for x in lst do
+      (setq total (+ total x)))
+    total))
+
+(defun min (a b)
+  (if (< a b) a b))
+
+(defun max (a b)
+  (if (> a b) a b))
+
+(defun str-len (s)
+  (len s)) ; Assuming len also works for strings

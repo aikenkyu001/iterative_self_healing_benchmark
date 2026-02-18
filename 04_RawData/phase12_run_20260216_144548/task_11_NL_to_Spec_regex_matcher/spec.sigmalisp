@@ -1,0 +1,42 @@
+(defpackage :sigma-lisp-nlp (:use :common-lisp)
+  (:export 
+   #:is-match #:make-memo-table #:get-memo-value #:set-memo-value
+   #:len #:char-at #:are-chars-equal?))
+
+(in-package :sigma-lisp-nlp)
+
+(defun is-match (text pattern)
+  (let ((initial-memo (make-memo-table)))
+    (dp 0 0 initial-memo)))
+
+(defun dp (i j memo)
+  (let ((cached-result (get-memo-value memo i j)))
+    (if cached-result
+        cached-result
+      (let ((first-match
+             (and (< i (len text))
+                  (or (are-chars-equal? (char-at pattern j) (char-at text i))
+                      (are-chars-equal? (char-at pattern j) #\.)))))
+        (if (>= j (len pattern))
+            (let ((result
+                   (>= i (len text))))
+              (set-memo-value memo i j result)
+              result)
+          (cond
+            ((and (< (+ j 1) (len pattern)) (eq (char-at pattern (+ j 1)) #\*))
+             (or (dp i (+ j 2) memo)
+                 (and first-match (dp (+ i 1) j memo))))
+            (t
+             (let ((result
+                    (and first-match (dp (+ i 1) (+ j 1) memo))))
+               (set-memo-value memo i j result)
+               result)))))))
+
+(defun make-memo-table ()
+  '())
+
+(defun get-memo-value (memo i j)
+  (gethash (cons i j) memo))
+
+(defun set-memo-value (memo i j value)
+  (setf (gethash (cons i j) memo) value))

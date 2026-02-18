@@ -1,0 +1,9 @@
+(defun prim-mst (graph)
+  (let ((mst-weight 0) (min-heap '()) (visited '()))
+    (if (null graph) (return-from prim-mst 0))
+    (let ((start-node (car (keys graph))))
+      (push start-node visited)
+      (dolist (edge-list (cdr (assoc start-node graph)))
+        (let ((neighbor (car edge-list)) (weight (cadr edge-list)))
+          (push `(,weight ,start-node ,neighbor) min-heap)))))
+  ; remaining implementation

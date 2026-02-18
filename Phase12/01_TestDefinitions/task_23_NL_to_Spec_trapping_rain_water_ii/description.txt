@@ -1,0 +1,49 @@
+Function Name:
+`trapping_rain_water_ii`
+
+Description:
+Calculates the total amount of rainwater that can be trapped in a 2D elevation map. The input is a `rows x cols` grid of positive integers representing cell heights. Water can be trapped in depressions formed by higher surrounding cells.
+
+INPUT:
+- `height_map` (List of Lists of Integers): A 2D grid representing the elevation map.
+
+OUTPUT:
+- (Integer): The total amount of trapped rainwater.
+
+Processing Flow:
+1.  **Initialization:**
+    a.  Get dimensions: `num_rows = len(height_map)`, `num_cols = len(get height_map 0)`.
+    b.  If `num_rows < 3` or `num_cols < 3`, return `0` (not enough space to trap water).
+    c.  Initialize `total_water_trapped = 0`.
+    d.  Initialize `min_heap = (make-min-heap)` (priority queue to store `(height, row, col)` tuples).
+    e.  Initialize `visited = (make-2d-array num_rows num_cols false)` (boolean 2D array to track visited cells).
+
+2.  **Add Border Cells to Min-Heap:**
+    a.  Loop along the top and bottom borders (rows `0` and `num_rows - 1`):
+        i.  For each cell `(r, c)` on these borders, if not `visited[r][c]`:
+            1.  Mark `visited[r][c] = true`.
+            2.  `min-heap-push(min_heap, (height_map[r][c], r, c))`.
+    b.  Loop along the left and right borders (cols `0` and `num_cols - 1`), excluding corners already added:
+        i.  For each cell `(r, c)` on these borders, if not `visited[r][c]`:
+            1.  Mark `visited[r][c] = true`.
+            2.  `min-heap-push(min_heap, (height_map[r][c], r, c))`.
+
+3.  **BFS with Min-Heap:**
+    a.  Define `directions = ((1, 0), (-1, 0), (0, 1), (0, -1))` for neighbor traversal.
+    b.  Loop while `(not (min-heap-is-empty min_heap))`:
+        i.  `extracted_item = (min-heap-pop min_heap)`.
+        ii. `current_height = (get extracted_item 0)`.
+        iii. `r = (get extracted_item 1)`.
+        iv. `c = (get extracted_item 2)`.
+        v.  For each `(dr, dc)` in `directions`:
+            1.  `new_r = r + dr`.
+            2.  `new_c = c + dc`.
+            3.  **Boundary and Visited Check:** If `new_r`, `new_c` are within bounds (`0 <= new_r < num_rows` and `0 <= new_c < num_cols`) and `(not (get-2d-array visited new_r new_c))`:
+                a.  Mark `visited[new_r][new_c] = true`.
+                b.  `neighbor_height = (get-2d-array height_map new_r new_c)`.
+                c.  `water_trapped = (max 0 (- current_height neighbor_height))`.
+                d.  `total_water_trapped = (+ total_water_trapped water_trapped)`.
+                e.  `new_boundary_height = (max current_height neighbor_height)`.
+                f.  `min-heap-push(min_heap, (new_boundary_height, new_r, new_c))`.
+
+4.  **Return `total_water_trapped`.**

@@ -1,0 +1,41 @@
+The task is to implement a function that computes the skyline of a city given the locations and heights of all its rectangular buildings.
+
+The function, `skyline_problem(buildings)`, takes a list of buildings. Each building is represented as an immutable list `(list left_x right_x height)`, where `left_x` and `right_x` are the x-coordinates of the left and right edges, respectively, and `height` is the building's height.
+
+The output should be an immutable list of "key points" (also known as critical points) of the skyline. A key point is the left-most point of a horizontal line segment, defined by its x-coordinate and height `(list x height)`. The last point in the skyline always has a height of 0 and serves to close the skyline.
+
+### Lisp-Cognizant Algorithm (Sweep-Line with Immutable Max-Heap):
+
+1.  **Event Points Generation:**
+    *   Initialize an empty list of `events`.
+    *   For each building `(list left right height)`:
+        *   Create a "start" event: `(list left height 1)` (type 1 indicates a building starts, height is positive).
+        *   Create an "end" event: `(list right height -1)` (type -1 indicates a building ends, height is made negative for removal in Python, but here we keep it positive and use type for logic).
+        *   Append these events to the `events` list, returning a new `events` list each time (immutable append).
+
+2.  **Sort Events:**
+    *   Sort the `events` list based on custom criteria (using a custom comparison function for `sort`):
+        *   Primary key: `x`-coordinate (ascending).
+        *   Secondary key (if `x` is equal):
+            *   Start events (`type = 1`) come before end events (`type = -1`).
+            *   If both are start events, the one with greater height comes first (`height` descending).
+            *   If both are end events, the one with smaller height comes first (`height` ascending).
+
+3.  **Process Events with Immutable Max-Heap:**
+    *   Initialize an empty `max-heap`: `(let ((active-heights (make-max-heap))) ...)`
+    *   Initialize `current-max-height` to `0`.
+    *   Initialize `skyline-key-points` to an empty list.
+    *   Loop through each `event` in the sorted `events` list: `(list x height type)`.
+        *   **If `type` is 1 (Start Event):**
+            *   `active-heights-new = (max-heap-push active-heights height)`.
+        *   **If `type` is -1 (End Event):**
+            *   `active-heights-new = (max-heap-remove active-heights height)`.
+        *   **Update `active-heights` for next iteration.**
+        *   **Calculate `new-max-height`:** `new-max-height = (max-heap-peek active-heights)`. (If heap is empty, `peek` should return 0).
+        *   **Detect Key Point:** If `new-max-height` is not equal to `current-max-height`:
+            *   `skyline-key-points-new = (append skyline-key-points (list x new-max-height))`.
+            *   `current-max-height = new-max-height`.
+        *   **Update `skyline-key-points` for next iteration.**
+
+4.  **Return Skyline:**
+    *   Return the `skyline-key-points` list as a JSON string.

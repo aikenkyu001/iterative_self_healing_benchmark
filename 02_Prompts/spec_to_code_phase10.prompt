@@ -1,0 +1,27 @@
+Your task is to perform a literal, mechanical translation from Sigma-Lisp to Python.
+Do not try to understand the logic. Only apply the exact translation rules provided.
+
+**Exact Translation Rules:**
+
+*   `(defun name (p1) (body))` -> `def name(p1):\n  body`
+*   `(let ((v1 val1) (v2 val2)) (body))` -> `v1 = val1\nv2 = val2\nbody` (Note: handle multiple variables)
+*   `'()` -> `[]`
+*   `True` -> `True`
+*   `(< a b)` -> `a < b`
+*   `(while condition (body))` -> `while condition:\n  body`
+*   `(+ a b)` -> `a + b`
+*   `(slice l start end)` -> `l[start:end]`
+*   `(if c t e)` -> `if c:\n  t\nelse:\n  e`
+*   `(== a b)` -> `a == b`
+*   `(append-to-list l i)` -> `l.extend(i)`
+*   `(not e)` -> `not e`
+*   `(return e)` -> `return e`
+*   `(json-dumps e)` -> `import json\njson.dumps(e)` (Note: The import might need to be at the top level)
+*   `(dict (key "A" value list_a) (key "B" value list_b))` -> `{"A": list_a, "B": list_b}`
+
+---
+**TASK**
+
+Translate the following Sigma-Lisp code into Python code by only applying the rules above. Your response MUST contain ONLY the Python code within a single ```python code block. Do not add any comments, explanations, or conversational text outside of the code block.
+
+{code_block}

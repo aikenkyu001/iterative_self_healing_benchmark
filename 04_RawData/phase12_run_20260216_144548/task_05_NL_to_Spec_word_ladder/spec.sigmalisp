@@ -1,0 +1,43 @@
+(defun word-ladder (begin-word end-word word-list)
+  "Find the length of the shortest word ladder from `beginWord` to `endWord`.
+   The function receives a `beginWord`, an `endWord`, and a `wordList` of valid words.
+   A transformation consists of changing a single letter in a word to form a new word that exists in the `wordList`.
+   Return a JSON number representing the length of the shortest ladder (number of words in the sequence, e.g., beginWord -> ... -> endWord).
+   If no such ladder exists, return 0."
+  (let ((ladder-length 0))
+    (if (and (stringp begin-word) (stringp end-word)
+             (listp word-list)
+             (<= (str-len begin-word) (str-len end-word)))
+        (loop for current-word in (generate-words begin-word word-list)
+          do
+           (when (equal current-word end-word)
+             (return-from word-ladder (+ 1 ladder-length)))
+           (incf ladder-length))
+      0)))
+
+(defun generate-words (start-word word-list &optional depth 0 max-depth 5)
+  "Generate all words that can be reached by transforming the `start-word` up to a maximum depth of `max-depth`.
+   The function iterates through each character in the `start-word`, replacing it with each possible character in the alphabet.
+   Then, filter the results based on whether these new words exist in the `word-list`.
+   Return a list of generated words."
+  (let ((words '()))
+    (loop for i from 0 to (- (str-len start-word) 1)
+          do
+           (loop for char in "abcdefghijklmnopqrstuvwxyz"
+                 do
+                  (let ((new-word (concatenate-string
+                                     (subseq start-word 0 i)
+                                     char
+                                     (subseq start-word (+ i 1)))))
+                    (when (and (<= depth max-depth)
+                               (find new-word word-list :test #'string-equal))
+                      (push new-word words))))
+           (incf depth))
+    words))
+
+(defun concatenate-string (&rest args)
+  "Concatenate the arguments into a single string."
+  (let ((result (make-string 0)))
+    (loop for arg in args do
+      (concatenate result arg))
+    result))

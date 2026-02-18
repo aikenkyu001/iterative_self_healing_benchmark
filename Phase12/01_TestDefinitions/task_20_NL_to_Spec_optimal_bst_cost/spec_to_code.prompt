@@ -1,0 +1,39 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for calculating the Optimal Binary Search Tree cost into a complete, runnable Python file.
+
+You MUST follow this precise file structure.
+
+### **File Structure Template:**
+```python
+import json
+import math
+
+def optimal_bst_cost(keys: list[int], freq: list[float], dummy_freq: list[float]) -> str:
+    # Your implementation of the DP algorithm goes here.
+    # Follow the logic from the Sigma-Lisp specification precisely.
+    # The core logic should start from n = len(freq)
+```
+
+### **Core Logic to Implement (inside the function):**
+
+1.  **Initialization:**
+    *   Get `n = len(freq)`.
+    *   Initialize a 2D list `cost` of size `(n + 2) x (n + 1)` with `0.0`.
+2.  **Base Case (Dummy Keys):**
+    *   Loop `i` from `0` to `n` (inclusive) and set `cost[i + 1][i] = dummy_freq[i]`.
+3.  **Main DP Loops:**
+    *   Outer loop `length` from `1` to `n`.
+    *   Inner loop `i` from `0` to `n - length`.
+        *   Calculate `j = i + length - 1`.
+        *   Set `cost[i + 1][j + 1] = math.inf`.
+        *   Calculate `w = sum(freq[i:j+1]) + sum(dummy_freq[i:j+2])`.
+        *   Innermost loop for root `r` from `i` to `j`.
+            *   Calculate `current_cost = cost[i + 1][r] + cost[r + 2][j + 1]`.
+            *   Update `cost[i + 1][j + 1]` if `current_cost` is smaller.
+        *   Finally, `cost[i + 1][j + 1] += w`.
+4.  **Final Result:**
+    *   The answer is `cost[1][n]`.
+    *   Return it as a JSON string: `return json.dumps(cost[1][n])`.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must be a complete Python file containing the necessary imports and the `optimal_bst_cost` function, as specified in the template. Do not add any extra classes or functions.

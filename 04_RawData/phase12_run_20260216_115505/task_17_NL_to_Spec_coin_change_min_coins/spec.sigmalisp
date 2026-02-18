@@ -1,0 +1,12 @@
+(defun coin_change (coins amount)
+  (let* ((dp_size (+ amount 1)))
+    (let ((dp (make-list dp_size :initial-element infinity)))
+      (setf (get dp 0) 0)
+      (loop for i from 1 to amount do
+        (loop for coin in coins do
+          (if (>= (- i coin) 0)
+              (setf (get dp i) (min (get dp i) (+ 1 (get dp (- i coin)))))))
+      (let ((final_result (if (= (get dp amount) infinity)
+                                  -1
+                                  (get dp amount))))
+        (json-encode-int final_result)))))

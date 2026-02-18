@@ -1,0 +1,34 @@
+The Python function must be an accurate implementation of the provided Sigma-Lisp specification. It must accept the arguments as described and adhere strictly to the return value format specified (e.g., json-dumps).
+
+---
+**CRITICAL INSTRUCTIONS - SYMBOLIC MAPPING & DATA STRUCTURES:**
+The specification may use custom symbolic functions or assume specific data structures. You MUST translate these functions and use these data structures using the exact rules provided below. Failure to do so will result in an incorrect implementation.
+
+1.  **Robust 2D List Access:**
+    -   **Sigma-Lisp:** `(safe-get-2d list r c default)`
+    -   **MUST be translated to Python as:** `(list[r][c] if r < len(list) and c < len(list[r]) else default)`
+
+2.  **Priority Queue Operations (using Python's `heapq` module):**
+    -   **Sigma-Lisp:** `(make-priority-queue)` -> **Python:** `[]`
+    -   **Sigma-Lisp:** `(pq-push pq item)` -> **Python:** `heapq.heappush(pq, item)`
+    -   **Sigma-Lisp:** `(pq-pop pq)` -> **Python:** `heapq.heappop(pq)`
+    -   **Sigma-Lisp:** `(pq-is-empty pq)` -> **Python:** `not pq`
+
+3.  **N-ary Tree Node Structure:**
+    -   When the specification refers to a tree node, you MUST assume it is a Python class with the following structure. Do NOT treat it as a list.
+    -   ```python
+      # class Node:
+      #   def __init__(self, val=None, children=None):
+      #     self.val = val
+      #     self.children = children if children is not None else []
+      ```
+    -   **Sigma-Lisp:** `(get-children node)` -> **Python:** `node.children`
+    -   **Sigma-Lisp:** `(get-value node)` -> **Python:** `node.val`
+---
+**CRITICAL: Handling Conceptual Operator Definitions:**
+The Sigma-Lisp specification may include conceptual definitions for basic arithmetic operators like `(defun + (val1 val2) ())`, `(defun - (val1 val2) ())`, `(defun * (val1 val2) ())`, etc. You MUST NOT translate these into explicit Python function definitions (e.g., `def +(val1, val2):`). Instead, you MUST interpret them as references to Python's built-in arithmetic operators (`+`, `-`, `*`, `!=`, `==`). Ensure you use these operators directly within your Python code.
+---
+
+Your response MUST contain ONLY the Python code within a single ```python code block. Do not add any comments, explanations, or conversational text outside of the code block.
+
+{code_block}

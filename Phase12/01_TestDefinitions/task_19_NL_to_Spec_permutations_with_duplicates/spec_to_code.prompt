@@ -1,0 +1,50 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for generating unique permutations with duplicates into a complete, idiomatic Python function.
+
+You MUST follow this precise structure and logic.
+
+### **Function to Implement:**
+
+**`permute_unique(nums: list[int]) -> str`**
+
+### **Required Imports:**
+
+*   You must `import json`.
+*   You must `import copy`.
+
+### **Detailed Implementation Steps:**
+
+1.  **Main Function (`permute_unique`):**
+    *   Initialize `results = []` (to store final permutations).
+    *   Initialize `current_permutation = []` (to build current permutation).
+    *   Sort the input `nums` list: `nums.sort()`. This is crucial for handling duplicates effectively.
+    *   Initialize a boolean list `used = [False] * len(nums)`. This tracks whether an element at a given index has been used in the `current_permutation`.
+
+2.  **Recursive Helper Function (`backtrack`):**
+    *   Define a nested helper function `backtrack()`. It does not need explicit parameters in Python as it will operate on the outer scope variables (`results`, `current_permutation`, `nums`, `used`).
+    *   **Base Case:**
+        *   If `len(current_permutation) == len(nums)`:
+            *   Append a deep copy of `current_permutation` to `results`: `results.append(copy.deepcopy(current_permutation))`.
+            *   Return (from the recursion).
+    *   **Recursive Step (Loop):**
+        *   Iterate `i` from `0` to `len(nums) - 1`.
+        *   **Skip Conditions (Duplicate Handling & Already Used):**
+            *   **If `used[i]` is `True`:** Continue to the next iteration (element already used).
+            *   **If `i > 0` AND `nums[i] == nums[i-1]` AND `not used[i-1]`:** Continue to the next iteration. This handles duplicates: if the current number is the same as the previous number and the previous number was NOT used (meaning it was part of a previous branch that has already been explored), then skip this current number to avoid duplicate permutations.
+        *   **Choose:**
+            *   Append `nums[i]` to `current_permutation`.
+            *   Set `used[i] = True`.
+        *   **Explore:**
+            *   Call `backtrack()` recursively.
+        *   **Unchoose (Backtrack):**
+            *   Remove the last element from `current_permutation`: `current_permutation.pop()`.
+            *   Set `used[i] = False`.
+
+3.  **Start Backtracking:**
+    *   Call the `backtrack()` function once from the main `permute_unique` function.
+
+4.  **Final Return Value:**
+    *   Return the `results` list, serialized into a JSON string: `return json.dumps(results)`.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain the `permute_unique` function as described, including the necessary imports.

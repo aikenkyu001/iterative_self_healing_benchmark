@@ -1,0 +1,16 @@
+The task is to implement Dijkstra's algorithm to find the shortest paths from a single source node to all other nodes in a weighted, directed graph.
+
+The function, `dijkstra_shortest_path(num_nodes, edges, start_node)`, will be given:
+- `num_nodes`: The total number of nodes in the graph, labeled from 0 to `num_nodes - 1`.
+- `edges`: A list of lists, where each inner list `[u, v, w]` represents a directed edge from node `u` to node `v` with a weight of `w`.
+- `start_node`: The node from which to calculate the shortest paths.
+
+The algorithm should work as follows:
+1.  Initialize a `distances` array to store the shortest distance from the `start_node` to every other node. All distances should be initialized to infinity, except for the `start_node` itself, which is 0.
+2.  Maintain a set or list of `visited` nodes, initially empty.
+3.  Loop until all nodes have been visited:
+    a. Select the unvisited node with the smallest known distance. This will be the current node.
+    b. Mark the current node as visited.
+    c. For the current node, consider all of its unvisited neighbors.
+    d. For each neighbor, calculate the distance of the path through the current node. If this new distance is less than the previously known distance for that neighbor, update it.
+4.  Once the algorithm is complete, the function should return the `distances` array, which contains the shortest path from the `start_node` to every other node in the graph. If a node is unreachable from the start node, its distance should remain infinity.

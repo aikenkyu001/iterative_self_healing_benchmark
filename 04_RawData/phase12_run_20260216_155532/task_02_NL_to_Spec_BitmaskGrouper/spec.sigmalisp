@@ -1,0 +1,2 @@
+Here is a possible implementation of the `trie` function which accepts two arguments. The first one is an item structure and the second argument (10) is the bitmask value for grouping numbers, defined as follows:
+(define (custom_bitmask_grouper [nums] [& nums] -> { "zero": list  :list-of-ints, "#is_word" := 'non_zero': list of ints} * , "non_zero":list of int

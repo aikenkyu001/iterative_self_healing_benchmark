@@ -1,0 +1,133 @@
+You are an expert Python programmer. Your task is to implement a Sudoku solver using a backtracking algorithm.
+
+You MUST implement the following standalone functions. Your code should be a direct translation of the provided conceptual algorithm.
+
+1.  **`solve_sudoku(board) -> List[List[int]]` function:**
+    *   This is the public entry point.
+    *   It takes the initial `board` (a 9x9 list of lists of integers, where `0` represents an empty cell).
+    *   It creates a deep copy of the input `board` to avoid modifying the original.
+    *   It calls the recursive solver function (e.g., `solve_recursive(copied_board)`).
+    *   It returns the final solved board as a JSON string. If no solution is found, it should return `json.dumps(None)`.
+
+2.  **`find_empty(board) -> Tuple[int, int] or None` function:**
+    *   Iterates through the `board` (9x9 grid).
+    *   Returns a tuple `(row, col)` for the first cell containing `0`.
+    *   If no empty cells are found, returns `None`.
+
+3.  **`is_valid(board, num, pos) -> bool` function:**
+    *   `pos` is a tuple `(row, col)`.
+    *   Checks if placing `num` at `pos` is valid according to standard Sudoku rules:
+        *   **Check the row**: No duplicate `num` in the given `row`.
+        *   **Check the column**: No duplicate `num` in the given `col`.
+        *   **Check the 3x3 sub-grid**: No duplicate `num` in the relevant 3x3 box.
+    *   Returns `True` if placing `num` at `pos` is valid, `False` otherwise.
+
+4.  **`solve_recursive(board) -> List[List[int]] or None` function:**
+    *   This is the core backtracking (recursive DFS) solver function.
+    *   It finds the next empty cell using `find_empty(board)`.
+    *   **Base Case:** If `find_empty` returns `None` (meaning no empty cells are found), the current `board` is a valid solution. Return `board`.
+    *   If an empty cell `(row, col)` is found:
+        *   Loop through numbers `1` to `9`.
+        *   For each `num`:
+            *   Check if `num` can be placed at `(row, col)` using `is_valid(board, num, (row, col))`.
+            *   If `is_valid` returns `True`:
+                *   Place the number: `board[row][col] = num`.
+                *   Recursively call `solve_recursive(board)`.
+                *   **CRITICAL**: If the recursive call returns a solved board (i.e., not `None`), **you must immediately return that solved board.** This propagates the solution up the recursion stack.
+                *   If the recursive call does not lead to a solution (returns `None`), **backtrack**: reset the cell to `0` (`board[row][col] = 0`) and continue with the next `num` in the loop.
+    *   If the loop finishes without finding a valid number for the current `(row, col)` that leads to a solution, return `None` to trigger backtracking in the previous call.
+
+**Concrete Example Trace for `solve_recursive` (Simplified 3x3 Board):**
+
+Let's consider a simplified 3x3 Sudoku (sub-grid) to illustrate the `solve_recursive` flow:
+
+Initial Board (partial):
+`[[5, 0, 0],`
+ `[0, 0, 0],`
+ `[0, 0, 0]]`
+
+`solve_recursive(board)` is called.
+
+1.  `find_empty(board)` returns `(0, 1)` (first empty cell).
+2.  `row=0`, `col=1`.
+3.  **Loop for `num` from 1 to 9:**
+    *   **Try `num=1`**:
+        *   `is_valid(board, 1, (0, 1))` -> `True`.
+        *   `board[0][1] = 1`. Board is now: `[[5, 1, 0], [0, 0, 0], [0, 0, 0]]`
+        *   **Recursive Call**: `result = solve_recursive(board)`
+            *   Inside this call, `find_empty` might return `(0, 2)`.
+            *   It tries `num=1, 2...` for `(0,2)`. Let's say `num=2` is valid. `board[0][2]=2`.
+            *   ... This continues until a complete (and valid) board is found OR no more numbers can be placed.
+            *   **If a `solved_board` is returned by `solve_recursive` (i.e., not `None`)**:
+                *   **IMMEDIATELY RETURN** that `solved_board` from the current `solve_recursive` call. (This is critical: propagate the solution up).
+            *   **If `solve_recursive` returns `None` (meaning this path didn't lead to a solution)**:
+                *   **BACKTRACK**: `board[0][1] = 0` (reset the cell). Board is now: `[[5, 0, 0], [0, 0, 0], [0, 0, 0]]`
+                *   Continue the loop for `num` from `(0,1)`.
+    *   **Try `num=2`**:
+        *   `is_valid(board, 2, (0, 1))` -> `True`.
+        *   `board[0][1] = 2`. Board is now: `[[5, 2, 0], [0, 0, 0], [0, 0, 0]]`
+        *   **Recursive Call**: `result = solve_recursive(board)`
+            *   ... (similar process as above) ...
+            *   If `result` is a `solved_board`, **RETURN** it.
+            *   If `result` is `None`, **BACKTRACK**: `board[0][1] = 0`.
+    *   ... This continues for all `num` (1-9).
+4.  If the loop for `(0,1)` finishes and no `num` led to a solution:
+    *   **Return `None`** from `solve_recursive`. This tells the previous call to backtrack further.
+
+**Code Skeleton with Step-by-Step Guidance for `solve_recursive`:**
+
+```python
+import copy
+import json # Ensure json is imported if needed
+
+# Assume find_empty and is_valid are defined elsewhere or passed in context
+# def find_empty(board): ...
+# def is_valid(board, num, pos): ...
+
+def solve_recursive(board: List[List[int]]) -> Optional[List[List[int]]]:
+    # TODO: STEP 1: Find the next empty cell on the board.
+    #       Use the 'find_empty' function.
+    find_result = find_empty(board)
+
+    # TODO: STEP 2: Handle the base case for the recursion.
+    #       If 'find_empty' returns None (meaning no empty cells), the board is solved.
+    #       Return the current 'board'.
+    if find_result is None:
+        return board
+
+    # Extract row and column from the find_result tuple.
+    row, col = find_result
+
+    # TODO: STEP 3: Iterate through possible numbers (1 to 9) for the empty cell.
+    for num in range(1, 10):
+        # TODO: STEP 3a: Check if placing 'num' at (row, col) is valid using 'is_valid'.
+        if is_valid(board, num, (row, col)):
+            # TODO: STEP 3b: If valid, place the number on the board.
+            board[row][col] = num
+
+            # TODO: STEP 3c: Recursively call 'solve_recursive' with the modified board.
+            #       Store the result of the recursive call.
+            result = solve_recursive(board)
+
+            # TODO: STEP 3d: CRITICAL: If the recursive call returned a solved board (not None),
+            #             IMMEDIATELY return that solved board. This propagates the solution upwards.
+            if result is not None:
+                return result
+
+            # TODO: STEP 3e: If the recursive call returned None (meaning this path failed),
+            #             BACKTRACK: reset the cell to 0 and continue the loop.
+            board[row][col] = 0 # Reset cell for backtracking
+
+    # TODO: STEP 4: If the loop finishes without finding any number that leads to a solution,
+    #       return None. This signals failure to the previous recursive call.
+    return None
+
+# The main solve_sudoku wrapper function would call this.
+# def solve_sudoku(board):
+#     copied_board = copy.deepcopy(board)
+#     solved_board = solve_recursive(copied_board)
+#     return json.dumps(solved_board)
+```
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain all the standalone functions: `solve_sudoku`, `find_empty`, `is_valid`, and `solve_recursive`. You will need to `import json` and `import copy` (for deepcopy).

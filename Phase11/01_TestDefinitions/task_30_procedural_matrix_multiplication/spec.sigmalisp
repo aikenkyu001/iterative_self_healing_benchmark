@@ -1,0 +1,54 @@
+(defun procedural_matrix_multiplication (matrix_a matrix_b)
+  (progn
+    (let ((rows_a (len matrix_a)))
+      (if (== rows_a 0) (return (json-dumps '())))
+      (let ((cols_a (len (get-element matrix_a 0))))
+        (let ((rows_b (len matrix_b)))
+          (if (== rows_b 0) (return (json-dumps '())))
+          (let ((cols_b (len (get-element matrix_b 0))))
+
+            ; Check for dimension mismatch
+            (if (!= cols_a rows_b)
+              (return (json-dumps "Error: Incompatible dimensions for matrix multiplication"))
+              ()
+            )
+
+            ; Initialize result matrix with zeros
+            (let ((result_matrix (make-2d-list rows_a cols_b 0)))
+
+              ; Triple nested loop for multiplication
+              (loop for i from 0 to (- rows_a 1) do
+                (loop for j from 0 to (- cols_b 1) do
+                  (let ((sum 0))
+                    (loop for k from 0 to (- cols_a 1) do
+                      (setf sum (+ sum (* (get-element (get-element matrix_a i) k) (get-element (get-element matrix_b k) j))))
+                    )
+                    (set-element-2d result_matrix i j sum)
+                  )
+                )
+              )
+              (return (json-dumps result_matrix))
+            )
+          )
+        )
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun get-element-2d (matrix row col) ())
+(defun set-element-2d (matrix row col value) ())
+(defun make-2d-list (rows cols initial_value) ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun * (val1 val2) ())
+(defun != (val1 val2) ())
+(defun == (val1 val2) ())
+(defun progn (expr1) ())
+(defun setf (variable value) ())
+(defun loop for ... from ... to ... do ... ())
+(defun json-dumps (data) ())
+(defun return (value) ())

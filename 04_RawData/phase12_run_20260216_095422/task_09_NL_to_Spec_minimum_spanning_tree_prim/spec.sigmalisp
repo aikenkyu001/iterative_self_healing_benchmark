@@ -1,0 +1,55 @@
+sigma-lisp
+(defun prim_mst (graph)
+  (cond
+    ((null graph) 0)  ; Handle empty graph
+    (t
+      (let (
+        (start-node (car (list (keys graph)))) ; Get the first key as start node
+        (mst-weight 0)
+        (visited '())
+        (min-heap '())
+      )
+        ; Add start node to visited
+        (setq visited (cons start-node visited))
+
+        ; Add initial edges to min-heap
+        (let ((edges (get start-node graph)))
+          (loop for edge in edges
+                do (let ((neighbor (car edge))
+                         (weight (cadr edge)))
+                       (push (list weight start-node neighbor) min-heap)))))
+
+      ; Process edges in min-heap until empty
+      (loop while (not (null min-heap))
+            do (let ((edge (pop min-heap)))
+                 (let ((weight (car edge))
+                       (u (cadr edge))
+                       (v (caddr edge)))
+                   (if (not (member v visited))
+                       (progn
+                         (setq visited (cons v visited))
+                         (setq mst-weight (+ mst-weight weight))
+                         (let ((neighbors (get v graph)))
+                           (loop for next-edge in neighbors
+                                 do (let ((next-neighbor (car next-edge))
+                                          (next-weight (cadr next-edge)))
+                                       (if (not (member next-neighbor visited))
+                                           (push (list next-weight v next-neighbor) min-heap))))))))))))
+
+      ; Check if all nodes are visited
+      (let ((all-nodes (keys graph)))
+        (if (equal all-nodes visited)
+            mst-weight
+            0))))
+
+; Helper function to get keys of a graph (implemented using a list)
+(defun keys (graph)
+  (loop for key in (list (first (list graph))) ; Use dummy value
+        collect key))
+; Helper function to get a value from a list using index
+(defun get (key graph)
+  (let ((result '()))
+    (loop for edge in (list (list graph)))
+      (when (equal key (car edge))
+        (setq result (cadr edge))))
+    result))

@@ -1,0 +1,55 @@
+;; (defun max (x y)
+;;   (if (> x y) x y))
+
+(defun compress_sparse_matrix (matrix)
+  (let ((compressed-form '())
+        (max-row-length (loop for row in matrix maximizing (length row))))
+    (loop for row in matrix
+          for row-index from 0
+          for element in row
+          for element-index from 0
+          do
+          (if (not (== element 0))
+              (progn
+                (push (list row-index element-index element) compressed-form)
+                (push 0 (get (get row row-index) element-index))))))
+    (let ((decompressed-form (make-2d-array max-row-length (length (get matrix 0)) 0))))
+      (loop for row in matrix
+            for row-index from 0
+            do
+            (loop for element in row
+                  for element-index from 0
+                  do
+                  (set-2d-array decompressed-form row-index element-index element))))
+      (json-dumps (list (list "compressed_form" compressed-form)
+                        (list "decompressed_form" decompressed-form)))))
+
+(defun make-2d-array (rows cols initial-value)
+  (loop for r from 0 to (1- rows)
+        collect (loop for c from 0 to (1- cols)
+                      collect initial-value)))
+
+(defun set-2d-array (array row col value)
+  (let ((new-array (copy-list array)))
+    (set-list-element (get new-array row) col value)
+    new-array))
+
+(defun get (array index)
+  (get array index))
+
+(defun get-list-element (lst index)
+  (if (null lst)
+      (error "Index out of bounds")
+      (if (== index 0)
+          (car lst)
+          (get-list-element (cdr lst) (1- index)))))
+
+(defun set-list-element (lst index value)
+  (if (null lst)
+      (error "Index out of bounds")
+      (if (== index 0)
+          (cons value (cdr lst))
+          (cons (car lst) (set-list-element (cdr lst) (1- index) value)))))
+
+(defun json-dumps (data)
+  (format nil "~S" data))

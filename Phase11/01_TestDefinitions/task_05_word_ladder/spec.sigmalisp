@@ -1,0 +1,53 @@
+; Translation Hint: Python code needs 'import collections'
+; Translation Hint: (make-set somelist) -> set(somelist)
+; Translation Hint: (set-contains a b) -> b in a
+; Translation Hint: (set-add a b) -> a.add(b)
+; Translation Hint: (make-queue) -> collections.deque()
+; Translation Hint: (enqueue q i) -> q.append(i)
+; Translation Hint: (dequeue q) -> q.popleft()
+; Translation Hint: (queue-is-empty q) -> not q
+; Translation Hint: (string-to-list s) -> list(s)
+; Translation Hint: (list-to-string l) -> "".join(l)
+; Translation Hint: (char-code c) -> ord(c)
+; Translation Hint: (code-char c) -> chr(c)
+; Translation Hint: (set-element l i v) -> l[i] = v
+
+(defun word_ladder (beginWord endWord wordList)
+  (let ((word_set (make-set wordList)))
+    (if (not (set-contains word_set endWord))
+      (return (json-dumps 0))
+      (let ((queue (make-queue)))
+        (enqueue queue (list beginWord 1))
+        (let ((visited (make-set (list beginWord))))
+          (while (not (queue-is-empty queue))
+            (let ((current_pair (dequeue queue)))
+              (let ((current_word (get-element current_pair 0))
+                    (level (get-element current_pair 1)))
+                (if (== current_word endWord)
+                  (return (json-dumps level))
+                  (loop for i from 0 to (- (len current_word) 1) do
+                    (loop for char_code from (char-code 'a') to (char-code 'z') do
+                      (let ((next_word_list (string-to-list current_word)))
+                        (set-element next_word_list i (code-char char_code)) ; conceptual set-element for list
+                        (let ((next_word (list-to-string next_word_list)))
+                          (if (and (set-contains word_set next_word) (not (set-contains visited next_word)))
+                            (progn ; equivalent to Python's block
+                              (set-add visited next_word)
+                              (enqueue queue (list next_word (+ level 1)))
+                            )
+                            () ; else
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (return (json-dumps 0))
+)

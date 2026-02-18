@@ -1,0 +1,27 @@
+(defun is_match (text pattern)
+  (let ((initial-memo (make-memo-table)))
+    (dp 0 0 initial-memo)))
+
+(defun dp (i j memo)
+  (let ((cached-result (get-memo-value memo i j)))
+    (if cached-result
+        cached-result
+        (let ()
+          (cond
+            ((>= j (len pattern))
+             (let ((result (>= i (len text))))
+               (set-memo-value memo i j result)
+               result))
+            (t
+             (let ((first-match (and (< i (len text)) (or (are-chars-equal? (char-at pattern j) (char-at text i)) (are-chars-equal? (char-at pattern j) #\.)))))
+               (if (< (+ j 1) (len pattern))
+                   (if (are-chars-equal? (char-at pattern (+ j 1)) #\*)
+                       (let ((result (or (dp i (+ j 2) memo) (and first-match (dp (+ i 1) j memo)))))
+                         (set-memo-value memo i j result)
+                         result)
+                       (let ((result (and first-match (dp (+ i 1) (+ j 1) memo))))
+                         (set-memo-value memo i j result)
+                         result))
+                   (let ((result (and first-match (dp (+ i 1) (+ j 1) memo))))
+                     (set-memo-value memo i j result)
+                     result))))))))))

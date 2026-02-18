@@ -1,0 +1,79 @@
+(defun word-search-ii (board words)
+  (let ((found-words '())
+        (trie-root (make-trie-node)))
+    (loop for word in words do
+      (insert-word-into-trie trie-root word))
+    (let ((num-rows (length board))
+          (num-cols (length (car board))))
+      (loop for r from 0 to (- num-rows 1) do
+        (loop for c from 0 to (- num-cols 1) do
+          (when (dfs r c trie-root '())
+            (format t "Found word: ~A~%" (subseq (car found-words) 0)))))
+    (found-words)))
+
+(defun dfs (row col current-trie-node current-path)
+  (let ((char (get-char board row col)))
+    (when char
+      (cond ((= char #\Space) nil)
+            ((assoc char current-trie-node) =>
+             (lambda (child-node)
+               (when (dfs (+ row (if (= child-node '#up) -1 1))
+                          (+ col (if (= child-node '#left) -1 1))
+                          child-node
+                          (cons char current-path))
+                 (push char found-words))))
+            (t nil)))))
+
+(defun make-trie-node ()
+  (set-hash-map-value (make-hash-map) '#is-word nil))
+
+(defun insert-word-into-trie (trie-root word)
+  (let ((node trie-root))
+    (loop for char in (string-to-list word) do
+      (setq node (trie-set-child node (char char) (make-trie-node))))
+    (trie-mark-as-word node)))
+
+(defun get-char (board row col)
+  (if (< row 0) #\Space
+     (if (< col 0) #\Space
+         (gethash (format nil "~A~A" (nth row board) (char-name (aref (nth row board) col)))
+                   (trie-root)))))
+
+
+(defun char-name (c)
+  (cond ((= c #\A) "A")
+        ((= c #\B) "B")
+        ((= c #\C) "C")
+        ((= c #\D) "D")
+        ((= c #\E) "E")
+        ((= c #\F) "F")
+        ((= c #\G) "G")
+        ((= c #\H) "H")
+        ((= c #\I) "I")
+        ((= c #\J) "J")
+        ((= c #\K) "K")
+        ((= c #\L) "L")
+        ((= c #\M) "M")
+        ((= c #\N) "N")
+        ((= c #\O) "O")
+        ((= c #\P) "P")
+        ((= c #\Q) "Q")
+        ((= c #\R) "R")
+        ((= c #\S) "S")
+        ((= c #\T) "T")
+        ((= c #\U) "U")
+        ((= c #\V) "V")
+        ((= c #\W) "W")
+        ((= c #\X) "X")
+        ((= c #\Y) "Y")
+        ((= c #\Z) "Z"))))
+
+
+(defun trie-mark-as-word (trie-node)
+  (set-hash-map-value trie-node '#is-word T))
+
+(defun trie-unmark-as-word (trie-node)
+  (set-hash-map-value trie-node '#is-word nil))
+
+(defun trie-is-word (trie-node)
+  (get-hash-map-value trie-node '#is-word nil))

@@ -1,0 +1,41 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for a functional Quicksort into a complete, runnable Python file.
+
+The goal is to implement the `procedural_quicksort(items)` function. While the Lisp specification uses immutable operations (returning new lists), the Python implementation should leverage Python's capabilities for efficient list manipulation and recursion.
+
+### **File Structure Template:**
+```python
+import json
+
+def procedural_quicksort(items: list[int]) -> str:
+    # Helper function for the recursive quicksort logic
+    def _quicksort_recursive(arr):
+        if len(arr) <= 1:
+            return arr
+
+        # Choose pivot (e.g., last element)
+        pivot = arr[-1]
+        
+        # Partition the array
+        less = [x for x in arr[:-1] if x < pivot]
+        greater = [x for x in arr[:-1] if x >= pivot] # Or x > pivot, depending on equal handling
+
+        # Recursively sort sub-arrays and combine
+        return _quicksort_recursive(less) + [pivot] + _quicksort_recursive(greater)
+
+    sorted_items = _quicksort_recursive(items)
+    return json.dumps(sorted_items)
+
+```
+
+### **Core Logic to Implement (within `_quicksort_recursive`):**
+
+The template already provides a correct functional implementation of quicksort. Ensure the Python code generated strictly adheres to this structure.
+Specifically:
+1.  **Base Case:** `if len(arr) <= 1: return arr`
+2.  **Pivot Selection:** `pivot = arr[-1]`
+3.  **Partitioning:** Use list comprehensions to create `less` and `greater` sub-arrays. Ensure the pivot is excluded from these partitioning steps.
+4.  **Recursive Calls and Combination:** Concatenate the results of the recursive calls on `less`, the `pivot`, and `greater` to form the sorted list.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must be a complete Python file containing the necessary imports and the `procedural_quicksort` function as specified in the template, with all core logic fully implemented based on the detailed explanation.

@@ -1,0 +1,64 @@
+(defun fractional_knapsack (weights values capacity)
+  (let ((n (len weights)))
+    (let ((items '()))
+      ; Create items (value_per_unit_weight, weight, value)
+      (loop for i from 0 to (- n 1) do
+        (let ((w (get-element weights i)) (v (get-element values i)))
+          (if (> w 0)
+            (append-to-list items (list (/ v w) w v))
+            ()
+          )
+        )
+      )
+
+      ; Sort items by value_per_unit_weight in descending order
+      ; Conceptual sort utility, assuming it sorts based on first element (vpu) in reverse order.
+      (let ((sorted_items (sort items (lambda (x) (get-element x 0)) True))) ; Conceptual sort
+        (let ((max_value 0.0) (current_capacity capacity))
+          (loop for item in sorted_items do
+            (if (<= current_capacity 0)
+              (return (json-dumps max_value)) ; Break loop
+              (let ((vpu (get-element item 0)) (weight (get-element item 1)) (value (get-element item 2)))
+                (if (<= weight current_capacity)
+                  (progn
+                    (setf max_value (+ max_value value))
+                    (setf current_capacity (- current_capacity weight))
+                  )
+                  (progn
+                    (let ((fraction (/ current_capacity weight)))
+                      (setf max_value (+ max_value (* value fraction)))
+                      (setf current_capacity 0)
+                    )
+                    (return (json-dumps max_value)) ; Knapsack full, break loop
+                  )
+                )
+              )
+            )
+          )
+          (return (json-dumps max_value))
+        )
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun len (list) ()) ; Returns length of list
+(defun get-element (list index) ()) ; Returns element at index
+(defun append-to-list (list item) ()) ; Appends item to list (conceptual mutation/new list)
+(defun list (item) ()) ; Creates a list
+
+(defun / (val1 val2) ()) ; Division (can be float)
+(defun * (val1 val2) ()) ; Multiplication
+(defun + (val1 val2) ()) ; Addition
+(defun - (val1 val2) ()) ; Subtraction
+(defun > (val1 val2) ()) ; Greater than
+(defun <= (val1 val2) ()) ; Less than or equal to
+(defun == (val1 val2) ()) ; Equality
+
+(defun sort (list key_function reverse) ()) ; Conceptual sort function
+
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation
+(defun setf (variable value) ()) ; Conceptual assignment/mutation

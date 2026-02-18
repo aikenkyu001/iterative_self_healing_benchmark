@@ -1,0 +1,21 @@
+(defun find_kth_largest (nums k)
+  (let ((min_heap (make-min-heap))) ; Conceptual: Creates an empty min-heap
+    (loop for num in nums do
+      (heap-push min_heap num) ; Conceptual: Adds num to min-heap
+      (if (> (heap-size min_heap) k)
+        (heap-pop min_heap) ; Conceptual: Removes smallest element from min-heap
+        ()
+      )
+    )
+    (return (json-dumps (heap-peek min_heap))) ; Conceptual: Returns smallest element without removing
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; These are not part of the core grammar but assumed to be available or inferable.
+
+(defun make-min-heap () ()) ; Creates an empty min-heap
+(defun heap-push (heap item) ()) ; Adds item to heap (conceptual mutation)
+(defun heap-pop (heap) ()) ; Removes and returns smallest item (conceptual mutation)
+(defun heap-size (heap) ()) ; Returns current size of heap
+(defun heap-peek (heap) ()) ; Returns smallest item without removing

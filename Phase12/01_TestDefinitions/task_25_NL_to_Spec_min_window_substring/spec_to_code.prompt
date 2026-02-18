@@ -1,0 +1,49 @@
+You are an expert Python programmer. Your task is to translate a given Sigma-Lisp specification into a single, complete Python function named `min_window`.
+
+**Lisp Specification:**
+```lisp
+{code_block}
+```
+
+**Python Implementation Guide:**
+
+You MUST implement the minimum window substring problem using a sliding window approach with two pointers and a hash map for character frequencies.
+
+**Implementation Steps:**
+
+1.  **Function Signature:** The function must be `def min_window(s: str, t: str) -> str:`.
+2.  **Imports:** You will need `import collections`.
+3.  **Initial Checks:**
+    -   If `t` is empty, return `""`.
+    -   If `s` is empty, return `""`.
+4.  **Character Frequency Map for `t`:**
+    -   Use `t_counts = collections.Counter(t)` to store character frequencies for string `t`.
+5.  **Sliding Window Initialization:**
+    -   Initialize `window_counts = collections.Counter()` for the current window.
+    -   Initialize `formed_chars = 0` to count how many characters in `t` (including duplicates) are currently matched in the window.
+    -   Initialize `l = 0` (left pointer) and `min_len = float('inf')`, `min_window_start = 0`.
+6.  **Sliding Window Algorithm (Right Pointer `r`):**
+    -   Loop `r` from `0` to `len(s) - 1`:
+        -   Get `char_r = s[r]`.
+        -   Add `char_r` to `window_counts`.
+        -   If `char_r` is in `t_counts` and `window_counts[char_r]` is equal to `t_counts[char_r]`, increment `formed_chars`.
+        -   **Contract Window (Left Pointer `l` - Inner Loop):**
+            -   While `formed_chars` is equal to `len(t_counts)` (meaning all characters in `t` are matched in the window):
+                -   **Update Minimum:** If `r - l + 1 < min_len`:
+                    -   `min_len = r - l + 1`.
+                    -   `min_window_start = l`.
+                -   Get `char_l = s[l]`.
+                -   Remove `char_l` from `window_counts`.
+                -   If `char_l` was a required character (i.e., `char_l` in `t_counts`) AND `window_counts[char_l]` is less than `t_counts[char_l]`, decrement `formed_chars`.
+                -   Increment `l`.
+7.  **Final Return:**
+    -   If `min_len == float('inf')`, return `""`.
+    -   Otherwise, return `s[min_window_start : min_window_start + min_len]`.
+
+**Critical Python Specifics for LLM:**
+*   **`import collections`** at the top of your Python code.
+*   **`collections.Counter`**: This is the preferred way to handle character frequencies.
+*   **Sliding Window Logic**: Carefully manage `l`, `r`, `formed_chars`, `window_counts`, `t_counts` according to the algorithm.
+
+**Final Python Code:**
+Your final output should be the complete Python code block, including the necessary imports and the `min_window` function. Do not include any other text or explanation.

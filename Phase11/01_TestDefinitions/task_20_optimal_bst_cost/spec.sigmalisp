@@ -1,0 +1,72 @@
+(defun optimal_bst_cost (keys frequencies)
+  (let ((n (len keys)))
+    (let ((cost (make-2d-list n n 0))
+          (sum_freq (make-2d-list n n 0)))
+
+      ; Calculate sum_freq
+      (loop for i from 0 to (- n 1) do
+        (set-element-2d sum_freq i i (get-element frequencies i))
+        (loop for j from (+ i 1) to (- n 1) do
+          (set-element-2d sum_freq i j (+ (get-element-2d sum_freq i (- j 1)) (get-element frequencies j)))
+        )
+      )
+
+      ; For a single key (chains of length 1)
+      (loop for i from 0 to (- n 1) do
+        (set-element-2d cost i i (get-element frequencies i))
+      )
+
+      ; For chains of length L = 2, 3, ... n
+      (loop for L from 2 to n do
+        (loop for i from 0 to (- n L 1) do
+          (let ((j (+ i L -1)))
+            (let ((min_subtree_cost (infinity)))
+              
+              (loop for r from i to j do
+                (let ((current_subtree_cost 0))
+                  (if (> r i)
+                    (setf current_subtree_cost (+ current_subtree_cost (get-element-2d cost i (- r 1))))
+                    ()
+                  )
+                  (if (< r j)
+                    (setf current_subtree_cost (+ current_subtree_cost (get-element-2d cost (+ r 1) j)))
+                    ()
+                  )
+
+                  (if (< current_subtree_cost min_subtree_cost)
+                    (setf min_subtree_cost current_subtree_cost)
+                    ()
+                  )
+                )
+              )
+              (set-element-2d cost i j (+ min_subtree_cost (get-element-2d sum_freq i j)))
+            )
+          )
+        )
+      )
+      (return (json-dumps (get-element-2d cost 0 (- n 1))))
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun len (list) ()) ; Returns length of list
+(defun get-element (list index) ()) ; Returns element at index
+
+(defun make-2d-list (rows cols initial_value) ()) ; Creates and initializes a 2D list
+(defun get-element-2d (matrix row col) ()) ; Gets element from 2D list
+(defun set-element-2d (matrix row col value) ()) ; Sets element in 2D list (conceptual mutation)
+
+(defun infinity () ()) ; Represents a very large number
+
+(defun + (val1 val2) ()) ; Addition
+(defun - (val1 val2) ()) ; Subtraction
+(defun < (val1 val2) ()) ; Less than
+(defun > (val1 val2) ()) ; Greater than
+(defun <= (val1 val2) ()) ; Less than or equal to
+(defun == (val1 val2) ()) ; Equality
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation
+(defun setf (variable value) ()) ; Conceptual assignment/mutation
+(defun loop for ... from ... to ... do ... ()) ; Range-based loop

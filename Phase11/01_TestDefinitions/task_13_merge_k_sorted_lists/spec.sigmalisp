@@ -1,0 +1,53 @@
+;; HINT: When an element with index `elem_idx` is popped from the heap, the *next* element to push from the same source list should be at index `elem_idx + 1`.
+
+(defun merge_k_sorted_lists (lists)
+  (let ((result '()))
+    (let ((min_heap (make-min-heap))) ; Conceptual: min-priority queue
+
+      ; Push the first element of each list into the min-heap
+      (loop for i from 0 to (- (len lists) 1) do
+        (let ((current_list (get-element lists i)))
+          (if (not (is-empty current_list))
+            (min-heap-push min_heap (list (get-element current_list 0) i 1)) ; Item is [value, list_index, element_index]
+            ()
+          )
+        )
+      )
+
+      (while (not (min-heap-is-empty min_heap))
+        (let ((current (min-heap-pop min_heap))) ; Get smallest element
+          (let ((val (get-element current 0)))
+            (let ((list_idx (get-element current 1)))
+              (let ((elem_idx (get-element current 2)))
+
+                (append-to-list result (list val))
+
+                (if (< elem_idx (len (get-element lists list_idx)))
+                  ; If there are more elements in this list, push the next one
+                  (min-heap-push min_heap (list (get-element (get-element lists list_idx) elem_idx) list_idx (+ elem_idx 1)))
+                  ()
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+    (return (json-dumps result))
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun is-empty (list) ())
+(defun make-min-heap () ())
+(defun min-heap-push (heap item) ())
+(defun min-heap-pop (heap) ())
+(defun min-heap-is-empty (heap) ())
+(defun list (item) ())
+(defun append-to-list (list item) ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun < (val1 val2) ())
+(defun json-dumps (data) ())

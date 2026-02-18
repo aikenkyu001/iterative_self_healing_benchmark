@@ -1,0 +1,98 @@
+(defun lru_cache (capacity)
+  (let ((cache (make-hash-map))) ; Map key to node
+    (let ((head (make-node nil nil nil nil))) ; Dummy head
+      (let ((tail (make-node nil nil nil nil))) ; Dummy tail
+        (put-in-hash-map head "next" tail)
+        (put-in-hash-map tail "prev" head)
+        (let ((count 0)))
+
+        (defun _add_node (node)
+          (put-in-hash-map node "next" (get-from-hash-map head "next"))
+          (put-in-hash-map node "prev" head)
+          (put-in-hash-map (get-from-hash-map head "next") "prev" node)
+          (put-in-hash-map head "next" node)
+        )
+
+        (defun _remove_node (node)
+          (let ((prev (get-from-hash-map node "prev")))
+            (let ((next (get-from-hash-map node "next")))
+              (put-in-hash-map prev "next" next)
+              (put-in-hash-map next "prev" prev)
+            )
+          )
+        )
+
+        (defun _move_to_front (node)
+          (_remove_node node)
+          (_add_node node)
+        )
+
+        (defun _pop_tail ()
+          (let ((res (get-from-hash-map tail "prev")))
+            (_remove_node res)
+            (return res)
+          )
+        )
+
+        (defun get (key)
+          (if (has-key cache key)
+            (let ((node (get-from-hash-map cache key)))
+              (_move_to_front node)
+              (return (get-from-hash-map node "value"))
+            )
+            (return -1) ; Not found
+          )
+        )
+
+        (defun put (key value)
+          (if (has-key cache key)
+            (let ((node (get-from-hash-map cache key)))
+              (put-in-hash-map node "value" value)
+              (_move_to_front node)
+            )
+            (progn
+              (let ((new_node (make-node key value nil nil)))
+                (put-in-hash-map cache key new_node)
+                (_add_node new_node)
+                (setf count (+ count 1))
+
+                (if (> count capacity)
+                  (let ((tail_node (_pop_tail)))
+                    (remove-from-hash-map cache (get-from-hash-map tail_node "key"))
+                    (setf count (- count 1))
+                  )
+                  ()
+                )
+              )
+            )
+          )
+          (return nil) ; No return value needed
+        )
+
+        ; Return a list of function definitions for external use
+        (return (list (list "get" get) (list "put" put)))
+      )
+    )
+  )
+)
+
+; --- Concrete Node Implementation for Sigma-Lisp (for LLM's context) ---
+(defun make-node (key value prev next)
+  (return (dict "key" key "value" value "prev" prev "next" next))
+)
+(defun node-key (node) (return (get-from-hash-map node "key")))
+(defun node-value (node) (return (get-from-hash-map node "value")))
+(defun node-prev (node) (return (get-from-hash-map node "prev")))
+(defun node-next (node) (return (get-from-hash-map node "next")))
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun make-hash-map () ())
+(defun has-key (hash_map key) ())
+(defun get-from-hash-map (hash_map key default) ())
+(defun put-in-hash-map (hash_map key value) ())
+(defun remove-from-hash-map (hash_map key) ())
+(defun list (item) ())
+(defun dict (key1 val1 key2 val2 ...) ())
+(defun progn (expr1 expr2) ())
+(defun setf (variable value) ())
+(defun json-dumps (data) ())

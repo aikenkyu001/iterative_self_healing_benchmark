@@ -1,0 +1,45 @@
+(defun is_match (text pattern)
+  (let ((memo (make-map))) ; Conceptual: Creates an empty mutable map for memoization
+
+    (defun dp (i j current_memo) ; Recursive helper function
+      (if (map-contains current_memo (list i j)) ; Check memoization
+        (return (map-get current_memo (list i j)))
+        (progn
+          (if (== j (len pattern)) ; Base case: Pattern exhausted
+            (return (map-set current_memo (list i j) (== i (len text))))
+            (progn
+              (let ((first_match (and (< i (len text))
+                                      (or (char-eq (char-at pattern j) (char-at text i))
+                                          (char-eq (char-at pattern j) ".")))))
+                (if (and (< (+ j 1) (len pattern)) (char-eq (char-at pattern (+ j 1)) "*"))
+                  (let ((ans (or (dp i (+ j 2) current_memo) ; '*' matches zero preceding element
+                                 (and first_match (dp (+ i 1) j current_memo)) ; '*' matches one or more preceding element
+                             )))
+                    (return (map-set current_memo (list i j) ans))
+                  )
+                  (let ((ans (and first_match (dp (+ i 1) (+ j 1) current_memo))))
+                    (return (map-set current_memo (list i j) ans))
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+    (return (json-dumps (dp 0 0 memo)))
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; These are not part of the core grammar but assumed to be available or inferable.
+
+(defun make-map () ()) ; Creates an empty mutable map/dictionary
+(defun map-contains (map key) ()) ; Checks if map contains key
+(defun map-get (map key) ()) ; Gets value from map by key
+(defun map-set (map key value) ()) ; Sets value in map for key (conceptual mutation)
+
+(defun char-at (string index) ()) ; Returns character at index
+(defun char-eq (char1 char2) ()) ; Returns True if char1 == char2
+
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation

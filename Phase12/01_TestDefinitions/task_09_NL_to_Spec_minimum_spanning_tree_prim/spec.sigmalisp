@@ -1,0 +1,75 @@
+(defun prim_mst (graph)
+  (if (is-empty (map-keys graph)) ; Conceptual map-keys function
+    (return (json-dumps 0))
+    (let ((start_node (get-element (map-keys graph) 0))) ; Conceptual map-keys, get-element
+      (let ((mst_weight 0)
+            (visited (make-set)) ; Conceptual make-set
+            (min_heap (make-priority-queue))) ; Conceptual make-priority-queue
+
+        (set-add visited start_node) ; Conceptual set-add
+
+        (if (map-contains graph start_node) ; Check if start_node has edges
+          (loop for edge in (map-get graph start_node) do ; Conceptual map-get
+            (let ((neighbor (get-element edge 0)) (weight (get-element edge 1)))
+              (pq-push min_heap (list weight start_node neighbor)) ; Conceptual pq-push (list is for tuple (weight, u, v))
+            )
+          )
+          ()
+        )
+
+        (while (not (pq-is-empty min_heap)) ; Conceptual pq-is-empty
+          (let ((edge_info (pq-pop min_heap))) ; Conceptual pq-pop
+            (let ((weight (get-element edge_info 0))
+                  (u (get-element edge_info 1))
+                  (v (get-element edge_info 2)))
+              (if (not (set-contains visited v)) ; Conceptual set-contains
+                (progn
+                  (set-add visited v)
+                  (setf mst_weight (+ mst_weight weight))
+                  (if (map-contains graph v)
+                    (loop for neighbor_edge in (map-get graph v) do
+                      (let ((neighbor (get-element neighbor_edge 0)) (edge_weight (get-element neighbor_edge 1)))
+                        (if (not (set-contains visited neighbor))
+                          (pq-push min_heap (list edge_weight v neighbor))
+                          ()
+                        )
+                      )
+                    )
+                    ()
+                  )
+                )
+                ()
+              )
+            )
+          )
+        )
+        ; Check if all nodes are visited (conceptual graph-nodes and set-size)
+        (if (!= (set-size visited) (len (map-keys graph)))
+          (return (json-dumps 0)) ; Disconnected graph, or error. Assuming 0 as per Python solution
+          (return (json-dumps mst_weight))
+        )
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun is-empty (list_or_map) ()) ; Returns True if list/map is empty
+(defun map-keys (map) ()) ; Returns a list of keys in the map
+(defun map-contains (map key) ()) ; Checks if map contains key
+(defun map-get (map key) ()) ; Gets value from map by key
+
+(defun make-set () ()) ; Creates an empty mutable set
+(defun set-add (set item) ()) ; Adds item to set (conceptual mutation)
+(defun set-contains (set item) ()) ; Checks if item is in set
+(defun set-size (set) ()) ; Returns the size of the set
+
+(defun make-priority-queue () ()) ; Creates an empty min-priority-queue
+(defun pq-push (pq item) ()) ; Adds item (e.g., list representing tuple) to PQ (conceptual mutation)
+(defun pq-pop (pq) ()) ; Removes and returns smallest item (conceptual mutation)
+(defun pq-is-empty (pq) ()) ; Checks if PQ is empty
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation
+(defun get-element (list index) ()) ; Returns element at index
+(defun setf (variable value) ()) ; Conceptual assignment/mutation

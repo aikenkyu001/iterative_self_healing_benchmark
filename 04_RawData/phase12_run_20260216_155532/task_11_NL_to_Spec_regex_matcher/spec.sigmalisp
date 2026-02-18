@@ -1,0 +1,15 @@
+(defun is_match (text pattern)
+
+(:pres '((is_match text) => :json))
+
+ (:memo ((dp initial-indices memo table)): (cached-result (get-memo-value memo i j)))
+  
+ (:specify DP I J MEMO) 
+    ;; The dynamic programming function to check if the given 'text' from index 'i', matches with the 'pattern' from index 'j'. 'memo' is used for caching results.
+    
+ (let ((initial-memo (make-memo-table))
+       (dp 0 0 initial-memo))) ; Initialize dp function call with indices i=0, j=0 and an empty memoization table.
+    (set-memo-value memo (- i (len text)) (- j (len pattern)) nil) )
+    
+(let ((result (dp 0 0 initial-memo))) ; Call recursive helper function with initial indices and the 'initial-memo'. Return JSON boolean result.
+      (setq result (json-encode-boolean result))) ) )

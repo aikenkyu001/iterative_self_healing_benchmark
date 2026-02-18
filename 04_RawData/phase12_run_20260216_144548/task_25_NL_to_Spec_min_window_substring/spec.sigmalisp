@@ -1,0 +1,48 @@
+(defun min-window (s t)
+  "Find the smallest substring in `s` that contains all characters of `t`."
+  (let ((t_counts (make-trie-node))
+        (window_counts (make-hash-map))
+        (formed_chars 0)
+        (min_len infinity)
+        (min_start_idx 0))
+
+    ; Initialize t_counts
+    (loop for char in (string-to-list t) do
+      (inc-hash-map-value t_counts char 1))
+
+    ; Slide window and count characters
+    (labels ((min-window-loop (l r window_counts formed_chars min_len min_start_idx)
+               "Recursive/iterative sliding window helper function."
+               (if (= r (str-len s))
+                 (values min_len min_start_idx)
+
+               ; Expand window (right pointer `r`)
+               (let ((char_r (get-char s r))
+                     (window_counts_new (inc-hash-map-value window_counts char_r)))
+                 (if (and (has-key-hash-map t_counts char_r)
+                          (= (get-hash-map-value window_counts_new char_r 0)
+                             (get-hash-map-value t_counts char_r 0)))
+                   (progn
+                     (setf formed_chars (+ formed_chars 1))
+                     (min-window-loop l (+ r 1) window_counts_new formed_chars min_len min_start_idx))
+
+                 ; Contract window (left pointer `l`)
+                 (let ((char_l (get-char s l))
+                       (window_counts_next (dec-hash-map-value window_counts_new char_l)))
+                   (if (and (has-key-hash-map t_counts char_l)
+                            (< (get-hash-map-value window_counts_next char_l 0)
+                               (get-hash-map-value t_counts char_l 0)))
+                     (progn
+                       (setf formed_chars (- formed_chars 1))
+                       (min-window-loop (+ l 1) r window_counts_next formed_chars min_len min_start_idx))
+
+                   ; Update minimum if necessary
+                   (if (< (- r l) min-len)
+                     (values min-len min-start-idx)
+
+                     ; Continue contracting recursively
+                     (min-window-loop (+ l 1) r window_counts formed_chars min-len min-start-idx)))))))
+
+    ; Find the substring and return as JSON string
+    (let ((result-substring (str-sub s min-start-idx min-len)))
+      (json-dumps result-substring))))

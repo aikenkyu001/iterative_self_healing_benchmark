@@ -1,0 +1,13 @@
+(defn serialize-nary-tree (root)
+  (cond ((null root) '()) ; Handle empty tree
+        (t (let* ((queue (list root))
+                   (result '()))
+             (loop until (null queue)
+               (let ((node (car queue)))
+                 (setq result (append result (list (str (node.val))))) ; Append node value
+                 (setq result (append result (list (str (length (node.children)))))) ; Append number of children
+                 (setq queue (append queue (node.children)))))
+             result)))
+
+(defun str (s)
+  (format nil "~S" s))

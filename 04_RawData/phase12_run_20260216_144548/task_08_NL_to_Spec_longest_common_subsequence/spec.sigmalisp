@@ -1,0 +1,12 @@
+(defun longest-common-subsequence (text1 text2)
+  "Calculates the length of the longest common subsequence between two strings."
+  (let ((m (str-len text1))
+        (n (str-len text2)))
+    (loop for i from 0 to (- m 1) do
+      (loop for j from 0 to (- n 1) do
+        (if (and (= (get-char text1 i) (get-char text2 j))
+                 (zerop (-i)))
+          (incf (-i)))))
+    (-i)))
+
+(defconstant json-dumps (format nil "~S"))

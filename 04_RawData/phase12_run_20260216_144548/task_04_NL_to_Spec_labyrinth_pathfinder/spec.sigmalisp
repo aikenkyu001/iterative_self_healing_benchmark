@@ -1,0 +1,25 @@
+The task is to translate a natural language task description into a Sigma-Lisp specification.
+
+Here's the translation:
+
+```sigma-lisp
+(defun labyrinth_pathfinder (labyrinth start-coords end-coords)
+  (let ((rows (length labyrinth)))
+    (defun search-path (current-coords visited-set)
+      (cond ((equal current-coords end-coords) t)
+            ((contains-coords? visited-set current-coords) nil)
+            ((not (is-path? labyrinth (get-row current-coords) (get-col current-coords))) nil)
+            (t
+             (let ((new-visited-set (add-to-visited-set visited-set current-coords)))
+               (mapcar (lambda (neighbor)
+                         (cond ((contains-coords? visited-set neighbor) nil)
+                               (t (search-path neighbor new-visited-set))))
+                       (get-neighbors current-coords rows cols)))))
+    (search-path start-coords '())))
+```
+
+This Sigma-Lisp specification defines a recursive function `labyrinth_pathfinder` that takes a labyrinth, a start coordinate, and an end coordinate as input. The function uses a helper function `search-path` to perform the depth-first search.
+
+The `search-path` function takes the current coordinates and a visited set as input. It recursively checks all neighboring cells in the labyrinth, adding each new cell to the visited set and checking if the path is found. If the end coordinate is reached, the function returns `t`, indicating that a path has been found. Otherwise, it continues searching until no more paths can be found.
+
+The final output of the `labyrinth_pathfinder` function is a JSON boolean (`true` or `false`) indicating whether a path exists from the start to the end coordinate in the labyrinth.

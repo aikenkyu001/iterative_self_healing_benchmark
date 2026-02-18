@@ -1,0 +1,56 @@
+(defun permute_unique (nums)
+  (let ((result '())) ; Mutable list to store unique permutations
+    (let ((sorted_nums (sort nums))) ; Conceptual sort
+      (defun backtrack (current_permutation current_remaining_nums)
+        (if (is-empty current_remaining_nums)
+          (append-to-list result (copy-list current_permutation)) ; Append a copy
+          (progn
+            (let ((prev_num nil))) ; For skipping duplicates
+            (loop for i from 0 to (- (len current_remaining_nums) 1) do
+              (let ((num (get-element current_remaining_nums i)))
+                (if (and (> i 0) (== num prev_num)) ; Skip duplicates
+                  () ; continue
+                  (progn
+                    (append-to-list current_permutation (list num))
+                    (let ((next_remaining_nums (list-remove-at current_remaining_nums i))) ; Conceptual list-remove-at
+                      (backtrack current_permutation next_remaining_nums)
+                    )
+                    (pop-last-element current_permutation) ; Conceptual pop
+                    (setf prev_num num)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+      (backtrack '() sorted_nums)
+      ; Sort the result for consistent output (conceptual sort of lists of lists)
+      (return (json-dumps (sort-list-of-lists result))) ; Conceptual sort
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun len (list) ()) ; Returns length of list
+(defun get-element (list index) ()) ; Returns element at index
+(defun append-to-list (list item) ()) ; Appends item to list (conceptual mutation)
+(defun pop-last-element (list) ()) ; Removes and returns last element (conceptual mutation)
+(defun is-empty (list) ()) ; Returns True if list is empty
+(defun copy-list (list) ()) ; Returns a deep copy of list
+
+(defun list-remove-at (list index) ()) ; Returns new list with element at index removed
+
+(defun sort (list) ()) ; Conceptual sort function (for numbers)
+(defun sort-list-of-lists (list_of_lists) ()) ; Conceptual sort function for list of lists
+
+(defun + (val1 val2) ()) ; Addition
+(defun - (val1 val2) ()) ; Subtraction
+(defun > (val1 val2) ()) ; Greater than
+(defun == (val1 val2) ()) ; Equality
+(defun and (expr1 expr2) ()) ; Logical AND
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation
+(defun loop for ... from ... to ... do ... ()) ; Range-based loop
+(defun setf (variable value) ()) ; Conceptual assignment/mutation

@@ -1,0 +1,31 @@
+(defun labyrinth_pathfinder (labyrinth start-coords end-coords)
+  "Determines if a path exists from start-coords to end-coords within a labyrinth.
+   Returns 'true' if a path exists, 'false' otherwise.  Uses a recursive Depth-First Search (DFS)."
+  (let ((empty-visited (make-hash-map))) ; Use make-hash-map instead of make-set
+    (search-path start-coords empty-visited)))
+
+(defun search-path (current-coords visited)
+  "Recursive helper function to explore the labyrinth."
+  (cond
+    ((are-equal-coords? current-coords end-coords) 'true)  ; Path found!
+    ((contains-coords? visited current-coords) 'nil)     ; Already visited
+    ((not (is-path? labyrinth (get-row current-coords) (get-col current-coords))) 'nil)  ; Wall
+    (t
+     (let ((new-visited (add-to-visited-set visited current-coords)))
+       (or
+         (some (lambda (neighbor) (search-path neighbor new-visited)) (get-neighbors current-coords (rows labyrinth) (cols labyrinth)))
+         'nil)))))
+
+;; Example Labyrinth (a simple 3x3)
+(defvar *labyrinth*
+  (list
+    (list 0 0 1)
+    (list 0 1 0)
+    (list 0 0 0)))
+
+;; Example Start and End Coordinates
+(defvar *start-coords* (make-coords 0 0))
+(defvar *end-coords* (make-coords 2 2))
+
+;; Example usage:
+;; (labyrinth_pathfinder *labyrinth* *start-coords* *end-coords*)

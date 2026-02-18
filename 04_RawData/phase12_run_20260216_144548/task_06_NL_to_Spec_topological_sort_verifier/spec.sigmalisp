@@ -1,0 +1,12 @@
+(defun verify_topological_sort (graph order)
+  (let ((result t))
+    (cond ((not (equal (length graph) (length order))) 
+           (setq result nil))
+          ((loop for node in order do
+               (cond ((not (member node graph)) 
+                     (setq result nil)))
+               end)
+        )
+        (if result
+            (json-dumps t)
+          (json-dumps nil)))))

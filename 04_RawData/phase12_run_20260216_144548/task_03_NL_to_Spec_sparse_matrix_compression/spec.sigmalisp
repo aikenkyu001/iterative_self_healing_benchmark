@@ -1,0 +1,22 @@
+(defun compress_sparse_matrix (matrix)
+  "Compresses a sparse matrix into two forms: compressed_form and decompressed_form.
+The compressed_form contains non-zero elements of the matrix, represented as lists of [row, column, value].
+The decompressed_form is a full 2D list with missing elements in shorter rows filled with zeros."
+
+  (let ((compressed-form '())
+        (decompressed-form (make-2d-array (length matrix) (apply #'max (mapcar (lambda (row) (length row)) matrix)))))
+
+    (loop for i from 0 to (- (length matrix) 1)
+          do
+             (loop for j from 0 to (- (nth i matrix) 1)
+                   when (/= (get-2d-array matrix i j) 0.0)
+                   do
+                      (setq compressed-form (cons (list i j (get-2d-array matrix i j)) compressed-form)))
+          and
+             (loop for i from 0 to (- (length matrix) 1)
+                   do
+                      (loop for j from 0 to (length (nth i matrix)) - 1
+                            do
+                               (setf (get-2d-array decompressed-form i j) (/= i (length matrix) - 1 ? 0.0 : (get-2d-array matrix i j))))))
+
+    (json-dumps (alist "compressed_form" compressed-form "decompressed_form" decompressed-form))))

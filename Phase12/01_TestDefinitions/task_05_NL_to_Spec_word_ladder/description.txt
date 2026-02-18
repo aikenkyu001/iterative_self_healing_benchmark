@@ -1,0 +1,6 @@
+The task is to find the length of the shortest word ladder from a `beginWord` to an `endWord`.
+The function receives a `beginWord`, an `endWord`, and a `wordList` of valid words.
+A transformation consists of changing a single letter in a word to form a new word that exists in the `wordList`.
+The function should return a JSON number representing the length of the shortest ladder (number of words in the sequence, e.g., beginWord -> ... -> endWord). If no such ladder exists, it should return 0.
+
+**Crucially, the function MUST be named `word_ladder`.**

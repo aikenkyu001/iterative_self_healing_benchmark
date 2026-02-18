@@ -1,0 +1,37 @@
+You are an expert Python programmer. Your task is to implement a regular expression matching function that supports '.' and '*'.
+
+The function must be named `regex_match`.
+
+### INPUT:
+- `s`: The input string.
+- `p`: The pattern string.
+
+### OUTPUT:
+- A boolean value (`True` or `False`) indicating whether the pattern `p` matches the entire string `s`.
+
+### Rules for matching:
+-   The character `.` in the pattern matches any single character.
+-   The character `*` in the pattern matches zero or more occurrences of the **preceding element**.
+
+### Dynamic Programming Approach to Follow:
+1.  Create a 2D boolean DP table `dp` of size `(len(s) + 1) x (len(p) + 1)`. `dp[i][j]` will be `True` if `s[:i]` matches `p[:j]`.
+2.  **Base Cases:**
+    -   `dp[0][0] = True` (empty string matches empty pattern).
+    -   Handle patterns like `a*`, `a*b*`, etc., that can match an empty string. Loop `j` from `1` to `len(p)`. If `p[j-1]` is `*`, set `dp[0][j] = dp[0][j-2]`.
+3.  **Fill the DP table:**
+    -   Loop `i` from `1` to `len(s)`.
+    -   Loop `j` from `1` to `len(p)`.
+        -   **If `p[j-1]` is NOT `*`:**
+            *   Check if `s[i-1] == p[j-1]` or `p[j-1] == '.'`.
+            *   If they match, `dp[i][j]` becomes the same as `dp[i-1][j-1]`.
+        -   **If `p[j-1]` IS `*`:**
+            *   First, consider the `*` as matching zero of the preceding element: `dp[i][j] = dp[i][j-2]`.
+            *   Then, if the characters `s[i-1]` and `p[j-2]` match (or `p[j-2]` is '.'), it means the `*` can also match one or more elements. In this case, `dp[i][j]` can also be `True` if `dp[i-1][j]` was `True`. So, update `dp[i][j] = dp[i][j] or dp[i-1][j]`.
+4.  **Final Result:**
+    -   The final answer is the boolean value at `dp[len(s)][len(p)]`.
+
+Your final output MUST be a complete Python file, containing the `regex_match` function.
+Your response MUST contain ONLY the generated Python code, enclosed in a single markdown code block.
+```python
+# Your complete Python code here
+```

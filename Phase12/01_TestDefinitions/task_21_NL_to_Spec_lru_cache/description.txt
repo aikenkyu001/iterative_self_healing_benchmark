@@ -1,0 +1,48 @@
+**Class Name:**
+`LRUCache`
+
+**Description:**
+Implements a Least Recently Used (LRU) Cache data structure with a fixed capacity. It evicts the least recently used item when capacity is exceeded.
+
+**Constructor:**
+`make-lru-cache(capacity)`
+- INPUT: `capacity` (Integer) - The maximum number of items the cache can hold.
+- OUTPUT: An `LRUCache` object (conceptual, holding `capacity`, `cache-map` (hash map), and `usage-list` (list)).
+
+**Method: `get(lru-cache-obj, key)`**
+- INPUT:
+    - `lru-cache-obj` (LRUCache): The cache instance.
+    - `key` (Any): The key to retrieve.
+- OUTPUT:
+    - (Any): The value associated with `key` if found and `lru-cache-obj` (updated: `key` moved to front of `usage-list`).
+    - (-1): If `key` not found.
+- PROCESSING FLOW:
+    1. Check if `key` exists in `cache-map`.
+    2. IF `key` exists:
+        a. Remove `key` from its current position in `usage-list`.
+        b. Add `key` to the front of `usage-list`.
+        c. Return `(get-hash-map-value cache-map key)` and the updated `lru-cache-obj`.
+    3. ELSE:
+        a. Return -1.
+
+**Method: `put(lru-cache-obj, key, value)`**
+- INPUT:
+    - `lru-cache-obj` (LRUCache): The cache instance.
+    - `key` (Any): The key to insert or update.
+    - `value` (Any): The value to associate with `key`.
+- OUTPUT: Updated `lru-cache-obj`.
+- PROCESSING FLOW:
+    1. Check if `key` exists in `cache-map`.
+    2. IF `key` exists:
+        a. Update `(get-hash-map-value cache-map key)` with `value`.
+        b. Remove `key` from its current position in `usage-list`.
+        c. Add `key` to the front of `usage-list`.
+        d. Return updated `lru-cache-obj`.
+    3. ELSE (`key` does not exist):
+        a. IF `(len usage-list)` equals `capacity` (cache is full):
+            i. Get `least-recently-used-key` from the back of `usage-list`.
+            ii. Remove `least-recently-used-key` from `cache-map`.
+            iii. Remove `least-recently-used-key` from the back of `usage-list`.
+        b. Add new `(key, value)` to `cache-map`.
+        c. Add `key` to the front of `usage-list`.
+        d. Return updated `lru-cache-obj`.

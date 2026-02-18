@@ -1,0 +1,64 @@
+(defun verify_topological_sort (graph order)
+  (let ((node_to_pos (make-map))) ; Conceptual: make an empty map
+    ; Build node_to_pos map
+    (loop-with-index for i, node in order do
+      (map-set node_to_pos node i)
+    )
+
+    ; Get all unique nodes in the graph
+    (let ((all_nodes_in_graph (make-set)))
+      (loop for u from 0 to (- (len graph) 1) do
+        (set-add all_nodes_in_graph u)
+        (loop for v in (get-element graph u) do
+          (set-add all_nodes_in_graph v)
+        )
+      )
+
+      ; Check if all nodes in graph are present in order
+      (if (!= (len order) (set-size all_nodes_in_graph))
+        (return (json-dumps False))
+        ()
+      )
+      
+      ; Check if order contains nodes not in graph or duplicates
+      (loop for node in order do
+        (if (not (set-contains all_nodes_in_graph node))
+          (return (json-dumps False))
+          ()
+        )
+      )
+
+      ; Verify topological properties
+      (loop for u from 0 to (- (len graph) 1) do
+        (if (map-contains node_to_pos u) ; Only check if node u is relevant and in order
+          (let ((u_pos (map-get node_to_pos u)))
+            (loop for v in (get-element graph u) do
+              (if (not (map-contains node_to_pos v)) (return (json-dumps False)) ())
+              (let ((v_pos (map-get node_to_pos v)))
+                (if (> u_pos v_pos) (return (json-dumps False)) ())
+              )
+            )
+          )
+          () ; else (u not in order, or isolated - fine)
+        )
+      )
+      (return (json-dumps True))
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun make-map () ()) ; Creates an empty mutable map/dictionary
+(defun map-contains (map key) ()) ; Checks if map contains key
+(defun map-get (map key) ()) ; Gets value from map by key
+(defun map-set (map key value) ()) ; Sets value in map for key (conceptual mutation)
+
+(defun make-set () ()) ; Creates an empty mutable set
+(defun set-add (set item) ()) ; Adds item to set (conceptual mutation)
+(defun set-contains (set item) ()) ; Checks if item is in set
+(defun set-size (set) ()) ; Returns the size of the set
+
+(defun get-element (list index) ()) ; Returns element at index
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation

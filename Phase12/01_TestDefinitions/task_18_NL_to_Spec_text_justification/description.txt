@@ -1,0 +1,59 @@
+You are an expert Lisp programmer. Your task is to generate a Sigma-Lisp specification based on the following design document.
+
+---
+### **Function Name:**
+`full_justify`
+
+### **Description:**
+Given a list of words and a max line width, format the text such that each line is fully justified (both left and right).
+
+### **INPUT:**
+*   `words` (list of strings): A list of words to be formatted.
+*   `max_width` (integer): The maximum width of each line.
+
+### **OUTPUT:**
+*   A JSON-encoded list of strings, where each string is a fully justified line.
+
+### **Conceptual Helper Functions:**
+You have access to the following conceptual functions in the Sigma-Lisp grammar: `len`, `+`, `-`, `*`, `/` (integer division), `%` (modulo), `join`, `repeat-string`, `json-encode-list`, `get`, `append`.
+
+### **Processing Flow:**
+
+1.  **Initialization:**
+    *   Create a variable `result_lines` and initialize it as an empty list `'()`.
+    *   Create a variable `current_line_words` and initialize it as an empty list `'()`.
+    *   Create a variable `current_line_length` and initialize it to `0`.
+
+2.  **Iterate Through Words:**
+    *   Loop through each `word` in the input `words` list.
+    *   For each `word`, check if it can fit on the current line.
+        *   Calculate the `potential_length` if the word were added. This length must include the word and a space for each word already on the line. The check is: `(> (+ current_line_length (len word) (len current_line_words)) max_width)`.
+    *   **If the word does NOT fit:**
+        *   It's time to format `current_line_words` and add it to `result_lines`.
+        *   Calculate `spaces_to_distribute = (- max_width current_line_length)`.
+        *   Calculate `number_of_gaps = (- (len current_line_words) 1)`.
+        *   **If there is only one word on the line (`(== number_of_gaps 0)`):**
+            *   Create the line by appending `spaces_to_distribute` spaces to the single word.
+            *   Add this formatted line to `result_lines`.
+        *   **If there are multiple words on the line (`(> number_of_gaps 0)`):**
+            *   Calculate `base_spaces_per_gap = (/ spaces_to_distribute number_of_gaps)`.
+            *   Calculate `extra_spaces_to_distribute = (% spaces_to_distribute number_of_gaps)`.
+            *   Build the line string by iterating through the words in `current_line_words`. For each gap, add `base_spaces_per_gap` plus one extra space if there are `extra_spaces_to_distribute` remaining.
+            *   Add the fully formatted line to `result_lines`.
+        *   After formatting the line, reset for the new line:
+            *   Set `current_line_words` to a new list containing just the current `word`.
+            *   Set `current_line_length` to `(len word)`.
+    *   **If the word DOES fit:**
+        *   Append the `word` to `current_line_words`.
+        *   Update `current_line_length` by adding `(len word)` to it.
+
+3.  **Handle the Last Line:**
+    *   After the loop finishes, there will be words remaining in `current_line_words`. This is the last line and must be left-justified.
+    *   Join the words in `current_line_words` with a single space.
+    *   Calculate the number of trailing spaces needed to reach `max_width`.
+    *   Append the trailing spaces to the line.
+    *   Add this final formatted line to `result_lines`.
+
+4.  **Final Return:**
+    *   Return `result_lines` after encoding it as a JSON string using `(json-encode-list result_lines)`.
+---

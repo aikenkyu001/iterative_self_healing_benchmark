@@ -1,0 +1,31 @@
+sigma-lisp
+(defun permute-unique (nums)
+  (let* ((results '())
+         (current-permutation '())
+         (sorted-nums (sort nums))
+         (used (make-boolean-list (len sorted-nums) nil)))
+    (defun backtrack (index)
+      (if (= index (len sorted-nums))
+          (progn
+            (setq results (append-to-list results (copy-list current-permutation)))
+            nil)
+          (loop for i from 0 to (- (len sorted-nums) 1) do
+            (if (or (get used i) (and (> i 0) (= (get sorted-nums i) (get sorted-nums (- i 1))) (not (get used (- i 1)))))
+                (continue)
+                (progn
+                  (append-to-list current-permutation (get sorted-nums i))
+                  (setq (get used i) T)
+                  (backtrack (+ index 1))
+                  (progn
+                    (setq current-permutation (remove-last current-permutation))
+                    (setq (get used i) nil)
+                  )
+                )
+              )
+          nil
+        )
+    )
+    (backtrack 0)
+    (json-dumps results)
+  )
+)

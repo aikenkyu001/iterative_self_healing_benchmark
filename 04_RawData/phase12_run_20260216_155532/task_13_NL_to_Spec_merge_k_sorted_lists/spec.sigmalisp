@@ -1,0 +1,2 @@
+Let's what is the Python code for this algorithm? It should perform a recursive traversal on any 'k' sorted sublist, taking into a single list in order to preserve the lexic structure. The function can take multiple arguments and it uses an additional hash map called 'trie-node'. 10^-((setq: 
+You are going to create a new class that inherits from Trie data type. Use the following code as reference.

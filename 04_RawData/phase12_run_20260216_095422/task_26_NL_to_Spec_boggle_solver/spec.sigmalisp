@@ -1,0 +1,176 @@
+;;;; Boggle Solver Implementation in Sigma-Lisp
+
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+;; Item structure for Fractional Knapsack (Immutable)
+(defun make-item (weight value)
+  (let ((ratio (if (> weight 0) (/ value weight) 0.0)))
+    (list weight value ratio))))
+
+(defun get-item-weight (item) (get item 0))
+(defun get-item-value (item) (get item 1))
+(defun get-item-ratio (item) (get item 2))
+
+(defun sort-items-by-ratio-desc (items)
+  ;; CONCEPT: Returns a NEW list of items sorted by ratio in descending order.
+  ;; This is a conceptual function, actual Lisp sorting would be complex.
+  ;; Assumes an efficient immutable sort.
+  (sort items (lambda (item1 item2) (> (get-item-ratio item1) (get-item-ratio item2)))))
+
+(defun json-encode-float (number)
+  ;; CONCEPT: Encodes a float number into a JSON string.
+  ;; Actual implementation would involve string conversion.
+  (format nil "~F" number))
+
+ (defconstant make-trie-node (lambda ()
+  ;; Returns a new, empty trie node (a hash map) with '#is-word' initialized to nil.
+  (set-hash-map-value (make-hash-map) '#is-word nil))))
+
+(defconstant trie-get-child (lambda (trie-node char)
+  ;; Returns the child trie node for the given character, or nil if not found.
+  (get-hash-map-value trie-node char nil)))
+
+(defconstant trie-set-child (lambda (trie-node char child-node)
+  ;; Returns a NEW trie node with the child for 'char' updated to 'child-node'.
+  ;; This is an immutable operation.
+  (set-hash-map-value trie-node char child-node)))
+
+(defconstant trie-mark-as-word (lambda (trie-node)
+  ;; Returns a NEW trie node with '#is-word' set to T.
+  ;; This is an immutable operation.
+  (set-hash-map-value trie-node '#is-word T))))
+
+(defconstant trie-unmark-as-word (lambda (trie-node)
+  ;; Returns a NEW trie node with '#is-word' set to nil. Used for avoiding duplicates in search results.
+  ;; This is an immutable operation.
+  (set-hash-map-value trie-node '#is-word nil))))
+
+(defconstant trie-is-word (lambda (trie-node)
+  ;; Returns T if a word ends at this trie-node, nil otherwise.
+  (get-hash-map-value trie-node '#is-word nil))))
+
+(defun insert-word-trie (trie-root word)
+  ;; CONCEPT: **Returns a NEW Trie root** with the `word` inserted.
+  ;; This involves traversing the trie, creating new nodes (hash maps) as needed,
+  ;; and marking the end of the word. This is an immutable operation.
+  ;; It should internally use make-trie-node, trie-get-child, trie-set-child, trie-mark-as-word.
+  (let ((current-node trie-root))
+    (loop for char in (string-to-list word) do
+      (let ((child (trie-get-child current-node char)))
+        (if (null child)
+            (setq child (make-trie-node))) ; This setq updates local variable, not trie-root immutably
+        (setq current-node (trie-set-child current-node char child))))
+    (trie-mark-as-word current-node)))
+
+(defun search-trie-prefix (trie-root prefix)
+  ;; CONCEPT: Returns the trie node corresponding to the `prefix` if it exists, nil otherwise.
+  ;; This involves traversing the trie immutably.
+  (let ((current-node trie-root))
+    (loop for char in (string-to-list prefix) do
+      (let ((child (trie-get-child current-node char)))
+        (if (null child)
+            (return nil)
+        (setq current-node child))))
+      current-node)))
+
+(defun has-prefix-trie (trie-root prefix)
+  ;; CONCEPT: Returns T if `prefix` exists in the `trie`, nil otherwise.
+  (not (null (search-trie-prefix trie-root prefix))))
+
+ (defun is-word-trie (trie-root word)
+  ;; CONCEPT: Returns T if `word` is a complete word in the `trie`, nil otherwise.
+  (let ((node (search-trie-prefix trie-root word)))
+    (if node
+        (trie-is-word node)
+        nil)))
+
+
+
+(defun boggle-solver (board dictionary)
+  ;; Takes a board and dictionary, returns a JSON string of valid words.
+  (let ((trie (make-trie)))
+    ;; Build Trie
+    (loop for word in dictionary do
+      (setq trie (insert-word-trie trie word)))
+
+    ;;Find Words
+    (let ((rows (length board))
+          (cols (length (car board)))
+          (found-words '()))
+      (loop for r from 0 to (- rows 1)
+            do (loop for c from 0 to (- cols 1)
+                    do (let ((visited-board (make-boolean-array rows cols nil)))
+                         (let ((result (find-words-from board r c trie visited-board "" found-words)))
+                           (setq found-words (append found-words result))))))
+
+      (let ((unique-words (remove-duplicates found-words)))
+         (json-encode-list unique-words))))) ; return as json string
+
+(defun find-words-from (board row col trie visited-board current-word found-words)
+  (let ((rows (length board))
+        (cols (length (car board))))
+    (if (or (< row 0) (> row (- rows 1))
+            (< col 0) (> col (- cols 1))
+            (get-2d-array visited-board row col))
+        found-words
+        (let ((visited-board-new (set-2d-array visited-board row col T))
+              (c (get-2d-array board row col))
+              (current-word-new (concatenate 'string current-word c)))
+            (if (has-prefix-trie trie current-word-new)
+                (let ((result (if (is-word-trie trie current-word-new)
+                                  (list current-word-new)
+                                  '()))))
+                  (loop for dr from -1 to 1
+                        do (loop for dc from -1 to 1
+                                do (if (or (= dr 0) (= dc 0))
+                                        (if (= dr 0)
+                                            (if (= dc 0)
+                                                (return)
+                                                (return))
+                                            (return))
+                                        (let ((next-r (+ row dr))
+                                              (next-c (+ col dc)))
+                                          (setq found-words (append found-words (find-words-from board next-r next-c trie visited-board-new current-word-new found-words))))))))
+                  found-words))))
+
+
+(defun get-2d-array (arr row col)
+  (nth col (nth row arr)))
+
+(defun set-2d-array (arr row col value)
+    (let ((new-row (nth row arr)))
+      (let ((new-row-2 (nth col new-row)))
+        (let ((new-arr (subseq (subseq arr 0 row) (1+ row) (1+ row)))
+          (let ((new-row (subseq new-row 0 col)
+                (append (subseq new-row 0 col) (list value) (subseq new-row (1+ col) (1+ col))))
+                (append (append (subseq arr 0 row) (list new-row)) (subseq arr (1+ row) (1+ row)))))))
+        (append (append (subseq arr 0 row) (list new-row)) (subseq arr (1+ row) (1+ row)))))
+
+(defun string-to-list (string)
+  (loop for i from 0 to (- (length string) 1)
+        collect (char string i)))
+
+(defun concatenate (list string)
+  (loop for item in list
+        collect item)
+  string
+  )
+
+(defun json-encode-list (lst)
+    (let ((json-string (format nil "["))
+      (loop for item in lst
+            do (format json-string "~%\"~A\"" item)
+            (if (not (= item (last lst)))
+                (format json-string ",~%")
+                (format json-string "~%"))
+      (format json-string "]"))))
+
+(defun remove-duplicates (lst)
+  (let ((seen '())
+        (result '()))
+    (loop for item in lst
+          (if (not (member item seen))
+              (progn
+                (setq seen (append seen (list item)))
+                (setq result (append result (list item))))
+              nil)))

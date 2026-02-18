@@ -1,0 +1,27 @@
+# Analysis Task: Re-evaluate and Analyze the Code Failure
+
+The previous code generation failed the test. Your task is to perform a deep analysis of the failure based on the provided information.
+
+**You MUST NOT generate any code in this response.**
+**Your output MUST ONLY contain the analytical text for Steps 1, 2, and 3.**
+
+# Test Failure Information
+- Failed Test Input: `__FAILED_TEST_INPUT__`
+- Expected Output: `__FAILED_TEST_EXPECTED__`
+- Actual Output: `__FAILED_TEST_ACTUAL__`
+- Pytest Error: 
+`__PYTEST_ERROR__`
+
+# Analysis Instructions
+
+Follow the steps below precisely.
+
+**Step 1: Re-confirm the Task**
+First, re-describe the final goal of this algorithm (dividing an integer list into two lists according to the rules) in a single sentence in Japanese.
+
+**Step 2: Identify the Fundamental Logical Discrepancy**
+Compare the "Expected Output" and "Actual Output" to identify at what point the logic diverged (e.g., at the point of adding the third element, the timing of switching between list A and B, etc.).
+
+**Step 3: Verify the Control Flow (Most Important)**
+In this experiment, it has been confirmed that many models make a fundamental error of mistranslating the logic of the Sigma-Lisp `(while ...)` loop into a Python `for` loop.
+Strictly re-verify whether your code's control flow (the use of `while` or `for`) perfectly reproduces the logic of "processing alternately while increasing by 1, 2, 3..." from the original specification.

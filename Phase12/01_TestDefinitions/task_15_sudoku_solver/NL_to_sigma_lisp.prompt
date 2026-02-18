@@ -1,0 +1,171 @@
+You are a Large Language Model acting as an expert systems analyst. Your task is to translate a natural language (NL) description of a programming task into a formal "Sigma-Lisp" specification.
+
+First, you will be provided with the grammar of the Sigma-Lisp language. You must adhere strictly to this grammar.
+Second, you will be given the natural language description of the task.
+
+Your goal is to produce a single, complete, and syntactically correct Sigma-Lisp specification that accurately represents the logic described in the natural language text.
+
+Your response MUST contain ONLY the Sigma-Lisp code, enclosed in a single markdown ```lisp code block. Do not include any explanations, apologies, or introductory text.
+
+{last_failed_spec_feedback}
+
+---
+**Example of NL Design Document to Sigma-Lisp Specification Translation:**
+---
+
+**Example 1: Sudoku Solver**
+
+**Natural Language Specification:**
+```
+You will generate a Sigma-Lisp specification to solve Sudoku by following the strict steps provided below.
+
+**Overall Structure:**
+- Define a single function named `solve_sudoku` that takes one argument, `board`.
+
+**Inside the `solve_sudoku` function:**
+
+1.  **Define Helper Function `find-empty-cell`:**
+    - It takes one argument, `current_board`.
+    - Loop with `r` from 0 to 8 (row index).
+    - Inside, loop with `c` from 0 to 8 (column index).
+    - Check if `(get-element-2d current_board r c)` is `==` (equal to) `0`.
+    - If it is equal, `return` a list `(list r c)`.
+    - If the loops complete without finding an empty cell, `return` an empty list `'()`.
+
+2.  **Define Helper Function `is-valid-placement`:**
+    - It takes three arguments: `current_board`, `num`, `pos`.
+    - Using `let`, bind `r` to the result of `(get-element pos 0)` and `c` to the result of `(get-element pos 1)`.
+    - **Row Check:** Loop with `col_idx` from 0 to 8. Check if `(get-element-2d current_board r col_idx)` is `==` `num`. If it is, `return False`.
+    - **Column Check:** Loop with `row_idx` from 0 to 8. Check if `(get-element-2d current_board row_idx c)` is `==` `num`. If it is, `return False`.
+    - **3x3 Box Check:**
+        - Using `let`, bind `box_r` to `(* (/ r 3) 3)` and `box_c` to `(* (/ c 3) 3)`.
+        - Loop with `i` from 0 to 2.
+        - Inside, loop with `j` from 0 to 2.
+        - Using `let`, bind `curr_r` to `(+ box_r i)` and `curr_c` to `(+ box_c j)`.
+        - Check if `(get-element-2d current_board curr_r curr_c)` is `==` `num`. If it is, `return False`.
+    - If none of the above checks are met, `return True`.
+
+3.  **Define Helper Function `solve-recursive`:**
+    - It takes one argument, `current_board`.
+    - Using `let`, bind `find_result` to the result of `(find-empty-cell current_board)`.
+    - Check if `(is-empty find_result)` is true.
+    - If true, the puzzle is solved, so `return` `current_board`.
+    - If false, use `let` to bind `row` to `(get-element find_result 0)` and `col` to `(get-element find_result 1)`, then call `(try-numbers-for-cell current_board row col)` and `return` its result.
+
+4.  **Define Helper Function `try-numbers-for-cell`:**
+    - It takes three arguments: `board`, `row`, `col`.
+    - Loop with `num` from 1 to 9.
+    - Check if `(is-valid-placement board num (list row col))` is true.
+    - If true, use `progn` to execute the following sequence:
+        - Using `let`, bind `new_board` to the result of `(copy-board board)`.
+        - Execute `(set-element-2d new_board row col num)`.
+        - Using `let`, bind `solved_sub_board` to the result of `(solve-recursive new_board)`.
+        - Check if `(not (is-empty solved_sub_board))` is true.
+        - If true, `return` `solved_sub_board`.
+    - If the loop finishes without finding a solution, `return` an empty list `'()` to backtrack.
+
+5.  **Execute Main Logic:**
+    - Using `let`, bind `solved_board` to the result of `(solve-recursive board)`.
+    - Finally, `return` the result of `(json-dumps solved_board)`.
+```
+
+**Generated Sigma-Lisp Specification for Example 1:**
+```lisp
+(defun solve_sudoku (board)
+  (defun find-empty-cell (current_board) ; Conceptual helper
+    (loop for r from 0 to 8 do
+      (loop for c from 0 to 8 do
+        (if (== (get-element-2d current_board r c) 0)
+          (return (list r c)) ; Return a list (row col)
+          ()
+        )
+      )
+    )
+    (return '()) ; Return empty list for None
+  )
+
+  (defun is-valid-placement (current_board num pos) ; Conceptual helper
+    (let ((r (get-element pos 0)) (c (get-element pos 1)))
+      ; Check row
+      (loop for col_idx from 0 to 8 do
+        (if (== (get-element-2d current_board r col_idx) num)
+          (return False)
+          ()
+        )
+      )
+      ; Check column
+      (loop for row_idx from 0 to 8 do
+        (if (== (get-element-2d current_board row_idx c) num)
+          (return False)
+          ()
+        )
+      )
+      ; Check 3x3 box
+      (let ((box_r (* (/ r 3) 3)) (box_c (* (/ c 3) 3)))
+        (loop for i from 0 to 2 do
+          (loop for j from 0 to 2 do
+            (let ((curr_r (+ box_r i)) (curr_c (+ box_c j)))
+              (if (== (get-element-2d current_board curr_r curr_c) num)
+                (return False)
+                ()
+              )
+            )
+          )
+        )
+      )
+      (return True)
+    )
+  )
+
+  (defun solve-recursive (current_board) ; Recursive DFS solver
+    (let ((find_result (find-empty-cell current_board)))
+      (if (is-empty find_result)
+        (return current_board) ; Solved board
+        (let ((row (get-element find_result 0)) (col (get-element find_result 1)))
+          (try-numbers-for-cell current_board row col) ; Call new helper
+        )
+      )
+    )
+  )
+
+  (defun try-numbers-for-cell (board row col) ; New helper function
+    (loop for num from 1 to 9 do
+      (if (is-valid-placement board num (list row col))
+        (progn
+          (let ((new_board (copy-board board)))
+            (set-element-2d new_board row col num)
+            (let ((solved_sub_board (solve-recursive new_board)))
+              (if (not (is-empty solved_sub_board))
+                (return solved_sub_board)
+                ()
+              )
+            )
+          )
+          ()
+        )
+        ()
+      )
+    )
+    (return '()) ; No solution from this path, backtrack
+  )
+
+  (let ((solved_board (solve-recursive board)))
+    (return (json-dumps solved_board))
+  )
+)
+```
+
+---
+**1. Sigma-Lisp Grammar**
+---
+
+{sigma_lisp_grammar}
+
+---
+**2. Natural Language Task Description**
+---
+{natural_language_description}
+
+---
+**Generated Sigma-Lisp Specification:**
+---

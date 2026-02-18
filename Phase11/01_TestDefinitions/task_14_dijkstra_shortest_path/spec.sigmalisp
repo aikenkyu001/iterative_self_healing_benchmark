@@ -1,0 +1,82 @@
+(defun dijkstra_shortest_path (num_nodes edges start_node)
+  (let ((graph (make-2d-list num_nodes num_nodes (infinity)))) ; Adj matrix, initialize with infinity
+    ; Build graph
+    (loop for i from 0 to (- num_nodes 1) do
+      (set-element-2d graph i i 0) ; Distance to self is 0
+    )
+    (loop for edge in edges do
+      (let ((u (get-element edge 0)))
+        (let ((v (get-element edge 1)))
+          (let ((w (get-element edge 2)))
+            (set-element-2d graph u v w)
+          )
+        )
+      )
+    )
+
+    (let ((distances (make-array num_nodes (infinity)))) ; Array, initialize with infinity
+      (let ((visited (make-array num_nodes False))) ; Array, initialize with False
+
+        (set-element distances start_node 0) ; Distance from start_node to itself is 0
+
+        (loop for _ from 0 to (- num_nodes 1) do ; num_nodes iterations
+          (let ((min_dist (infinity)))
+            (let ((min_node -1)))
+
+            ; Find node with minimum distance among unvisited nodes
+            (loop for v from 0 to (- num_nodes 1) do
+              (if (and (not (get-element visited v)) (< (get-element distances v) min_dist))
+                (progn
+                  (setf min_dist (get-element distances v))
+                  (setf min_node v)
+                )
+                ()
+              )
+            )
+
+            (if (== min_node -1) (return (json-dumps nil)) ()) ; No reachable unvisited node
+
+            (set-element visited min_node True)
+
+            ; Update distances of adjacent nodes
+            (loop for v from 0 to (- num_nodes 1) do
+              (if (and (not (get-element visited v))
+                       (!= (get-element-2d graph min_node v) (infinity))
+                       (> (get-element distances v) (+ min_dist (get-element-2d graph min_node v))))
+                (progn
+                  (set-element distances v (+ min_dist (get-element-2d graph min_node v)))
+                )
+                ()
+              )
+            )
+          )
+        )
+        (return (json-dumps distances))
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun len (list) ())
+(defun get-element (list index) ())
+(defun get-element-2d (matrix row col) ())
+(defun set-element (array index value) ())
+(defun set-element-2d (matrix row col value) ())
+(defun make-2d-list (rows cols initial_value) ())
+(defun make-array (size initial_value) ())
+(defun list (item) ())
+(defun infinity () ())
+(defun + (val1 val2) ())
+(defun - (val1 val2) ())
+(defun > (val1 val2) ())
+(defun >= (val1 val2) ())
+(defun < (val1 val2) ())
+(defun == (val1 val2) ())
+(defun != (val1 val2) ())
+(defun not (expr) ())
+(defun and (expr1 expr2) ())
+(defun progn (expr1 expr2) ())
+(defun setf (variable value) ())
+(defun loop for ... from ... to ... do ... ())
+(defun json-dumps (data) ())

@@ -1,0 +1,71 @@
+# Sigma-Lisp Functional Style Guide
+
+This is a guide to writing correct and idiomatic Sigma-Lisp, especially for algorithms that involve changing state, like Sudoku solvers. You MUST follow these principles.
+
+## Principle 1: Immutability - DO NOT Modify Data In-Place
+
+Sigma-Lisp data structures, like lists, are **immutable**. You cannot change them after they are created.
+
+**WRONG:**
+```lisp
+;; This is INVALID and will not work.
+;; It tries to change the first element of a list.
+(let ((my-list '(1 2 3)))
+  (setq (get my-list 0) 99) ; INVALID!
+  my-list)
+```
+
+**The `setq` command can only change a variable to point to *new* data. It cannot modify the *internal* parts of a data structure.**
+
+## Principle 2: State Changes via New Data and Recursion
+
+To handle state changes (like placing a number on a Sudoku board), you must create a **new version** of the data structure with the change applied.
+
+**CORRECT PATTERN:**
+1. Create a complete, new copy of the data (e.g., using `copy-board`).
+2. "Modify" the new copy by creating another new data structure (e.g., using a helper function that returns a new board with one cell changed).
+3. Pass this new data structure to the next step, which is almost always a recursive call.
+
+**Example:**
+```lisp
+;; Conceptual example of placing '5' at (row, col)
+(let* ((new-board (copy-board board))
+       (final-board (set-element-2d new-board row col 5))) ; Assume set-element-2d returns a NEW board
+  (solve-sudoku final-board)) ; Pass the NEW board to the recursion
+```
+**The `set-element-2d` function, which you must use, is designed for this. It returns a new board.**
+
+## Principle 3: The Backtracking Pattern
+
+Backtracking is a recursive technique. The core idea is to explore a path, and if it doesn't lead to a solution, "backtrack" and try another. In a functional language, this is handled by returning a special value (like `nil`) to signal failure.
+
+**GENERIC BACKTRACKING PATTERN IN SIGMA-LISP:**
+
+```lisp
+(defun solve-problem (current-state)
+  ;; Base Case: If the problem is solved, return the solution state.
+  (if (is-solved current-state)
+      current-state
+      ;; Recursive Step
+      (let ((possible-next-moves (get-possible-moves current-state)))
+        (loop for move in possible-next-moves do
+          ;; Apply the move to a NEW state
+          (let* ((new-state (apply-move-to-new-state current-state move))
+                 ;; Recursively call solve on the new state
+                 (result (solve-problem new-state)))
+
+            ;; **CRUCIAL:** Check the result of the recursion.
+            ;; If it's NOT nil, a solution was found! Immediately return it.
+            (if (not (null result))
+                (return result))))
+        
+        ;; If the loop finishes without finding any solution from any move,
+        ;; it means this path is a dead end. Signal failure by returning nil.
+        nil)))
+```
+
+**Summary of your task:**
+- Use recursion.
+- Do not use `setq` to modify parts of the board.
+- Use `copy-board` and `set-element-2d` to create new board states.
+- Follow the backtracking pattern: if a recursive call returns a valid board, return it immediately. If a loop of all possible numbers for a cell finishes without success, return `nil`.

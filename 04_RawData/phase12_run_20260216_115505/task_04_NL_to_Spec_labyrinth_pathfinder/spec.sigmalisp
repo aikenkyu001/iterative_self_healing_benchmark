@@ -1,0 +1,35 @@
+;; Main Function: labyrinth_pathfinder
+(defun labyrinth_pathfinder (labyrinth start-coords end-coords)
+  (let ((visited-set nil))
+    (search-path start-coords visited-set)))
+
+;; Recursive Helper Function: search-path
+(defun search-path (current-coords visited-set)
+  (if (are-equal-coords? current-coords end-coords)
+      t
+      (let ((new-visited-set (add-to-visited-set visited-set current-coords))))
+        (if (or (contains-coords? visited-set current-coords)
+                (not (is-path? labyrinth (get-row current-coords) (get-col current-coords))))
+            nil
+            (let ((neighbors (get-neighbors current-coords (rows labyrinth) (cols labyrinth)))))
+              (if (member-if (lambda (neighbor)
+                                (if (search-path neighbor new-visited-set)
+                                    t))
+                              t
+                              neighbors)
+                  t
+                  nil))))))
+
+;; Conceptual Helper Functions
+(defun rows (labyrinth) 0)
+(defun cols (labyrinth) 0)
+(defun get-element-2d (labyrinth row col) 0)
+(defun is-valid-coord? (row col max-rows max-cols) t)
+(defun is-path? (labyrinth row col) t)
+(defun make-coords (row col) (list row col))
+(defun get-row (coords) (first coords))
+(defun get-col (coords) (second coords))
+(defun are-equal-coords? (coords1 coords2) t)
+(defun contains-coords? (visited-set coords) nil)
+(defun add-to-visited-set (visited-set coords) (cons coords visited-set))
+(defun get-neighbors (current-coords max-rows max-cols) (list))

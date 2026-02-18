@@ -1,0 +1,69 @@
+(defun trapping_rain_water_ii (height_map)
+  ; (list of lists of integers) -> integer
+  (let ((num_rows (len height_map))
+        (num_cols (len (get height_map 0))))
+    ; Handle cases where number of rows or columns is less than 3
+    (if (< num_rows 3) (return 0))
+    (if (< num_cols 3) (return 0))
+
+    ; Initialize total_water_trapped and min_heap
+    (let ((total_water_trapped 0)
+          (min_heap (make-min-heap)))
+      ; Add border cells to min_heap
+      (loop for r from 0 to (- num_rows 1) do
+        (loop for c from 0 to (- num_cols 1) do
+          (let ((visited (get-2d-array visited r c) false))
+            (if (not visited)
+                (progn
+                  (set-2d-array visited r c true)
+                  (min-heap-push min_heap (list (get-2d-array height_map r c) r c)))
+                ; (visited [r][c] = true)
+                ; (min_heap_push(min_heap, (height_map[r][c], r, c)))
+                ))
+        ))
+      ; Add left and right border cells to min_heap
+      (loop for r from 0 to (- num_rows 1) do
+        (let ((visited (get-2d-array visited r 0) false))
+          (if (not visited)
+              (progn
+                (set-2d-array visited r 0 true)
+                (min-heap-push min_heap (list (get-2d-array height_map r 0) r 0))
+                ))
+        ))
+      (loop for r from 0 to (- num_rows 1) do
+        (let ((visited (get-2d-array visited r (- num_cols 1)) false))
+          (if (not visited)
+              (progn
+                (set-2d-array visited r (- num_cols 1) true)
+                (min-heap-push min_heap (list (get-2d-array height_map r (- num_cols 1)) r (- num_cols 1)))
+                ))
+        ))
+      ; BFS with min_heap
+      (let ((directions (list (list 1 0) (- 1 0) (list 0 1) (list 0 (- 1)))))
+        (while (not (min-heap-is-empty min_heap))
+          (let ((extracted_item (min-heap-pop min_heap)))
+            ; Extract item from min_heap
+            (let ((current_height (get extracted_item 0))
+                  (r (get extracted_item 1))
+                  (c (get extracted_item 2)))
+              ; For each direction
+              (loop for (dr dc) in directions do
+                (let ((new_r (+ r dr))
+                      (new_c (+ c dc)))
+                  ; Boundary and visited check
+                  (if (and (>= new_r 0) (< new_r num_rows) (>= new_c 0) (< new_c num_cols) (not (get-2d-array visited new_r new_c))))
+                      (progn
+                        ; Mark visited
+                        (set-2d-array visited new_r new_c true)
+                        ; Calculate water_trapped
+                        (let ((neighbor_height (get-2d-array height_map new_r new_c)))
+                          (let ((water_trapped (max 0 (- current_height neighbor_height))))
+                            (set-2d-array total_water_trapped (+ total_water_trapped water_trapped)))))
+                    ))
+                ))
+              ; Push updated boundary height into min_heap
+              (let ((new_boundary_height (max current_height neighbor_height)))
+                (min-heap-push min_heap (list new_boundary_height new_r new_c))))
+        ))
+      ; Return total_water_trapped
+      total_water_trapped)

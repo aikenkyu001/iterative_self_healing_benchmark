@@ -1,0 +1,54 @@
+You are an expert Python programmer. Your task is to translate a given Sigma-Lisp specification into a single, complete Python function named `trapping_rain_water_ii`.
+
+**Lisp Specification:**
+```lisp
+{code_block}
+```
+
+**Python Implementation Guide:**
+
+You MUST implement the algorithm using a Min-Heap based Breadth-First Search (BFS) approach.
+
+**Implementation Steps:**
+
+1.  **Function Signature:** The function must be `def trapping_rain_water_ii(height_map):`.
+2.  **Imports:** You will need `import heapq`, `import json`.
+3.  **Initial Checks:**
+    -   Get dimensions: `rows = len(height_map)`, `cols = len(height_map[0])`.
+    -   If `rows < 3` or `cols < 3`, return `0` (not enough space to trap water).
+    -   Initialize `total_water_trapped = 0`.
+    -   Initialize an empty `min_heap` for `heapq`: `min_heap = []`. This heap will store tuples `(height, row, col)`.
+    -   Initialize a `visited` 2D list (matrix) of booleans, initialized to `False`. `visited = [[False for _ in range(cols)] for _ in range(rows)]`.
+
+4.  **Add Border Cells to Min-Heap:**
+    -   Loop along all four borders (first and last rows, first and last columns).
+    -   For each cell `(r, c)` on the border:
+        -   If `visited[r][c]` is `False`:
+            -   Set `visited[r][c] = True`.
+            -   Push `(height_map[r][c], r, c)` onto `min_heap` using `heapq.heappush`.
+
+5.  **BFS with Min-Heap (Main Loop):**
+    -   Define `directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]`.
+    -   Loop while `min_heap` is not empty:
+        -   Pop the cell with the minimum height: `current_height, r, c = heapq.heappop(min_heap)`.
+        -   For each neighbor `(nr, nc)` of `(r, c)`:
+            -   Calculate `nr = r + dr`, `nc = c + dc`.
+            -   **Boundary and Visited Check:** If `0 <= nr < rows` and `0 <= nc < cols` and `visited[nr][nc]` is `False`:
+                -   Mark `visited[nr][nc] = True`.
+                -   `neighbor_height = height_map[nr][nc]`.
+                -   `water_trapped_at_neighbor = max(0, current_height - neighbor_height)`.
+                -   Add `water_trapped_at_neighbor` to `total_water_trapped`.
+                -   `new_boundary_height = max(current_height, neighbor_height)`.
+                -   Push `(new_boundary_height, nr, nc)` onto `min_heap`.
+
+6.  **Return Value:**
+    -   Return `total_water_trapped`.
+
+**Critical Python Specifics for LLM:**
+*   **`import heapq`** at the top of your Python code.
+*   **`visited` array initialization**: Be careful to initialize `visited` correctly as `[[False for _ in range(cols)] for _ in range(rows)]` to avoid shallow copies.
+*   **Heap elements**: Always use **tuples** `(height, row, col)` as elements in the min-heap.
+*   **Boundary conditions**: Pay close attention to `rows`, `cols` when checking neighbor coordinates.
+
+**Final Python Code:**
+Your final output should be the complete Python code block, including the necessary imports and the `trapping_rain_water_ii` function. Do not include any other text or explanation.

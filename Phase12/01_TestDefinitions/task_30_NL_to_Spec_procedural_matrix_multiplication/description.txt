@@ -1,0 +1,32 @@
+The task is to implement a function for multiplying two matrices (2D lists) together.
+
+The function, `procedural_matrix_multiplication(matrix_a, matrix_b)`, takes two matrices as input:
+- `matrix_a`: The first matrix, represented as a list of lists.
+- `matrix_b`: The second matrix, also represented as a list of lists.
+
+The implementation must use functional concepts where data structures are immutable.
+
+### Lisp-Cognizant Algorithm (Functional Matrix Multiplication with Immutable 2D Arrays):
+
+1.  **Dimension Compatibility Check:**
+    *   Get dimensions: `rows-a = (len matrix-a)`, `cols-a = (len (get matrix-a 0))`, `rows-b = (len matrix-b)`, `cols-b = (len (get matrix-b 0))`. Handle cases where matrices might be empty.
+    *   If `cols-a` is not equal to `rows-b`, return an error string: `"Error: Incompatible dimensions for matrix multiplication"`.
+
+2.  **Initialize Result Matrix:**
+    *   Create a new result matrix of dimensions `rows-a x cols-b`, initialized with zeros: `(let ((result-matrix (make-2d-array rows-a cols-b 0))) ...)`
+
+3.  **Element Calculation (using nested loops):**
+    *   Loop `i` from 0 to `rows-a - 1`.
+    *   Loop `j` from 0 to `cols-b - 1`.
+        *   **Dot Product Calculation:**
+            *   Initialize `dot-product-sum` to 0.
+            *   Loop `k` from 0 to `cols-a - 1`.
+                *   Get elements: `elem-a = (get-2d-array matrix-a i k)`, `elem-b = (get-2d-array matrix-b k j)`.
+                *   `dot-product-sum = (+ dot-product-sum (* elem-a elem-b))`.
+        *   **Update Result Matrix (Immutably):**
+            *   `result-matrix = (set-2d-array result-matrix i j dot-product-sum)`. `set-2d-array` conceptually returns a *new matrix* with the updated value.
+
+4.  **Return Result:**
+    *   After the loops complete, `result-matrix` will hold the final product.
+    *   Return this matrix as a JSON string.
+    *   Handle empty matrix inputs by returning an empty list `[]`.

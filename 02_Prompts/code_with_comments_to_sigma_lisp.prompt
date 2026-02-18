@@ -1,0 +1,36 @@
+You are a Large Language Model acting as an expert code transpiler.
+Your task is to translate the given Python code back into the "Sigma-Lisp" formal language.
+
+**CRITICAL INSTRUCTION:**
+The Python code below contains comments that describe the intended logic of each step. You MUST prioritize these comments as the source of truth for the logic. Use the comments to ensure your generated Sigma-Lisp specification is logically accurate and reflects the intended behavior described in the comments, even if the code itself seems slightly different.
+
+**Sigma-Lisp Grammar (S-expression based):**
+
+The grammar consists of the following forms:
+
+1.  **Function Definition:**
+    `(defun function-name (param1 param2 ...) (body-expressions...))`
+
+2.  **Variable Declaration:**
+    `(let ((var1 value1) (var2 value2) ...) (body-expressions...))`
+
+3.  **Looping:**
+    `(loop for var in list-expression do (body-expressions...))`
+
+4.  **Conditional:**
+    `(if (condition-expression) (then-expressions...) (else-expressions...))`
+
+5.  **Function Call & Operators:**
+    - `(+ a b)`, `(== a b)`, `(slice list start end)`, `(len list)`, etc.
+
+6.  **JSON Conversion:**
+    `(json-dumps (dict (key "A" value list_a) (key "B" value list_b)))`
+
+**Translation Task:**
+
+Translate the following Python code into a single, complete Sigma-Lisp expression. Prioritize the comments to guide your translation. Your output MUST be only the generated Sigma-Lisp code, enclosed in a single markdown code block.
+
+**Python Code with Comments:**
+```python
+{code_block}
+```

@@ -1,0 +1,56 @@
+(defun compress_sparse_matrix (matrix)
+  (if (or (not matrix) (not (get-element matrix 0)))
+    (return (json-dumps (dict (key "compressed_form" value '()) (key "decompressed_form" value '()))))
+    (let ((rows (len matrix)))
+      (let ((max_cols 0)) ; Calculate max_cols dynamically
+        (loop for r from 0 to (- rows 1) do
+          (let ((current_row (get-element matrix r)))
+            (if (and current_row (> (len current_row) max_cols))
+              (setf max_cols (len current_row))
+              ()
+            )
+          )
+        )
+        (let ((compressed_form '()) (decompressed_form '()))
+          
+          ; Create decompressed_form as a 2D list of zeros, using max_cols
+          (loop for r from 0 to (- rows 1) do
+              (let ((new_row '()))
+                  (loop for c from 0 to (- max_cols 1) do ; Use max_cols here
+                      (append-to-list new_row (list 0))
+                  )
+                  (append-to-list decompressed_form (list new_row))
+              )
+          )
+
+          ; Create compressed_form, handling jagged rows
+          (loop for r from 0 to (- rows 1) do
+            (let ((current_row (get-element matrix r)))
+              (let ((current_row_cols (len current_row))) ; Get actual cols for current row
+                (loop for c from 0 to (- current_row_cols 1) do
+                  (if (!= (get-element current_row c) 0)
+                    (append-to-list compressed_form (list r c (get-element current_row c)))
+                    ()
+                  )
+                )
+              )
+            )
+          )
+
+        ; Reconstruct decompressed_form from compressed_form
+        (loop for tuple in compressed_form do
+          (let ((r (get-element tuple 0)) (c (get-element tuple 1)) (val (get-element tuple 2)))
+            (set-element (get-element decompressed_form r) c val)
+          )
+        )
+        
+        ; Create result dictionary and return
+        (let ((result_dict (make-map)))
+            (map-set result_dict "compressed_form" compressed_form)
+            (map-set result_dict "decompressed_form" decompressed_form)
+            (return (json-dumps result_dict))
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,58 @@
+(defstruct building (left_x right_x height))
+
+(defun make-event (type left_x height)
+  (list left_x height type))
+
+(defun create-events (buildings)
+  (loop for b in buildings
+    for event = (make-event 1 (getf b 'left_x) (getf b 'height))
+    for end-event = (make-event -1 (getf b 'right_x) (getf b 'height))
+    append (list event end-event))))
+
+(defun sort-events (events)
+  (sort events
+    (lambda (e1 e2)
+      (let ((left-e1 (getf e1 0))
+            (left-e2 (getf e2 0))
+            (height-e1 (getf e1 1))
+            (height-e2 (getf e2 1)))
+        (cond ((> left-e1 left-e2)) t)
+        (cond ((= left-e1 left-e2)
+               ((= (getf e1 2) 1) t)
+               ((= (getf e1 2) -1) nil)
+               ((< height-e1 height-e2)) t
+               ((> height-e1 height-e2)) nil
+               (t nil))
+        (t nil)))))))
+
+(defun max-heap-priority (event)
+  (let ((height (getf event 1)))
+    (if (getf event 2) (list 1 height) (list -1 height))))
+
+(defun max-heap-push (heap event)
+  (let ((priority (max-heap-priority event)))
+    (if (or (null heap) (>= priority (max-heap-priority (car heap))))
+        (cons event heap)
+        (cons (car heap) (max-heap-push (cdr heap) event))))))
+
+(defun max-heap-peek (heap)
+  (car heap))
+
+(defun max-heap-remove (heap event)
+  (if (null heap)
+      heap
+      (if (or (null event) (< (max-heap-priority event) (max-heap-priority (car heap))))
+          (cons (cdr heap) heap)
+          (cons (car heap) (max-heap-remove (cdr heap) event))))))
+
+(defun skyline-problem (buildings)
+  (let ((events (sort-events (create-events buildings))))
+    (let ((max-height 0)
+          (key-points '()))
+      (loop for e in events
+        for new-max = (max-heap-peek (max-heap-push (make-max-heap) (getf e 1))))
+        for new-key-point = (if (not (= new-max max-height))
+                                  (append key-points (list (getf e 0) new-max)))
+        do (progn (setf max-height new-max)
+                  (setf key-points new-key-point))))
+      (append key-points (list (list (max-heap-peek (max-heap-push (make-max-heap) (getf events 0 1)))) 0)))))))

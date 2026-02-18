@@ -1,0 +1,28 @@
+You are an expert Python programmer. Your task is to implement a function that solves the Coin Change problem, finding the minimum number of coins needed to make up a given amount.
+
+You MUST follow this precise structure and logic, translating the conceptual Sigma-Lisp specification into idiomatic Python.
+
+1.  **Imports:** You will need to `import json` and `import math`.
+
+2.  **`coin_change(coins: list[int], amount: int) -> str` function:**
+    *   **Input:**
+        *   `coins`: A list of integers representing the available coin denominations.
+        *   `amount`: An integer representing the total amount for which to make change.
+    *   **Output:** A JSON string representing a single integer, which is the minimum number of coins needed, or -1 if the amount cannot be made.
+    *   **Logic (Dynamic Programming):**
+        *   **Initialize `dp` array:**
+            *   Create a list `dp` of size `amount + 1`.
+            *   Initialize all elements of `dp` to `float('inf')`.
+            *   Set `dp[0] = 0` (0 coins needed for amount 0).
+        *   **Fill `dp` array:**
+            *   Iterate `i` from 1 up to `amount` (inclusive):
+                *   For each `coin` in the `coins` list:
+                    *   If `i - coin >= 0`:
+                        *   `dp[i] = min(dp[i], 1 + dp[i - coin])`
+        *   **Result:**
+            *   If `dp[amount]` is still `float('inf')`, it means the amount cannot be made, so the result is -1.
+            *   Otherwise, the result is `dp[amount]`.
+        *   **Return Value:** Return the result (integer) as a JSON string.
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a a single markdown code block. It must contain the `coin_change` function as described. You will need to `import json` and `import math`.

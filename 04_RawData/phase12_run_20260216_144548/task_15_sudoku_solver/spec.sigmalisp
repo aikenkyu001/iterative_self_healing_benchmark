@@ -1,0 +1,37 @@
+(defun solve-sudoku (board)
+  (let ((result (solve-recursive-internal board)))
+    (json-dumps result)))
+
+(defun solve-recursive-internal (current-board)
+  (if (is-empty (find-empty-cell current-board))
+      current-board
+      (try-numbers-for-cell current-board (get-row find-empty-cell) (get-col find-empty-cell))))
+
+(defun try-numbers-for-cell (board row col)
+  (loop for num from 1 to 9 do
+    (let ((new-board (copy-board board)))
+      (if (is-safe new-board row col num)
+          (let ((solved-board (solve-recursive-internal new-board)))
+            (if (not (is-empty solved-board))
+                solved-board
+                '()))
+      )
+    )
+  '())
+
+(defun is-safe (board row col num)
+  ; todo: implement is-safe logic
+
+(defun copy-board (board)
+  ; todo: implement copy-board logic
+
+(defun find-empty-cell (board)
+  ; todo: implement find-empty-cell logic
+)
+
+(defun get-row (cell)
+  ; todo: implement get-row logic
+
+(defun get-col (cell)
+  ; todo: implement get-col logic
+)

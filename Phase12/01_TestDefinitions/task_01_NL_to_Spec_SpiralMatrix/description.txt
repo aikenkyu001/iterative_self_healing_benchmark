@@ -1,0 +1,42 @@
+## Function Signature
+(spiral_matrix_traversal matrix)
+
+## Lisp-Cognizant NL Specification
+
+This function should be implemented following a functional and recursive approach. The core idea is to process the outer layer of the matrix and then recursively call the function on the inner sub-matrix. This approach aligns well with Lisp's functional paradigm.
+
+### Required Conceptual Helper Functions
+The following conceptual helper functions are assumed to be available in the `sigma_lisp_grammar.prompt`. The LLM should rely on these abstractions.
+- `(is-empty? matrix)`: Returns T if the matrix is empty or contains no elements, NIL otherwise.
+- `(rows matrix)`: Returns the number of rows in the matrix.
+- `(cols matrix)`: Returns the number of columns in the matrix.
+- `(first-row matrix)`: Returns the first row of the matrix as a list.
+- `(last-row matrix)`: Returns the last row of the matrix as a list.
+- `(first-col matrix)`: Returns the first column of the matrix as a list.
+- `(last-col matrix)`: Returns the last column of the matrix as a list.
+- `(sub-matrix matrix)`: Returns the inner matrix after peeling off the outer layer (top/bottom rows, left/right columns).
+- `(concat list1 list2 ...)`: Concatenates multiple lists into one.
+- `(reverse list)`: Reverses the order of elements in a list.
+- `(sublist list start end)`: Extracts a sublist. `end` is exclusive.
+
+### High-Level Logic Flow (using Lisp-like concepts)
+
+1.  `(defun spiral_matrix_traversal (matrix) ...)`
+2.  Handle Base Cases:
+    - `(if (is-empty? matrix) (return '()))`
+    - If the matrix has only one row: `(if (== (rows matrix) 1) (return (first-row matrix)))`
+    - If the matrix has only one column: `(if (== (cols matrix) 1) (return (first-col matrix)))`
+3.  Define the processing for the outer layer using `let*`:
+    - `(let* ((top-row (sublist (first-row matrix) 0 -1))`
+    - `       (right-col (sublist (last-col matrix) 0 -1))`
+    - `       (bottom-row (reverse (sublist (last-row matrix) 1 nil)))`
+    - `       (left-col (reverse (sublist (first-col matrix) 1 nil)))`
+    - `       (outer-layer (concat top-row right-col bottom-row left-col))`
+    - `       ...`
+4.  Define the recursive step:
+    - `       (inner-matrix (sub-matrix matrix))`
+    - `       (recursive-result (spiral_matrix_traversal inner-matrix)))`
+5.  Combine the results:
+    - `(concat outer-layer recursive-result))`
+
+This structured, Lisp-aware description provides a clear "scaffold" for the LLM to generate the correct Sigma-Lisp specification.

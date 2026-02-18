@@ -1,0 +1,25 @@
+You are an expert Python programmer. Your task is to implement a Python class based on the provided Sigma-Lisp specification.
+The Python code MUST be a complete, runnable solution, including all necessary imports and class definitions.
+The class should be named `LRUCache` and provide `__init__`, `get`, and `put` methods as described.
+
+Here is the Sigma-Lisp specification:
+```lisp
+{specification}
+```
+
+**Implementation Guidance:**
+- The Python class MUST be named `LRUCache`.
+- The `__init__` method should accept `capacity: int`.
+- The `get` method should accept `key: int` and return `int`.
+- The `put` method should accept `key: int, value: int` and return `None`.
+- For an efficient implementation, you should use `collections.OrderedDict` to maintain both the cache data (key-value pairs) and the order of usage (least recently used at the front, most recently used at the back).
+- When `get(key)` is called, if the key exists, move it to the end of the `OrderedDict` to mark it as recently used.
+- When `put(key, value)` is called:
+    - If `key` exists, update its value and move it to the end of the `OrderedDict`.
+    - If `key` does not exist:
+        - Add the new `(key, value)` pair to the end of the `OrderedDict`.
+        - If the cache exceeds its `capacity` AFTER adding the new item, remove the item from the front of the `OrderedDict` (the least recently used item).
+- Ensure all necessary imports like `from collections import OrderedDict` are included.
+- Return -1 for `get` if the key is not found.
+
+Your response MUST be a single, complete Python file containing the `LRUCache` class. Do not include any text or explanation outside of the Python code block.

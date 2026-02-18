@@ -1,0 +1,5 @@
+The task is to find the Kth largest element in a list of numbers.
+The function receives a list of integers `nums` and an integer `k`.
+It should return a JSON number representing the Kth largest element in the unsorted list. For example, in `[3,2,1,5,6,4]` the 2nd largest element is 5.
+
+**Crucially, the function MUST be named `find_kth_largest`.**

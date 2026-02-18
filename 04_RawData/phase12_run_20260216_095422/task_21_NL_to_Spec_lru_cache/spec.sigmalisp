@@ -1,0 +1,67 @@
+(defconstant infinity (expt 10 9))
+
+;; Hash Map operations (Conceptual, using a simplified representation)
+(defun make-hash-map () (list))
+(defun get-hash-map-value (hash-map key) (null))  ; Placeholder for lookup
+(defun set-hash-map-value (hash-map key value) (null)) ; Placeholder for insertion/update
+(defun has-key-hash-map (hash-map key) (null))
+(defun remove-key-hash-map (hash-map key) (null) ) ;Placeholder
+(defun keys-hash-map (hash-map) (null)) ;placeholder
+
+;; List operations
+(defun len (lst) 0)
+(defun head (lst) (if (len lst) (car lst) nil))
+(defun tail (lst) (if (len lst) (cdr lst) nil))
+(defun append (list1 list2) (if (len list1) (cons (car list1) list2) list2))
+(defun insert-at-front (key-list) key-list) ;Conceptual - simplified insertion
+(defun remove-from-list (list key) list)  ;Conceptual simplified removal
+
+;; LRU Cache Data Structure
+(defstruct lru-cache
+  capacity
+  cache-map
+  usage-list)
+
+;; Initialize LRU Cache
+(defun make-lru-cache (capacity)
+  (setf (lru-cache-capacity (make-lru-cache)) capacity)
+  (setf (lru-cache-cache-map (make-lru-cache)) (make-hash-map))
+  (setf (lru-cache-usage-list (make-lru-cache)) nil)
+  (make-lru-cache))
+
+;; Get Value from Cache
+(defun get (lru-cache-obj key)
+  (if (has-key-hash-map (lru-cache-cache-map lru-cache-obj) key)
+      (progn
+        (let ((value (get-hash-map-value (lru-cache-cache-map lru-cache-obj) key)))
+          ;; Update usage list (Conceptual - Replace with actual list manipulation)
+          ;;  (remove-from-list (lru-cache-usage-list lru-cache-obj) key)  ;Placeholder
+          ;;  (insert-at-front (lru-cache-usage-list lru-cache-obj) key) ;Placeholder
+          value)
+      -1))
+
+;; Put Value into Cache
+(defun put (lru-cache-obj key value)
+  (if (has-key-hash-map (lru-cache-cache-map lru-cache-obj) key)
+      (progn
+        (set-hash-map-value (lru-cache-cache-map lru-cache-obj) key value)
+        ;; Update usage list (Conceptual - Replace with actual list manipulation)
+        ;; (remove-from-list (lru-cache-usage-list lru-cache-obj) key) ;Placeholder
+        ;; (insert-at-front (lru-cache-usage-list lru-cache-obj) key) ;Placeholder
+        lru-cache-obj
+      (progn
+        (if (= (len (lru-cache-usage-list lru-cache-obj)) (lru-cache-capacity lru-cache-obj))
+            (progn
+              (let ((least-recently-used-key (tail (lru-cache-usage-list lru-cache-obj))))
+                (remove-key-hash-map (lru-cache-cache-map lru-cache-obj) least-recently-used-key)
+                (remove-from-list (lru-cache-usage-list lru-cache-obj) least-recently-used-key)
+              )
+            )
+          )
+
+        (set-hash-map-value (lru-cache-cache-map lru-cache-obj) key value)
+        (insert-at-front (lru-cache-usage-list lru-cache-obj) key)
+        lru-cache-obj
+      )
+    )
+  )

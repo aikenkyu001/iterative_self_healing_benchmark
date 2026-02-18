@@ -1,0 +1,23 @@
+(defun longest_common_subsequence (text1 text2)
+  "Calculates the length of the longest common subsequence between two strings."
+  (let ((m (str-len text1))
+        (n (str-len text2)))
+    (let ((dp (make-array (list (+ m 1) (+ n 1)) :initial-element 0)))
+      (loop for i from 1 to m do
+            (loop for j from 1 to n do
+                  (if (str-eq (get-char text1 (- i 1)) (get-char text2 (- j 1)))
+                      (setf (aref dp i j) (+ 1 (aref dp (- i 1) (- j 1))))
+                      (setf (aref dp i j) (max (aref dp (- i 1) j) (aref dp i (- j 1))))))
+      (json-encode-float (aref dp m n))))
+
+(defun json-encode-float (number)
+  (format nil "~F" number)) ; Placeholder for JSON conversion
+
+(defun str-len (s)
+  (len s)) ; Assuming len also works for strings
+
+(defun get-char (s index)
+  (get s index))
+
+(defun str-eq (s1 s2)
+  (== s1 s2))

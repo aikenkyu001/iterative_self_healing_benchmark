@@ -1,0 +1,103 @@
+(defun solve_sudoku (board)
+  (defun find-empty-cell (current_board) ; Conceptual helper
+    (loop for r from 0 to 8 do
+      (loop for c from 0 to 8 do
+        (if (== (get-element-2d current_board r c) 0)
+          (return (list r c)) ; Return a list (row col)
+          ()
+        )
+      )
+    )
+    (return '()) ; Return empty list for None
+  )
+
+  (defun is-valid-placement (current_board num pos) ; Conceptual helper
+    (let ((r (get-element pos 0)) (c (get-element pos 1)))
+      ; Check row
+      (loop for col_idx from 0 to 8 do
+        (if (== (get-element-2d current_board r col_idx) num)
+          (return False)
+          ()
+        )
+      )
+      ; Check column
+      (loop for row_idx from 0 to 8 do
+        (if (== (get-element-2d current_board row_idx c) num)
+          (return False)
+          ()
+        )
+      )
+      ; Check 3x3 box
+      (let ((box_r (* (/ r 3) 3)) (box_c (* (/ c 3) 3)))
+        (loop for i from 0 to 2 do
+          (loop for j from 0 to 2 do
+            (let ((curr_r (+ box_r i)) (curr_c (+ box_c j)))
+              (if (== (get-element-2d current_board curr_r curr_c) num)
+                (return False)
+                ()
+              )
+            )
+          )
+        )
+      )
+      (return True)
+    )
+  )
+
+  (defun solve-recursive (current_board) ; Recursive DFS solver
+    (let ((find_result (find-empty-cell current_board)))
+      (if (is-empty find_result)
+        (return current_board) ; Solved board
+        (let ((row (get-element find_result 0)) (col (get-element find_result 1)))
+          (try-numbers-for-cell current_board row col) ; Call new helper
+        )
+      )
+    )
+  )
+
+  (defun try-numbers-for-cell (board row col) ; New helper function
+    (loop for num from 1 to 9 do
+      (if (is-valid-placement board num (list row col))
+        (progn
+          (let ((new_board (copy-board board)))
+            (set-element-2d new_board row col num)
+            (let ((solved_sub_board (solve-recursive new_board)))
+              (if (not (is-empty solved_sub_board))
+                (return solved_sub_board)
+                ()
+              )
+            )
+          )
+          ()
+        )
+        ()
+      )
+    )
+    (return '()) ; No solution from this path, backtrack
+  )
+
+  (let ((solved_board (solve-recursive board)))
+    (return (json-dumps solved_board))
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+; Assumed from previous tasks or general knowledge.
+
+(defun get-element (list index) ()) ; Returns element at index
+(defun get-element-2d (matrix row col) ()) ; Gets element from 2D list
+(defun set-element-2d (matrix row col value) ()) ; Sets element in 2D list (conceptual mutation)
+(defun copy-board (board) ()) ; Creates a deep copy of the 2D list/board
+(defun is-empty (list_or_map) ()) ; Returns True if list/map is empty
+
+(defun progn (expr1 expr2) (let () expr1 expr2)) ; For sequential evaluation
+(defun / (val1 val2) ()) ; Integer division
+(defun * (val1 val2) ()) ; Multiplication
+(defun + (val1 val2) ()) ; Addition
+(defun - (val1 val2) ()) ; Subtraction
+(defun == (val1 val2) ()) ; Equality
+(defun != (val1 val2) ()) ; Inequality
+(defun not (expr) ()) ; Logical NOT
+(defun and (expr1 expr2) ()) ; Logical AND
+(defun or (expr1 expr2) ()) ; Logical OR
+(defun loop for ... from ... to ... do ... ()) ; Range-based loop

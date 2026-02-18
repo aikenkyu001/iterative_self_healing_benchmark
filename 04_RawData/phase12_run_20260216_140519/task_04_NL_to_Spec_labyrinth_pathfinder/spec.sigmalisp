@@ -1,0 +1,15 @@
+(defun labyrinth_pathfinder (labyrinth start-coords end-coords)
+  (let ((max-rows (1- (rows labyrinth)))
+        (max-cols (1- (cols labyrinth)))))
+    (defun search-path (current-coords visited-set)
+      (cond ((are-equal-coords? current-coords end-coords) T)
+            ((contains-coords? visited-set current-coords) NIL)
+            ((not (is-path? labyrinth (get-row current-coords) (get-col current-coords)))) NIL)))
+    (let ((new-visited-set (add-to-visited-set visited-set current-coords))))
+      (loop for-each (neighbor (get-neighbors current-coords max-rows max-cols))
+        (if (search-path neighbor new-visited-set) T)
+          (return T))))) ; Continue searching neighbors if no path found yet
+    (NIL))) ; Path not found after exploring all neighbors
+
+  ;; Initialize the search with start-coords and an empty visited set
+  (search-path start-coords (make-VisitedSet)))

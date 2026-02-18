@@ -1,0 +1,41 @@
+(defun full_justify (words max_width)
+  (let* ((result '())
+         (current_line '())
+         (current_length 0))
+
+    (loop for word in words do
+      (let ((potential_length (if (null current_line)
+                                  (+ current_length (len word))
+                                  (+ current_length (len word) 1)))) ; +1 for space
+
+        (if (> potential_length max_width)
+            (progn ; Justify current_line and start new one
+              (let* ((spaces_to_add (- max_width current_length))
+                     (gaps (- (len current_line) 1)))
+                (if (= gaps 0)
+                    (append-to-list result (strcat (get current_line 0) (repeat-string " " spaces_to_add)))
+                    (progn ; Multiple words
+                      (let* ((base_space (/ spaces_to_add gaps))
+                             (extra_spaces (% spaces_to_add gaps))
+                             (line ""))
+                        (loop for i from 0 to (- gaps 1) do
+                          (setq line (strcat line (get current_line i) (repeat-string " " base_space)))
+                          (if (< i extra_spaces)
+                              (setq line (strcat line " "))))
+                        (setq line (strcat line (get current_line (- (len current_line) 1)))) ; Last word
+                        (append-to-list result line)))))
+              (setq current_line (list word))
+              (setq current_length (len word)))
+            (progn ; Add word to current_line
+              (append-to-list current_line word)
+              (setq current_length (+ current_length (len word) (if (null current_line) 0 1))))) ; Account for space
+        ))
+
+    ; Process the last line (left-justified)
+    (if (not (null current_line))
+        (progn
+          (let* ((last_line_str (join current_line " "))
+                 (trailing_spaces (- max_width (len last_line_str))))
+            (append-to-list result (strcat last_line_str (repeat-string " " trailing_spaces))))))
+
+    (json-encode-list result))) ; Final return

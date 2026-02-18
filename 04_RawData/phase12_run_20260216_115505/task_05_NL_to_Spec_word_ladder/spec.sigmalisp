@@ -1,0 +1,58 @@
+(defun word-ladder (begin-word end-word word-list)
+  (let ((word-map (make-hash-map))
+        (visited (make-hash-map))
+        (queue (list (list begin-word 1))))
+    (loop until (null queue)
+           do
+           (let ((word (car (car queue)))
+                 (distance (cadr (car queue))))
+             (if (== word end-word)
+                 (json-dumps distance))
+             (loop for i from 0 to (str-len word) do
+                   (let ((new-word (str-sub word 0 i))
+                         (rest-word (str-sub word (+ i 1) (str-len word))))
+                     (let ((new-word-trie (search-trie-prefix (trie-root word-map) new-word)))
+                       (if (and new-word-trie (not (get-hash-map-value visited new-word)))
+                           (let ((new-distance (+ distance 1))))
+                             (let ((rest-word-trie (search-trie-prefix (trie-root word-map) rest-word)))
+                               (if (and rest-word-trie (not (get-hash-map-value visited rest-word))))
+                                   (inc-hash-map-value visited new-word)
+                                   (inc-hash-map-value visited rest-word))))))))))
+    0))
+
+(defun trie-root (word-map)
+  (get-hash-map-value word-map '#root nil))
+
+(defun trie-insert (word-map word)
+  (let ((trie-root (trie-root word-map)))
+    (loop for char in (string-to-list word) do
+          (let ((new-word-trie (trie-get-child trie-root char)))
+            (if (null new-word-trie)
+                (setq new-word-trie (make-trie-node)))
+            (setq trie-root (trie-set-child trie-root char new-word-trie))))
+    (trie-mark-as-word trie-root)))
+
+(defun trie-search (trie-root prefix)
+  (let ((current-node trie-root))
+    (loop for char in (string-to-list prefix) do
+          (let ((child-node (trie-get-child current-node char)))
+            (if (null child-node)
+                nil
+                (setq current-node child-node))))
+    current-node))
+
+(defun trie-is-word (trie-node)
+  (get-hash-map-value trie-node '#is-word nil))
+
+(defun trie-mark-as-word (trie-node)
+  (trie-set-child trie-node '#is-word t))
+
+(defun trie-unmark-as-word (trie-node)
+  (trie-set-child trie-node '#is-word nil))
+
+(defun make-trie-node ()
+  (let ((trie-root (trie-root nil)))
+    (trie-mark-as-word trie-root)))
+
+(defun make-trie-root ()
+  (make-hash-map))

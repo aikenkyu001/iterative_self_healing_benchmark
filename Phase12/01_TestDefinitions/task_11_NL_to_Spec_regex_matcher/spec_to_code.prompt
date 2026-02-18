@@ -1,0 +1,32 @@
+Your task is to translate the given "Sigma-Lisp" specification into a single, correct, and self-contained Python function named `is_match`.
+
+**Sigma-Lisp Specification:**
+```lisp
+{specification}
+```
+
+**Python Implementation Guidance (for Memoized Dynamic Programming):**
+
+1.  **Function Signature:** You MUST define the main function with the exact signature: `def is_match(text, pattern):`.
+2.  **Imports:** You MUST include `import json` at the beginning of the code block.
+3.  **Memoization Setup:**
+    *   Initialize a Python dictionary for memoization within `is_match` (e.g., `memo = {}`).
+    *   Define a *nested* helper function, `def dp(i, j):`, which will handle the recursive calls and memoization.
+4.  **`dp(i, j)` Helper Function Logic:**
+    *   **Cache Check:** `if (i, j) in memo: return memo[(i, j)]`
+    *   **Base Case:** `if j == len(pattern): return i == len(text)`
+    *   **Main Logic:**
+        *   `first_match = (i < len(text) and (text[i] == pattern[j] or pattern[j] == '.'))`
+        *   **Handle `*`:**
+            *   `if (j + 1) < len(pattern) and pattern[j + 1] == '*':`
+                *   `result = dp(i, j + 2) or (first_match and dp(i + 1, j))` (Skip `char*` OR use `char*`)
+        *   **Handle Normal Match:**
+            *   `else: result = first_match and dp(i + 1, j + 1)`
+    *   **Cache Result:** `memo[(i, j)] = result`
+    *   **Return Result:** `return result`
+5.  **Main Function Call:** The `is_match` function should call `return json.dumps(dp(0, 0))` to initiate the DP and return the result as a JSON boolean string.
+
+**Return Value Requirement:**
+The function must return a JSON boolean (`true` or `false`) using `json.dumps(True)` or `json.dumps(False)`.
+
+Your final output must be ONLY the complete Python code for the function, enclosed in a single markdown block.

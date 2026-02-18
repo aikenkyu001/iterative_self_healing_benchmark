@@ -1,0 +1,82 @@
+(defconstant infinity (expt 10 9))
+
+(defconstant board-size 9)
+
+;;; Utility functions (PROVIDED)
+
+(defun copy-board (board)
+  "Creates a deep copy of the board."
+  (let ((new-board (make-array (list board-size board-size) :initial-element 0)))
+    (loop for i from 0 to (1- board-size)
+          do (loop for j from 0 to (1- board-size)
+                    do (setf (aref (aref new-board i) j) (aref (aref board i) j)))))
+  new-board)
+
+(defun set-element-2d (board row col value)
+  "Sets the value at (row, col) in the 2D array 'board' to 'value'."
+  (setf (aref (aref board row) col) value))
+
+(defun find-empty-cell (board)
+  "Finds an empty cell (with value 0) in the board.
+   Returns (row, col) as a list if found, otherwise returns ()"
+  (loop for row from 0 to (1- board-size)
+        do (loop for col from 0 to (1- board-size)
+                  when (= 0 (aref (aref board row) col))
+                  do (return (list row col)))))
+
+(defun is-safe (board row col num)
+  "Checks if it is safe to place 'num' at (row, col) on the board."
+  (let ((board-size 9))
+    (loop for i from 0 to (1- board-size)
+          when (= num (aref (aref board row) i))
+          do (return nil)) ; Check row
+
+    (loop for i from 0 to (1- board-size)
+          when (= num (aref (aref board i) col))
+          do (return nil)) ; Check column
+
+    (let ((box-row (floor row (/ board-size 3)))
+          (box-col (floor col (/ board-size 3))))
+      (loop for i from 0 to 2
+            do (loop for j from 0 to 2
+                      when (= num (aref (aref (aref board (+ box-row (* i 3))) (+ box-col (* j 3)))) )
+                      do (return nil))))
+    t))
+
+(defconstant is-empty (lambda (x) (equal x '())))
+
+(defun json-dumps (obj)
+  "Placeholder for JSON string conversion.  Replace with actual implementation."
+  (format nil "JSON: ~A" obj))
+
+
+;;; Core Solving Functions
+
+(defun solve-recursive-internal (current-board)
+  "Recursive helper function to solve the Sudoku board."
+  (let ((empty-cell (find-empty-cell current-board)))
+    (if (is-empty empty-cell)
+        current-board ; Base case: board is solved
+        (let ((row (car empty-cell))
+              (col (cadr empty-cell)))
+          (try-numbers-for-cell current-board row col))))
+
+
+(defun try-numbers-for-cell (board row col)
+  "Tries placing numbers 1-9 in the cell (row, col).  Returns a solved board or '()'."
+  (loop for num from 1 to board-size
+        when (is-safe board row col num)
+        do (let ((new-board (copy-board board))
+                  (temp-board (copy-board board)))
+             (set-element-2d temp-board row col num)
+             (let ((solved-board (solve-recursive-internal temp-board)))
+               (when (not (is-empty solved-board))
+                 (return solved-board))))
+        else
+           (return '())) ; No number can be placed at this cell.
+      ))
+
+(defun solve-sudoku (board)
+  "Solves the Sudoku puzzle and returns the solution as a JSON string."
+  (let ((solved-board (solve-recursive-internal board)))
+    (json-dumps solved-board)))

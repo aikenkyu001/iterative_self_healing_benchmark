@@ -1,0 +1,202 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib} % Citation management
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=black]{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{caption}
+
+\geometry{margin=1in}
+
+\title{\textbf{A Systematic Approach to Deterministic Code Generation in Large Language Models: A Study on the Effectiveness of Scaffolding Strategies}}
+\author{Fumio Miyata}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper reports the results of an empirical investigation into improving the reliability of code generation in Large Language Models (LLMs), focusing on the challenge of \textit{functional non-determinism}. We design a benchmark that evaluates semantic consistency between the formal language \textbf{Sigma-Lisp} and Python code, and we test two hypotheses. First, we examine the effectiveness of an \textbf{introspective approach}, in which the LLM analyzes and attempts to correct its own errors. Under our experimental conditions, this approach yields no significant improvement. Second, we evaluate an \textbf{external scaffolding approach}, in which model weaknesses are compensated through structured guidance. We find that programmatic error normalization and detailed implementation prompts effectively correct specific classes of logical errors. Integrating these components, we construct a methodology combining the \textbf{Scaffolding Trinity} with a \textbf{two-stage temperature setting} ($T=1.0$ for NL$\to$Lisp and $T=0.0$ for Lisp$\to$Code). Applied to the most challenging NL$\to$Lisp$\to$Code pipeline, this method enables \textbf{gemma3:12b} to achieve an average success rate of 100\% across 30 tasks (30/30; Clopper--Pearson 95\% CI: [88.4\%, 100\%]). This study demonstrates that, under precise external guidance, LLMs can consistently generate executable code under reproducible experimental conditions.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background}
+Large Language Models (LLMs) have demonstrated remarkable capabilities in software development support. However, their tendency to produce different outputs for the same input---\textit{functional non-determinism}---remains a practical challenge. As illustrated in \textbf{Figure 1}, a single prompt may yield multiple code variants, some of which are incorrect. This variability is particularly problematic in engineering contexts, where reproducibility and stability are essential.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/figure1.pdf}
+    \caption{Conceptual illustration of functional non-determinism in LLMs.}
+    \label{fig:figure1}
+\end{figure}
+
+\subsection{Research Objectives}
+This study aims to answer two questions, based on the contrasting approaches illustrated in \textbf{Figure 2}:
+\begin{enumerate}
+    \item Can LLMs autonomously correct logical errors through introspective prompting?
+    \item Does external structural intervention (scaffolding) contribute to performance stabilization?
+\end{enumerate}
+This work reports empirical observations rather than asserting theoretical generality.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/figure2.pdf}
+    \caption{Conceptual comparison of introspection and external scaffolding.}
+    \label{fig:figure2}
+\end{figure}
+
+\subsection{Related Work}
+Research on the reliability of LLM-based code generation can be broadly divided into two categories.
+
+\subsubsection{Self-Correction Approaches}
+The first category investigates introspective methods in which LLMs attempt to detect and correct their own errors. Prior studies have highlighted significant limitations in this approach. In complex tasks such as multi-step reasoning and code generation, LLMs rarely succeed in self-correction without external feedback. Kamoi et al. \cite{kamoi2024} report that models frequently fail to identify their own mistakes, exhibiting a ``self-correction blind spot.'' The Self-Correction Bench \cite{scbench2025} further shows that LLMs fail to correct errors in approximately 64.5\% of cases. Some studies even observe performance degradation when introspection is applied to reasoning tasks \cite{huang2024}. Other work suggests that external knowledge sources, such as retrieval-augmented generation, provide more reliable improvements \cite{failure2026}.
+
+\subsubsection{External Structure, Prompt Engineering, and Agent-Based Approaches}
+The second category focuses on stabilizing LLM behavior through external structure, including prompt engineering, tool use, and agent frameworks. Empirical evidence shows that providing detailed I/O specifications, examples, and disambiguation instructions significantly improves code reliability \cite{guidelines2026, prompt2025}. Agent-based systems also leverage external tools and iterative loops to enhance task completion rates \cite{agent2025}.
+
+Our work belongs to this second category. Prior research highlights the importance of formal languages and meta-programming loops, such as Lisp-based symbolic reasoning \cite{lisp2025}, as well as the need for compositional reasoning in code translation \cite{berkeley2025}. The \textbf{Scaffolding Trinity} proposed in this study integrates these ideas into a unified framework. A key novelty of our approach is that it achieves stability comparable to agent systems without relying on dynamic execution loops---using only static prompts and external scripts.
+
+\subsection{Research Purpose}
+This study aims to empirically evaluate whether external scaffolding can stabilize LLM code generation more effectively than introspective methods. We focus on two contrasting approaches: introspective control, in which the model attempts to correct its own errors, and external structural control, in which the model is guided by formal specifications, grammar constraints, and explicit implementation instructions.
+
+\section{Experimental Design}
+
+\subsection{Benchmark Pipelines}
+This study employs two types of pipelines:
+\begin{itemize}
+    \item \textbf{Lisp$\Leftrightarrow$Code Pipeline (Phases 1--11):} Used to evaluate round-trip translation between the formal language Sigma-Lisp and Python code.
+    \item \textbf{NL$\to$Lisp$\to$Code Pipeline (Phase 12):} The final evaluation pipeline, which generates code from natural language through an intermediate formal specification.
+\end{itemize}
+
+\subsection{Task Set}
+The benchmark consists of 30 tasks across categories such as dynamic programming, graph theory, backtracking, and string processing. Each task contains approximately 10 test cases on average.
+
+\subsection{Evaluation Metrics}
+Success is defined as passing all test cases within a maximum of 10 cycles. We perform 30 independent trials per task and report the average success rate.
+
+\subsection{Operational Definition of Deterministic Behavior}
+In this study, ``deterministic'' behavior is defined operationally:
+\begin{itemize}
+    \item Under temperature 0.0, the generated code is token-identical for the same input.
+    \item The code consistently passes all test cases, producing identical execution results.
+    \item The model achieves a 100\% success rate across 30 independent trials.
+\end{itemize}
+
+\subsection{Two-Stage Temperature Setting}
+To balance diversity and determinism, we adopt:
+\begin{itemize}
+    \item \textbf{$T = 1.0$} for the NL $\to$ Sigma-Lisp stage.
+    \item \textbf{$T = 0.0$} for the Sigma-Lisp $\to$ Python code stage.
+\end{itemize}
+The overall structure is shown in \textbf{Figure 3}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/figure3.pdf}
+    \caption{Two-Stage Temperature Pipeline.}
+    \label{fig:figure3}
+\end{figure}
+
+\subsection{Reproducibility}
+Inference was performed using Ollama with fixed random seeds. All LLM parameters except temperature were left at default values. All experimental resources, including prompts, scripts, and task definitions, are publicly available at \url{https://github.com/aikenkyu001/iterative_self_healing_benchmark}.
+
+\section{Results}
+
+\subsection{Introspective Approach (Phases 4--6)}
+Under the experimental conditions of this study, no successful cases were observed when introspective prompts were introduced. As shown in \textbf{Table 1}, the success rate across 900 total trials was 0\%, representing a substantial degradation in performance. The overall trend is illustrated in \textbf{Figure 4}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Success Rate of the Introspective Approach.}
+    \begin{tabular}{lll}
+        \toprule
+        Phase & Strategy & Success Rate \\
+        \midrule
+        1--3 & Baseline & 100\% \\
+        4--6 & Introspection & 0\% \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:table1}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/figure4.pdf}
+    \caption{Success Rate Across Experimental Phases.}
+    \label{fig:figure4}
+\end{figure}
+
+\subsection{External Scaffolding (Phases 7 and 9)}
+After introducing external correction scripts, performance returned to baseline levels, as shown in \textbf{Table 2}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Performance Recovery Through External Intervention.}
+    \begin{tabular}{lll}
+        \toprule
+        Phase & Strategy & Success Rate \\
+        \midrule
+        4--6 & Introspection & 0\% \\
+        7, 9 & External Support & 100\% \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:table2}
+\end{table}
+
+\subsection{Final Pipeline (Phase 12)}
+The performance of each model in the final NL$\to$Lisp$\to$Code pipeline is shown in \textbf{Table 3}. The \textbf{gemma3:12b} model succeeded in all trials (30/30), with a Clopper--Pearson 95\% confidence interval of [88.4\%, 100\%].
+
+\begin{table}[htbp]
+    \centering
+    \caption{Model Performance in the Final Pipeline.}
+    \begin{tabular}{lll}
+        \toprule
+        Model & Success (30 Trials) & Success Rate \\
+        \midrule
+        gemma3:12b & 30/30 & 100\% \\
+        llama3.2-vision:11b & 25/30 & 83\% \\
+        llama3:8b & 22/30 & 73\% \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:table3}
+\end{table}
+
+\section{Discussion}
+The results indicate that external structural guidance is more effective than introspective mechanisms. The \textbf{Scaffolding Trinity}, shown in \textbf{Figure 5}, supports the hypothesis that structured external guidance contributes to improved stability. This contrast resembles principles in control theory, where external constraints can compensate for internal instability. As noted in prior work \cite{lisp2025}, formal languages can enhance symbolic reasoning in LLMs, while others \cite{rtl2025} report that many errors can be mitigated through external structure. The Scaffolding Trinity applies these insights, enforcing the formal compositional reasoning required for code translation \cite{berkeley2025}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/figure5.pdf}
+    \caption{Components of the Scaffolding Trinity.}
+    \label{fig:figure5}
+\end{figure}
+
+\section{Limitations}
+This study focuses primarily on gemma and llama model families. Prompts were evaluated only in English, and the specification scaffold was manually constructed. Scaffolding was tailored to specific tasks, and automation of the methodology has not yet been examined.
+
+\section{Conclusion}
+Under the experimental conditions of this study, introspection alone did not stabilize LLM behavior. In contrast, the introduction of external scaffolding resulted in consistently successful outcomes. With the Scaffolding Trinity and the two-stage temperature strategy, \textbf{gemma3:12b} achieved operationally defined deterministic success across 30 diverse algorithmic tasks.
+
+\begin{thebibliography}{99}
+    \bibitem{kamoi2024} Kamoi, R., et al. (2024). \textit{When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs.} Transactions of the Association for Computational Linguistics. arXiv:2406.01297.
+    \bibitem{huang2024} Huang, J., et al. (2024). \textit{Large Language Models Cannot Self-Correct Reasoning Yet.} ICLR 2024. arXiv:2310.01798.
+    \bibitem{scbench2025} Self-Correction Bench. (2025). \textit{Self-Correction Bench: Uncovering and Addressing the Self-Correction Blind Spot in Large Language Models.} arXiv:2507.02778.
+    \bibitem{failure2026} Failure-Aware Enhancements for Large Language Model (LLM) Code Generation. (2026). \textit{An Empirical Study on Decision Framework.} arXiv:2602.02896.
+    \bibitem{jiang2025} Jiang, J., et al. (2025). \textit{A Survey on Large Language Models for Code Generation.} arXiv:2406.00515 (v2 updated 2024/11).
+    \bibitem{guidelines2026} Guidelines to Prompt Large Language Models for Code Generation. (2026). \textit{An Empirical Characterization.} arXiv:2601.13118.
+    \bibitem{prompt2025} Prompt Engineering and Framework. (2025). \textit{Implementation to Increase Code Reliability Based on Guidelines for LLMs.} arXiv:2506.10989.
+    \bibitem{agent2025} A Survey on Code Generation with LLM-based Agents. (2025). arXiv:2508.00083.
+    \bibitem{lisp2025} From Tool Calling to Symbolic Thinking. (2025). \textit{LLMs in a Persistent Lisp Metaprogramming Loop.} arXiv:2506.10021.
+    \bibitem{rtl2025} Understanding and Mitigating Errors of LLM-Generated RTL Code. (2025). arXiv:2508.05266.
+    \bibitem{berkeley2025} LLM-Based Code Translation Needs Formal Compositional Reasoning. (2025). EECS-2025-174, UC Berkeley.
+\end{thebibliography}
+
+\end{document}

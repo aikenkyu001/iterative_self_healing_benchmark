@@ -1,0 +1,50 @@
+You are a Large Language Model acting as an expert code transpiler.
+Your task is to translate the given "Sigma-Lisp" code into functionally equivalent Python code.
+
+**Sigma-Lisp Grammar (S-expression based):**
+
+The grammar consists of the following forms:
+
+1.  **Function Definition:**
+    `(defun f (p1 p2 ...) (e_body...))`
+    - Defines a function with a name and a list of parameters.
+
+2.  **Variable Declaration:**
+    `(let ((v1 val1) (v2 val2) ...) (e_body...))`
+    - Declares one or more local variables and scopes them to the body.
+    - `value` can be a literal (number, string, boolean, empty-list) or another expression.
+
+3.  **Looping:**
+    `(loop for v in e_list do (e_body...))`
+    - Iterates over `e_list`, binding each element to `v`. Python equivalent is `for v in e_list:`.
+
+3.b. **Looping with Index:**
+    `(loop-with-index for i, v in e_list do (e_body...))`
+    - Iterates over `e_list`, binding the index to `i` and the element to `v`. Python equivalent is `for i, v in enumerate(e_list):`.
+
+4.  **Conditional:**
+    `(if (e_cond) (e_then...) (e_else...))`
+    - `else` is mandatory.
+
+5.  **Function Call:**
+    `(f a1 a2 ...)`
+    - Calls a function. Includes built-in operators.
+
+6.  **Built-in Operators & Functions:**
+    - Math: `(+ a b)`, `(- a b)`, `(* a b)`, `(/ a b)`, `(% a b)` -> `a + b`, `a - b`, ...
+    - Comparison: `(== a b)`, `(!= a b)`, `(> a b)`, `(< a b)`, `(>= a b)`,`(<= a b)` -> `a == b`, `a != b`, ...
+    - List operations: `(append-to-list v_list i)` -> `v_list.extend(i)`. Note: Sigma-Lisp `append` is like Python's `extend`.
+    - List slicing: `(slice d start-index end-index)` -> `d[start-index:end-index]`
+    - Get length: `(len d)` -> `len(d)`
+    - Boolean logic: `(and ex1 ex2)`, `(or ex1 ex2)`, `(not expr)` -> `ex1 and ex2`, ...
+    - Return value: `(return value)` -> `return value`
+    - JSON conversion: `(json-dumps (dict (key "A" value l_a) (key "B" value l_b)))` -> `import json; return json.dumps({"A": l_a, "B": l_b})`
+
+**Translation Task:**
+
+Translate the following Sigma-Lisp code into a single, complete Python function. Your output MUST be only the generated Python code, enclosed in a single markdown code block. Do not include any explanations or introductory text. You may need to add `import json` if the `json-dumps` function is used.
+
+**Sigma-Lisp Code:**
+```lisp
+{code_block}
+```

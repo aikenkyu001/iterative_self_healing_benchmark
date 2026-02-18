@@ -1,0 +1,39 @@
+You are an expert Python programmer. Your task is to translate a given Sigma-Lisp specification into a single, complete Python function named `labyrinth_pathfinder`.
+
+**Lisp Specification:**
+```lisp
+{code_block}
+```
+
+**Python Implementation Guide:**
+
+You MUST implement the logic using a **Breadth-First Search (BFS)** algorithm. Do not use recursion or Depth-First Search (DFS), as this can lead to stack depth issues on large labyrinths.
+
+**Implementation Steps:**
+
+1.  **Function Signature:** The function must be `def labyrinth_pathfinder(labyrinth, start, end):`.
+2.  **Imports:** You will need `import collections` and `import json`.
+3.  **Initial Checks:**
+    -   Get the dimensions of the labyrinth (rows and columns).
+    -   Ensure `start` and `end` coordinates are converted to tuples: `start = tuple(start)`, `end = tuple(end)`.
+    -   Check if the start or end points are out of bounds or are on a wall (value `1`). If so, return `json.dumps(false)` immediately.
+4.  **BFS Setup:**
+    -   Initialize a queue using `collections.deque` and add the `start` coordinate (which is already a tuple).
+    -   Initialize a `visited` set to store visited coordinates as tuples, and add the `start` coordinate.
+5.  **BFS Loop:**
+    -   Loop while the queue is not empty (`while queue:`).
+    -   Dequeue the current cell: `current = queue.popleft()`. `current` will be a tuple.
+    -   If `current` is the `end` coordinate, a path is found. Return `json.dumps(true)`.
+    -   **Explore Neighbors:**
+        -   Define the four directions of movement (up, down, left, right), e.g., `directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]`.
+        -   For each direction, calculate the neighbor's coordinates: `neighbor_row, neighbor_col`.
+        -   Convert the neighbor coordinates to a tuple: `neighbor = (neighbor_row, neighbor_col)`.
+        -   Check if the `neighbor` (tuple) is valid:
+            -   Within the labyrinth's bounds.
+            -   Not a wall (value is `0`).
+            -   Has not been visited yet (check `neighbor not in visited`).
+        -   If the neighbor is valid, add it to the `visited` set and enqueue it (`queue.append(neighbor)`).
+6.  **No Path Found:** If the loop finishes without finding the end coordinate, it means no path exists. Return `json.dumps(false)`.
+
+**Final Python Code:**
+Your final output should be the complete Python code block, including the necessary imports and the `labyrinth_pathfinder` function. Do not include any other text or explanation.

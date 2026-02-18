@@ -1,0 +1,46 @@
+You are a Large Language Model acting as an expert code transpiler.
+Your task is to translate the given Python code into a novel, minimalist, Lisp-like formal language called "Sigma-Lisp".
+
+**Sigma-Lisp Grammar (S-expression based):**
+
+The grammar consists of the following forms:
+
+1.  **Function Definition:**
+    `(defun function-name (param1 param2 ...) (body-expressions...))`
+    - Defines a function with a name and a list of parameters.
+
+2.  **Variable Declaration:**
+    `(let ((var1 value1) (var2 value2) ...) (body-expressions...))`
+    - Declares one or more local variables and scopes them to the body.
+    - `value` can be a literal (number, string, boolean, empty-list) or another expression.
+
+3.  **Looping:**
+    `(loop for var in list-expression do (body-expressions...))`
+    - Iterates over `list-expression`, binding each element to `var`.
+
+4.  **Conditional:**
+    `(if (condition-expression) (then-expressions...) (else-expressions...))`
+    - `else` is mandatory. If there is no else block, use `(else-expressions...)` with no expressions inside, like `()`.
+
+5.  **Function Call:**
+    `(function-name arg1 arg2 ...)`
+    - Calls a function. Includes built-in operators.
+
+6.  **Built-in Operators & Functions:**
+    - Math: `(+ a b)`, `(- a b)`, `(* a b)`, `(/ a b)`, `(% a b)`
+    - Comparison: `(== a b)`, `(!= a b)`, `(> a b)`, `(< a b)`, `(>= a b)`,`(<= a b)`
+    - List operations: `(append-to-list list-var item)`
+    - List slicing: `(slice list start-index end-index)`
+    - Get length: `(len list-or-string)`
+    - Boolean logic: `(and expr1 expr2)`, `(or expr1 expr2)`, `(not expr)`
+    - Return value: `(return value)`
+    - JSON conversion: `(json-dumps (dict (key "A" value list_a) (key "B" value list_b)))`
+
+**Translation Task:**
+
+Translate the following Python code into a single, complete Sigma-Lisp expression. Your output MUST be only the generated Sigma-Lisp code, enclosed in a single markdown code block. Do not include any explanations or introductory text.
+
+**Python Code:**
+```python
+{code_block}
+```

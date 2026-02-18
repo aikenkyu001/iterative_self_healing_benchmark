@@ -1,0 +1,16 @@
+You are a Large Language Model acting as an expert Python programmer.
+Your task is to translate the given "Sigma-Lisp" specification into a functionally equivalent Python function.
+
+**CRITICAL INSTRUCTION:**
+You MUST add detailed comments to your Python code. For each logical block (e.g., variable initialization, loop, conditional), write a comment explaining what the code is doing and why. The goal is to create self-documenting code that another AI could understand.
+
+**NEW RULE FOR COMMENTS:** For control flow statements (loops, conditionals), your comment MUST explicitly state the type of construct used. For example: `# While文を使用して...` or `# If文を使用して...`
+
+**Translation Task:**
+
+Using the Sigma-Lisp grammar defined at the beginning of the run, translate the following Sigma-Lisp code into a single, complete, and well-commented Python function. Your output MUST be only the generated Python code, enclosed in a single markdown code block.
+
+**Sigma-Lisp Code:**
+```lisp
+{code_block}
+```

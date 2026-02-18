@@ -1,0 +1,25 @@
+(load "sigma_lisp_grammar.prompt")
+
+(defun optimal_bst_cost (keys freq dummy_freq)
+  (let* ((n (len freq))
+         (cost (make-2d-array (+ n 3) (+ n 1) 0.0))
+        )
+    ; Base case: Cost for a single dummy key
+    (loop for i from 0 to n do
+      (set-2d-array cost (+ 1 i) i (get dummy_freq i)))
+
+    ; Main DP loop
+    (loop for length from 1 to n do
+      (loop for i from 0 to (- n length) do
+        (let ((j (+ i length - 1))
+              (w (+ (sum-range freq i j) (sum-range dummy_freq i (+ j 1)))))
+          (set-2d-array cost (+ 1 i) (+ 1 j) infinity)
+          (loop for r from i to j do
+            (let ((current_cost (+ (get-2d-array cost (+ 1 i) r) (get-2d-array cost (+ r 2) (+ 1 j))))
+                  )
+              (if (< current_cost (get-2d-array cost (+ 1 i) (+ 1 j)) )
+                  (set-2d-array cost (+ 1 i) (+ 1 j) current_cost))))
+
+          (set-2d-array cost (+ 1 i) (+ 1 j) (+ (get-2d-array cost (+ 1 i) (+ 1 j)) w))))
+    (json-encode-float (get-2d-array cost 1 n)))
+)

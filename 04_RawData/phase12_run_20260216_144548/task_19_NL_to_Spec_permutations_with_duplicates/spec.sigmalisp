@@ -1,0 +1,40 @@
+(defpackage :permute-unique
+  (:use :common-lisp)
+  (:export :permute-unique))
+
+(in-package #:permute-unique)
+
+(defun permute-unique (nums)
+  "Returns a JSON-formatted string containing all unique permutations of the input list."
+  (let* ((sorted-numbers (sort nums))
+         (results '())
+         (current-permutation '())
+         (used (make-array (length sorted-numbers) :initial-element nil)))
+    (labels
+        ((backtrack (index)
+           "Recursive function to generate unique permutations."
+           (if (= index (length sorted-numbers))
+               (push (copy-list current-permutation) results)
+               (loop for i from 0 to (- (length sorted-numbers) 1)
+                  do (if (or (aref used i) (and (> i 0) (= (aref sorted-numbers i) (aref sorted-numbers (- i 1))) (not (aref used (- i 1)))))
+                      (progn
+                        (push (aref sorted-numbers i) current-permutation)
+                        (setf (aref used i) t)
+                        (backtrack (+ index 1))
+                        (progn
+                          (setf current-permutation (remove-last current-permutation))
+                          (setf (aref used i) nil)))))
+        (backtrack 0))
+      (json-dumps results)))
+
+(defun json-dumps (data)
+  "Converts the input data to a JSON-formatted string."
+  #+sb-cltlisp
+  (flexi-streams:json-encode (list* :type "unique-permutations" :description (subseq (ppcre:regex-replace-all "[\r\n]" (prin1-to-string data) "") 0)))
+  #-(or sb-ext:cltlisp) "TODO: implement JSON encoding")
+
+(defun remove-last (list)
+  "Returns a new list with the last element removed."
+  (if (consp list)
+      (cons (car list) (remove-last (cdr list)))
+      '()))

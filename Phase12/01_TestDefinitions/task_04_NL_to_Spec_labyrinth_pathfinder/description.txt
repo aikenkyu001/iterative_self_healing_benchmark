@@ -1,0 +1,40 @@
+## Function Signature
+(labyrinth_pathfinder labyrinth start-coords end-coords)
+
+## Lisp-Cognizant NL Specification
+
+This function determines if a path exists from `start-coords` to `end-coords` within a `labyrinth` (a 2D matrix of 0s and 1s, where 0 is a path and 1 is a wall). Movement is restricted to up, down, left, or right through path cells (0s). This task should be approached with a recursive Depth-First Search (DFS) or Breadth-First Search (BFS) mindset, using a functional style where state changes (like marking visited cells) are handled by passing new states (e.g., a new `visited` set/list) in recursive calls, rather than modifying global state.
+
+### Required Conceptual Helper Functions
+The following conceptual helper functions are assumed to be available in the `sigma_lisp_grammar.prompt`. The LLM should rely on these abstractions.
+- `(rows labyrinth)`: Returns the number of rows in the labyrinth.
+- `(cols labyrinth)`: Returns the number of columns in the labyrinth.
+- `(get-element-2d labyrinth row col)`: Returns the value at `[row, col]` in the labyrinth.
+- `(is-valid-coord? row col max-rows max-cols)`: Returns `T` if `[row, col]` is within bounds, `NIL` otherwise.
+- `(is-path? labyrinth row col)`: Returns `T` if `labyrinth[row][col]` is 0, `NIL` otherwise.
+- `(make-coords row col)`: Creates a coordinate pair `(tuple row col)`. This is a hashable representation.
+- `(get-row coords)`: Extracts the row from a coordinate pair (tuple).
+- `(get-col coords)`: Extracts the col from a coordinate pair (tuple).
+- `(are-equal-coords? coords1 coords2)`: Returns `T` if two coordinate pairs (tuples) are identical, `NIL` otherwise.
+- `(contains-coords? visited-set coords)`: Returns `T` if `coords` (tuple) is in `visited-set`, `NIL` otherwise.
+- `(add-to-visited-set visited-set coords)`: Returns a *new* visited set with `coords` (tuple) added (functional approach).
+- `(get-neighbors current-coords max-rows max-cols)`: Returns a list of valid (within-bounds) neighboring coordinate pairs.
+
+### High-Level Logic Flow (using Lisp-like concepts for a recursive search)
+
+1.  Define the main function: `(defun labyrinth_pathfinder (labyrinth start-coords end-coords) ...)`
+2.  Define a recursive helper function for the search, e.g., `(defun search-path (current-coords visited-set) ...)`.
+    -   This helper function will take the `current-coords` and the `visited-set` (which should be passed in recursive calls to maintain state functionally).
+3.  **Base Cases for `search-path`:**
+    -   If `(are-equal-coords? current-coords end-coords)`, return `T` (path found).
+    -   If `(contains-coords? visited-set current-coords)`, return `NIL` (already visited, avoid cycles).
+    -   If `(not (is-path? labyrinth (get-row current-coords) (get-col current-coords)))`, return `NIL` (current cell is a wall).
+4.  **Recursive Step for `search-path`:**
+    -   Add `current-coords` to a *new* `visited-set` for the next recursive calls: `(let ((new-visited-set (add-to-visited-set visited-set current-coords))) ...)`.
+    -   Get all valid neighbors: `(get-neighbors current-coords (rows labyrinth) (cols labyrinth))`.
+    -   For each `neighbor`:
+        -   Recursively call `(search-path neighbor new-visited-set)`.
+        -   If any recursive call returns `T`, then the path is found, return `T` immediately.
+5.  If no path is found after checking all neighbors, return `NIL`.
+6.  The main `labyrinth_pathfinder` function will initiate the `search-path` with `start-coords` and an empty `visited-set`.
+7.  The final output should be a JSON boolean (`true` or `false`).

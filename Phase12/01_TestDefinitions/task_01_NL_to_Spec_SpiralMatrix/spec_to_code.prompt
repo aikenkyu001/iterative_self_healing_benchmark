@@ -1,0 +1,58 @@
+You are an expert Python programmer. Your task is to translate the given "Sigma-Lisp" specification into a Python function that implements the "Spiral Matrix" algorithm.
+
+**Problem Description:**
+Given an `m x n` matrix, return all elements of the matrix in spiral order.
+
+**Algorithm Explanation & Python Implementation Guide:**
+
+The key to solving this problem is to think about the matrix as layers. We peel off the outermost layer, then the next layer, and so on, until the matrix is empty. We can keep track of the boundaries of the current layer using four variables: `top`, `bottom`, `left`, and `right`.
+
+1.  **Initialization:**
+    *   Create an empty list `result` to store the spiral order traversal.
+    *   Initialize the boundaries:
+        *   `top = 0`
+        *   `bottom = len(matrix) - 1`
+        *   `left = 0`
+        *   `right = len(matrix[0]) - 1`
+
+2.  **Main Loop:**
+    *   The traversal continues as long as `left <= right` and `top <= bottom`.
+    *   Inside the loop, we will traverse the four sides of the current layer:
+
+    **a. Traverse Right:**
+    *   Iterate from `left` to `right` (inclusive).
+    *   Append `matrix[top][i]` to the `result` list.
+    *   After the loop, increment `top` because this top row has been processed.
+
+    **b. Traverse Down:**
+    *   Iterate from `top` to `bottom` (inclusive).
+    *   Append `matrix[i][right]` to the `result` list.
+    *   After the loop, decrement `right` because this right column has been processed.
+
+    **c. Traverse Left (Conditional):**
+    *   **Crucial Check:** Before traversing left, you must check if `top <= bottom`. This prevents re-traversing a row if the matrix has only one row.
+    *   Iterate from `right` down to `left` (inclusive), in reverse.
+    *   Append `matrix[bottom][i]` to the `result` list.
+    *   After the loop, decrement `bottom`.
+
+    **d. Traverse Up (Conditional):**
+    *   **Crucial Check:** Before traversing up, you must check if `left <= right`. This prevents re-traversing a column if the matrix has only one column.
+    *   Iterate from `bottom` down to `top` (inclusive), in reverse.
+    *   Append `matrix[i][left]` to the `result` list.
+    *   After the loop, increment `left`.
+
+3.  **Return:**
+    *   After the main loop finishes, return the `result` list.
+
+**Your Task:**
+Now, translate the following Sigma-Lisp specification into a Python function named `spiral_matrix_traversal` that correctly implements the algorithm described above. Adhere to the logic specified in the Sigma-Lisp. The explanation above is to guide you to the correct, robust implementation.
+
+**Sigma-Lisp Code:**
+```lisp
+{code_block}
+```
+
+**Return Value Requirement:**
+The function must return the final list of spirally traversed elements as a **JSON-formatted string**. You will need to `import json` at the top of your code and use `json.dumps()` on the final result list before returning.
+
+Your final output must be ONLY the Python code, enclosed in a single markdown block.

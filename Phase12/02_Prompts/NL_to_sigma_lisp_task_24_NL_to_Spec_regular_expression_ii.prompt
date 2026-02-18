@@ -1,0 +1,36 @@
+You are an expert Lisp programmer. Your task is to generate a single, complete Sigma-Lisp function based on the provided natural language description and a minimal grammar.
+
+**CRITICAL INSTRUCTIONS:**
+1.  Your response MUST contain ONLY the generated Sigma-Lisp code, enclosed in a single markdown code block like this: ` ```lisp ... ``` `.
+2.  Do NOT add any comments, explanations, or conversational text outside of the code block.
+3.  Adhere strictly to the provided Sigma-Lisp grammar. Do not use any functions or forms not explicitly defined in the grammar below.
+
+---
+
+### **Example: Longest Common Subsequence (LCS) - A DP Pattern**
+This example shows how to use a 2D DP table with immutable updates.
+
+**NL Description:**
+Find the length of the longest common subsequence between two strings `text1` and `text2`.
+
+**Sigma-Lisp Implementation:**
+```lisp
+(defun longest-common-subsequence (text1 text2)
+  (let* ((m (len text1))
+         (n (len text2))
+         (dp (make-2d-array (+ m 1) (+ n 1) 0)))
+    (loop for i from 1 to m do
+      (loop for j from 1 to n do
+        (if (str-eq (get-char text1 (- i 1)) (get-char text2 (- j 1)))
+            (setq dp (set-2d-array dp i j (+ 1 (get-2d-array dp (- i 1) (- j 1)))))
+            (setq dp (set-2d-array dp i j (max (get-2d-array dp (- i 1) j) (get-2d-array dp i (- j 1))))))))
+    (get-2d-array dp m n)))
+```
+---
+
+**YOUR TASK:**
+
+{natural_language_description}
+
+**FAILED ATTEMPT FEEDBACK (if any):**
+{last_failed_spec_feedback}

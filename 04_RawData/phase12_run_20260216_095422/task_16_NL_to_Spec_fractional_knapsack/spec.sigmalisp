@@ -1,0 +1,32 @@
+(defun fractional_knapsack (weights values capacity)
+  "Calculates the maximum total value of items that can fit in a knapsack with a given capacity.
+   Items can be taken fractionally.
+
+  Args:
+    weights (List of Numbers): Weights of each item.
+    values (List of Numbers): Values of each item.
+    capacity (Number): Maximum capacity of the knapsack.
+
+  Returns:
+    String: A JSON string representing the calculated maximum total value."
+
+  (let* ((items (loop for i from 0 below (len weights)
+                         collect (make-item (get weights i) (get values i))))
+         (sorted-items (sort-items-by-ratio-desc items))
+         (total-value 0.0)
+         (current-capacity capacity))
+    (loop for item in sorted-items do
+      (when (<= current-capacity 0.0)
+        (return))
+
+      (if (<= (get-item-weight item) current-capacity)
+          (progn
+            (setq total-value (+ total-value (get-item-value item)))
+            (setq current-capacity (- current-capacity (get-item-weight item))))
+          (progn
+            (let ((fraction (/ current-capacity (get-item-weight item))))
+              (setq total-value (+ total-value (* fraction (get-item-value item))))
+              (setq current-capacity 0.0))))
+      )
+
+    (json-encode-float total-value)))

@@ -1,0 +1,50 @@
+(defclass LRUCache ()
+  ((cache-map :type hash-map)
+   (usage-list :type list)
+   (capacity :type integer)))
+
+(defun make-lru-cache (capacity)
+  (let ((lru-cache (make-instance 'LRUCache)))
+    (setf lru-cache's cache-map (make-hash-map)
+          lru-cache's usage-list nil
+          lru-cache's capacity capacity)
+    lru-cache))
+
+(defun get (lru-cache key)
+  (if-let ((value (get-hash-map-value lru-cache's cache-map key -1)))
+    (progn
+      (remove-key-from-usage-list lru-cache key)
+      (add-key-to-front-of-usage-list lru-cache key)
+      value)
+    -1))
+
+(defun put (lru-cache key value)
+  (if-let ((old-value (get-hash-map-value lru-cache's cache-map key -1)))
+    (progn
+      (update-hash-map-value lru-cache's cache-map key value)
+      (remove-key-from-usage-list lru-cache key)
+      (add-key-to-front-of-usage-list lru-cache key))
+    (if (> (len lru-cache's usage-list) lru-cache's capacity)
+        (progn
+          (let ((least-recently-used-key (get-last-element-of-usage-list lru-cache)))
+            (remove-hash-map-value lru-cache's cache-map least-recently-used-key)
+            (remove-last-element-from-usage-list lru-cache))
+          (add-key-to-front-of-usage-list lru-cache key))
+      (progn
+        (add-hash-map-value lru-cache's cache-map key value)
+        (add-key-to-front-of-usage-list lru-cache key)))))
+
+(defun remove-key-from-usage-list (lru-cache key)
+  ; Implement removal of key from usage list
+
+(defun add-key-to-front-of-usage-list (lru-cache key)
+  ; Implement adding key to the front of usage list
+
+(defun get-last-element-of-usage-list (lru-cache)
+  ; Implement getting the last element of the usage list
+
+(defun update-hash-map-value (hash-map key value)
+  ; Implement updating a hash map value
+
+(defun add-hash-map-value (hash-map key value)
+  ; Implement adding a new key-value pair to a hash map

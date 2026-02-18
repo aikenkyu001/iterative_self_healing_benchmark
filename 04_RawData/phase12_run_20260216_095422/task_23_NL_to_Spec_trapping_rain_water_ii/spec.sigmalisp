@@ -1,0 +1,79 @@
+sigma-lisp
+(defun make-min-heap ()
+  (make-hash-map))
+
+(defun min-heap-push (heap item)
+  ;; CONCEPT: Inserts 'item' into the 'heap' and maintains min-heap property.
+  ;; This is an immutable operation, returning a NEW heap.
+  (set-hash-map-value heap (get item 2) item))
+
+(defun min-heap-pop (heap)
+  ;; CONCEPT: Removes and returns the minimum item from the 'heap'.
+  ;; This is an immutable operation, returning a NEW heap.
+  (let ((min-item nil)
+        (min-key nil))
+    (loop for key in (hash-map-keys heap) do
+      (let ((item (get-hash-map-value heap key)))
+        (when (and (null min-item) (not (null item)))
+          (setf min-item item
+                min-key key))))
+    (if (not (null min-item))
+        (progn
+          (setf (get-hash-map-value heap min-key) nil)
+          min-item)
+      nil)))
+
+(defun min-heap-is-empty (heap)
+  (hash-map-empty heap))
+
+
+(defun trapping_rain_water_ii (height_map)
+  (let ((num_rows (len height_map))
+        (num_cols (len (get height_map 0)))
+        (total_water_trapped 0)
+        (min_heap (make-min-heap))
+        (visited (make-2d-array num_rows num_cols false))
+        (directions ((1, 0) (-1, 0) (0, 1) (0, -1))))
+
+    (when (and (num_rows < 3) (num_cols < 3))
+      0)
+
+    ;; Add border cells to min-heap
+    (loop for r from 0 to (- num_rows 1) do
+      (loop for c from 0 to (- num_cols 1) do
+        (when (or (= r 0) (= r (- num_rows 1)))
+          (when (not (get-2d-array visited r c))
+            (setf (get-2d-array visited r c) t)
+            (min-heap-push min_heap (list (get-2d-array height_map r c) r c)))))
+
+    (loop for c from 0 to (- num_cols 1) do
+      (when (or (= c 0) (= c (- num_cols 1)))
+        (let ((r 0))
+          (when (not (get-2d-array visited r c))
+            (setf (get-2d-array visited r c) t)
+            (min-heap-push min_heap (list (get-2d-array height_map r c) r c))))
+        (let ((r (- num_rows 1)))
+           (when (not (get-2d-array visited r c))
+             (setf (get-2d-array visited r c) t)
+             (min-heap-push min_heap (list (get-2d-array height_map r c) r c)))))
+
+    ;; BFS with Min-Heap
+    (loop while (not (min-heap-is-empty min_heap))
+      (let ((extracted_item (min-heap-pop min_heap)))
+        (let ((current_height (get extracted_item 0))
+              (r (get extracted_item 1))
+              (c (get extracted_item 2)))
+
+          (loop for (dr dc) in directions do
+            (let ((new_r (+ r dr))
+                  (new_c (+ c dc)))
+
+              (when (and (>= new_r 0) (< new_r num_rows) (>= new_c 0) (< new_c num_cols))
+                (when (not (get-2d-array visited new_r new_c))
+                  (let ((neighbor_height (get-2d-array height_map new_r new_c)))
+                    (setf (get-2d-array visited new_r new_c) t)
+                    (let ((water_trapped (max 0 (- current_height neighbor_height))))
+                      (setf total_water_trapped (+ total_water_trapped water_trapped))
+                      (let ((new_boundary_height (max current_height neighbor_height)))
+                        (min-heap-push min_heap (list new_boundary_height new_r new_c)))))))))
+    total_water_trapped)

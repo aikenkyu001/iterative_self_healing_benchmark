@@ -1,0 +1,52 @@
+## Function Signature
+(is_match text pattern)
+
+## Lisp-Cognizant NL Specification
+
+This function implements a regular expression matching algorithm that supports the special characters `.` (matches any single character) and `*` (matches zero or more of the preceding character). It MUST use a dynamic programming (memoized recursion) approach. The solution should be structured functionally, passing the memoization state (cache) through recursive calls.
+
+### Required Conceptual Helper Functions
+The following conceptual helper functions are assumed to be available in the `sigma_lisp_grammar.prompt`. The LLM should rely on these abstractions.
+- `(len list)`: Returns the length of a list (or string).
+- `(char-at string index)`: Returns the character at `index` in `string`.
+- `(are-chars-equal? char1 char2)`: Returns `T` if two characters are equal, `NIL` otherwise.
+- `(get-memo-value memo-table i j)`: Retrieves the value for state `(i, j)` from `memo-table`. Returns `NIL` if not found.
+- `(set-memo-value memo-table i j value)`: Returns a *new* memo table with `value` set for `(i, j)` (functional approach).
+- `(make-memo-table)`: Returns an empty memoization table.
+- `(json-encode-boolean boolean-value)`: Encodes a boolean as a JSON string (`"true"` or `"false"`).
+
+### High-Level Logic Flow (using Lisp-like concepts for Memoized Recursion)
+
+1.  **Main Function: `(defun is_match (text pattern) ...)`**
+    -   Initialize an empty memoization table: `(let ((initial-memo (make-memo-table))) ...)`.
+    -   Call a recursive helper function `(dp i j memo)` with initial indices `i=0`, `j=0`, and the `initial-memo`.
+    -   Return the JSON boolean result of the `dp` call.
+
+2.  **Recursive Helper Function: `(defun dp (i j memo) ...)`**
+    -   This function checks if `text` from index `i` matches `pattern` from index `j`, using `memo` for caching.
+
+    -   **Cache Check:**
+        -   `(let ((cached-result (get-memo-value memo i j))) ...)`
+        -   If `cached-result` is not `NIL`, return `cached-result` immediately.
+
+    -   **Base Case:**
+        -   If `j` has reached the end of the `pattern` (`(>= j (len pattern))`) :
+            -   The match is successful only if `i` has also reached the end of the `text` (`(>= i (len text))`).
+            -   `(let ((result (>= i (len text)))) (set-memo-value memo i j result) result)` (Store and return).
+
+    -   **Main Logic:**
+        -   Define `first-match`:
+            -   `(let ((first-match (and (< i (len text)) (or (are-chars-equal? (char-at pattern j) (char-at text i)) (are-chars-equal? (char-at pattern j) #\.))))) ...)`
+        
+        -   **Check for `*` (Look ahead at `pattern[j+1]`):**
+            -   If `j+1` is within pattern bounds (`(< (+ j 1) (len pattern))`) AND `pattern[j+1]` is `*`:
+                -   The result is determined by two possibilities (use `or` logic):
+                    -   a) **Skip `char*`:** Recursively call `(dp i (+ j 2) memo)`. This handles "zero occurrences".
+                    -   b) **Use `char*`:** This is only possible if `first-match` is `T`. The logic is `(and first-match (dp (+ i 1) j memo))`. This handles "one or more occurrences" by consuming one text character and staying on the same `*` pattern character.
+                -   `(let ((result (or (dp i (+ j 2) memo) (and first-match (dp (+ i 1) j memo))))) (set-memo-value memo i j result) result)`
+            -   **ELSE (Normal character match):**
+                -   `(let ((result (and first-match (dp (+ i 1) (+ j 1) memo)))) (set-memo-value memo i j result) result)`
+
+    -   **Return the final result (which is already memoized and returned from the `let` blocks).**
+
+This structured, Lisp-aware description provides a clear "scaffold" for the LLM to generate the correct Sigma-Lisp specification.

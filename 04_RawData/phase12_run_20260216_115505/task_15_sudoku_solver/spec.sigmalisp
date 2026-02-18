@@ -1,0 +1,57 @@
+(defun solve_sudoku(board)
+  (let ((result (solve_recursive_internal board)))
+    (if (is-empty result)
+        nil
+        (json-dumps result))))
+
+(defun solve_recursive_internal(board)
+  (let ((empty-cell (find-empty-cell board)))
+    (if (is-empty empty-cell)
+        board
+        (try-numbers-for-cell board (car empty-cell) (cadr empty-cell)))))
+
+(defun try-numbers-for-cell(board, row, col)
+  (if (null (cdr (find-empty-cell board)))
+      board
+      (let ((num (first (find-empty-cell board))))
+        (let ((new-board (copy-board board)))
+          (set-element-2d new-board row col num)
+          (let ((result (solve_recursive_internal new-board)))
+            (if (is-empty result)
+                nil
+                result)))))))
+
+(defun find-empty-cell(board)
+  (loop for row from 0 to 8
+        do
+        (loop for col from 0 to 8
+              do
+              (let ((cell (get-element-2d board row col)))
+                (if (or (= cell 0) (null cell))
+                    (return (list row col))))))
+        finally (return nil)))
+
+(defun is-empty(lst)
+  (null lst))
+
+(defun copy-board(board)
+  (make-2d-array 9 9 0))
+
+(defun set-element-2d(board, row, col, value)
+  (let ((new-board (make-2d-array 9 9 0)))
+    (setf (get-element-2d new-board row col) value)
+    new-board))
+
+(defun get-element-2d(board, row, col)
+  (aref board row col))
+
+(defun make-2d-array(rows cols initial-value)
+  (let ((result nil))
+    (loop for i from 0 to (- rows 1)
+          do
+          (let ((row nil))
+            (loop for j from 0 to (- cols 1)
+                  do
+                  (setf row (append row (list initial-value))))
+            (setf result (append result (list row)))))
+    result))

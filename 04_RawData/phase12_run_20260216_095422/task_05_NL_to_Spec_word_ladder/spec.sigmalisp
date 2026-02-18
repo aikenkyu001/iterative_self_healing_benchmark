@@ -1,0 +1,75 @@
+(defun get-char (s index)
+  (get s index)) ; Assuming string is like a list of chars or has direct indexing)
+
+(defun str-len (s)
+  (len s)) ; Assuming len also works for strings
+
+(defun str-sub (s start end)
+  ; This is a conceptual implementation, actual Lisp string functions are more complex.
+  ; Assuming s is list of characters or can be sliced.
+  (loop for i from start to (- end 1)
+        collect (get-char s i)))
+
+(defun str-eq (s1 s2)
+  (== s1 s2)) ; Basic string equality
+
+(defun is-empty (lst)
+  (null lst))
+
+(defun make-queue ()
+  (make-hash-map))
+
+(defun enqueue (queue word)
+  (set-hash-map-value queue word nil)) ; Associate the word with nothing;  value is irrelevant
+
+(defun dequeue (queue)
+  (let ((keys (hash-keys queue)))
+    (if (is-empty keys)
+        nil
+        (let ((first-key (car keys)))
+          (remove-if (lambda (k) (== k first-key)) queue)
+          first-key)))))
+
+(defun queue-is-empty (queue)
+  (is-empty queue))
+
+(defun is-one-letter-different (word1 word2)
+  (if (== (str-len word1) (str-len word2))
+      (loop for i from 0 to (- (str-len word1) 1)
+            when (/= (get-char word1 i) (get-char word2 i))
+              return t
+            finally return nil)
+      nil))
+
+
+(defun word_ladder (beginWord endWord wordList)
+  "Finds the length of the shortest word ladder from beginWord to endWord."
+  (let ((wordListSet (make-hash-map)))
+    (loop for word in wordList do
+      (set-hash-map-value wordListSet word nil))
+
+    (let ((queue (make-queue))
+          (visited (make-hash-map)))
+      (enqueue queue beginWord)
+      (set-hash-map-value visited beginWord 1)
+
+      (loop while (not (queue-is-empty queue))
+            let ((currentWord (dequeue queue)))
+              (when (str-eq currentWord endWord)
+                (return (get-hash-map-value visited currentWord 0)))
+
+              (loop for neighbor in (hash-keys wordListSet)
+                    when (and (str-eq currentWord neighbor)
+                               (not (get-hash-map-value visited neighbor 0)))
+                      do
+                        (when (is-one-letter-different currentWord neighbor)
+                          (enqueue queue neighbor)
+                          (set-hash-map-value visited neighbor (+ (get-hash-map-value visited currentWord 0) 1)))
+                    finally (when (not (get-hash-map-value visited neighbor 0))
+                        (set-hash-map-value visited neighbor 0)))
+
+            finally (if (is-empty visited)
+                        (return 0)
+                        (return (get-hash-map-value visited endWord 0))))))
+
+(defconstant infinity (expt 10 9))

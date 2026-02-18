@@ -1,0 +1,59 @@
+You are an expert Python programmer. Your task is to implement a Sudoku solver using a backtracking algorithm.
+
+You MUST follow this precise structure and logic, translating the conceptual Sigma-Lisp specification into idiomatic Python.
+
+1.  **Imports:** You will need to `import copy` and `import json`.
+
+2.  **`find_empty(board: list[list[int]]) -> tuple[int, int] | None` function:**
+    *   **Input:** `board` (9x9 list of lists, `0` for empty).
+    *   **Output:** `(row, col)` tuple of the first empty cell, or `None` if no empty cells.
+    *   **Logic:**
+        *   Iterate `r` from 0 to 8, `c` from 0 to 8.
+        *   If `board[r][c] == 0`, return `(r, c)`.
+        *   If loops complete, return `None`.
+
+3.  **`is_valid(board: list[list[int]], num: int, pos: tuple[int, int]) -> bool` function:**
+    *   **Input:** `board`, `num` (1-9), `pos` (`(row, col)` tuple).
+    *   **Output:** `True` if `num` can be safely placed at `pos`, `False` otherwise.
+    *   **Logic:**
+        *   `row, col = pos`
+        *   **Check Row:** Iterate `c_idx` from 0 to 8. If `board[row][c_idx] == num`, return `False`.
+        *   **Check Column:** Iterate `r_idx` from 0 to 8. If `board[r_idx][col] == num`, return `False`.
+        *   **Check 3x3 Box:**
+            *   `start_row = (row // 3) * 3`
+            *   `start_col = (col // 3) * 3`
+            *   Iterate `r_idx` from `start_row` to `start_row + 3`.
+            *   Iterate `c_idx` from `start_col` to `start_col + 3`.
+            *   If `board[r_idx][c_idx] == num`, return `False`.
+        *   Return `True`.
+
+4.  **`solve_recursive(board: list[list[int]]) -> list[list[int]] | None` function:**
+    *   **Input:** `board` (current state of the 9x9 Sudoku board).
+    *   **Output:** The solved `board` (if a solution is found), or `None` (if this path leads to a dead end).
+    *   **Logic:**
+        *   `find_result = find_empty(board)`
+        *   **Base Case:** If `find_result is None`, return `board` (solved).
+        *   `row, col = find_result`
+        *   **Try Numbers (1 to 9):**
+            *   Loop `num` from 1 to 9:
+                *   If `is_valid(board, num, (row, col))`:
+                    *   `new_board = copy.deepcopy(board)`
+                    *   `new_board[row][col] = num`
+                    *   `result = solve_recursive(new_board)`
+                    *   If `result is not None`:
+                        *   Return `result`
+        *   Return `None`
+
+5.  **`solve_sudoku(board: list[list[int]]) -> str` function:**
+    *   **Input:** The initial `board`.
+    *   **Output:** The solved board as a JSON string (list of lists), or the string `"null"` if unsolvable.
+    *   **Logic:**
+        *   `copied_board = copy.deepcopy(board)`
+        *   `solved_board = solve_recursive(copied_board)`
+        *   If `solved_board is not None` (solution found):
+            *   Return `json.dumps(solved_board)`.
+        *   Else (no solution found):
+            *   Return `json.dumps(None)`.
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain all the standalone functions: `find_empty`, `is_valid`, `solve_recursive`, and `solve_sudoku`. You will need to `import copy` and `import json`.

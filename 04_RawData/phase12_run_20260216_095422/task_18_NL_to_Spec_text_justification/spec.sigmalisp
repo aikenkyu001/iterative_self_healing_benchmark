@@ -1,0 +1,106 @@
+(defun full_justify (words max_width)
+  (let ((result_lines '())
+        (current_line_words '())
+        (current_line_length 0))
+    ;; Iterate through words
+    (loop for word in words do
+      (let ((potential_length (+ current_line_length (len word) (len current_line_words))))
+        ;; If word does not fit
+        (if (> potential_length max_width)
+            ;; Format current line and add to result
+            (let ((spaces_to_distribute (- max_width current_line_length))
+                  (number_of_gaps (- (len current_line_words) 1)))
+              (if (== number_of_gaps 0)
+                  ;; Single word line
+                  (let ((formatted_line (join (list (repeat-string spaces_to_distribute " "))))
+                        )
+                      (setq result_lines (append result_lines (list formatted_line)))
+                      )
+                  (let ((base_spaces_per_gap (/ spaces_to_distribute number_of_gaps))
+                        (extra_spaces_to_distribute (% spaces_to_distribute number_of_gaps))
+                        (formatted_line (join (mapcar (lambda (i)
+                                                      (let ((spaces base_spaces_per_gap))
+                                                        (if (<= i extra_spaces_to_distribute)
+                                                          (setq spaces (+ base_spaces_per_gap 1))
+                                                          spaces)
+                                                        (repeat-string spaces " ")))
+                                                      (iota (len current_line_words)))))
+
+                        )
+
+                        (setq result_lines (append result_lines (list formatted_line)))
+                        )
+
+                  )
+                ;; Reset for new line
+                (setq current_line_words (list word))
+                (setq current_line_length (len word))
+              )
+            ;; Word fits
+            (setq current_line_words (append current_line_words (list word)))
+            (setq current_line_length (+ current_line_length (len word)))
+          )
+        )
+      )
+
+    ;; Handle the last line
+    (let ((last_line (join (mapcar #'identity current_line_words) " ")))
+      (let ((trailing_spaces (- max_width (len last_line))))
+        (setq last_line (join (list last_line (repeat-string trailing_spaces " "))))
+        (setq result_lines (append result_lines (list last_line)))
+      )
+    )
+
+    ;; Return JSON encoded list
+    (json-encode-list result_lines)
+  )
+)
+
+;; Helper Functions (Assumed Available)
+(defun len (string)
+  ;; Returns the length of a string.
+  )
+
+(defun + (x y)
+  ;; Returns the sum of two numbers.
+  )
+
+(defun - (x y)
+  ;; Returns the difference of two numbers.
+  )
+
+(defun * (x y)
+  ;; Returns the product of two numbers.
+  )
+
+(defun / (x y)
+  ;; Returns the integer division of two numbers.
+  )
+
+(defun % (x y)
+  ;; Returns the modulo of two numbers.
+  )
+
+(defun join (list-of-strings separator)
+  ;; Concatenates a list of strings with a given separator.
+  )
+
+(defun repeat-string (count string)
+  ;; Repeats a string a specified number of times.
+  )
+
+(defun json-encode-list (list)
+  ;; Encodes a list as a JSON string.
+  )
+
+(defun get (list index)
+   ;;Returns element at specified index from list.
+   )
+
+(defun append (list1 list2)
+   ;; Appends two lists
+   )
+
+(defun iota (n)
+  ;; Generates list of numbers from 0 to n-1
+  )

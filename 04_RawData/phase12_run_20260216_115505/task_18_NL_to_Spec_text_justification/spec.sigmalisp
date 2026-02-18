@@ -1,0 +1,54 @@
+(defconstant words (list "Hello" "world" "this" "is" "a" "test"))
+(defconstant max_width 10)
+
+(defconstant result_lines '())
+(defconstant current_line_words '())
+(defconstant current_line_length 0)
+
+(loop for word in words do
+  (if (> (+ current_line_length (len word) (len current_line_words))) max_width
+      (begin
+        (append result_lines (json-encode-list (list (repeat-string " " (spaces_to_distribute)) (nth (len current_line_words) current_line_words))))))
+      (set! current_line_words (append current_line_words (list word)))
+      (set! current_line_length (+ current_line_length (len word))))))
+
+(set! result_lines (append result_lines (json-encode-list (list (join current_line_words " "))))))
+
+(set! result_lines (append result_lines (list (join current_line_words " ")))))
+
+(set! result_lines (json-encode-list result_lines)))
+
+(defun spaces_to_distribute ()
+  (let ((spaces_to_distribute (- max_width current_line_length))))
+  spaces_to_distribute))
+
+(defun number_of_gaps ()
+  (let ((number_of_gaps (- (len current_line_words) 1))))
+  number_of_gaps))
+
+(defun base_spaces_per_gap ()
+  (let ((base_spaces_per_gap (/ (spaces_to_distribute) number_of_gaps))))
+  base_spaces_per_gap))
+
+(defun extra_spaces_to_distribute ()
+  (let ((extra_spaces_to_distribute (% (spaces_to_distribute) number_of_gaps))))
+  extra_spaces_to_distribute))
+
+(defun build_line_string ()
+  (let ((line_string ""))
+    (loop for i from 0 to (len current_line_words) do
+      (if (= i (len current_line_words)))
+        (set! line_string (append line_string (list (repeat-string " " (base_spaces_per_gap)))))))
+      (if (< i (len current_line_words)))
+        (set! line_string (append line_string (list (nth i current_line_words) " "))))
+      (if (= i (len current_line_words) 1))
+        (set! line_string (append line_string (list (nth i current_line_words) (if (> extra_spaces_to_distribute 0) " ")))))))
+      line_string))
+  build_line_string))
+
+(defun justify_line ()
+  (let ((number_of_gaps (- (len current_line_words) 1)))
+    (if (= number_of_gaps 0)
+      (join (nth 0 current_line_words) " "))
+      (build_line_string)))
+  justify_line)

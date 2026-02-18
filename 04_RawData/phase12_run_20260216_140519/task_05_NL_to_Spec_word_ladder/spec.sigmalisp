@@ -1,0 +1,31 @@
+(defun word-ladder (begin-word end-word word-list)
+  ;; CONCEPT: Returns the length of shortest transformation sequence from beginWord to endWord,
+  ;; using words in wordList. If no such sequence exists, it returns 0.
+  ;;
+  ;; Trie structure for efficient word list traversal:
+  ;; - Make a trie with wordList as input
+  ;; - Implement prefix search function and has-prefix? function
+
+  ;; BFS Algorithm:
+  ;; - Initialize visitedWords hashmap with beginWord marked as visited, and its distance as 1
+  ;; - Create a queue (as a list) with beginWord and its distance: 1
+  ;; - Loop through the queue until it's empty:
+  ;;   - Dequeue current word from queue
+  ;;   - If this word is endWord, return the distance of current word as solution found
+  ;;   - For each neighboring word to current word:
+  ;;     - If neighboring word is not yet visited or its distance in visitedWords hashmap can be improved,
+  ;;       mark neighboring word as visited with improved distance and enqueue it into the queue
+
+  ;; If no path found until the queue is emptied, return 0 indicating no solution exists.
+  ;; Example pseudo-Lisp (conceptual):
+  ;; (let ((trie-root (insert-words-trie word-list)))
+         ;; (loop for current-word from queue do
+           ;; (if (equal? current-word end-word)
+                 ;; (return (+ (get-visited-distance visitedWords) 1))
+               ;; (loop for neighboring-word with prefix current-word in wordList do
+                  ;; (let ((current-distance (+ (get-visited-distance visitedWords) 1))))
+                     ;; (when (or (not (has-visited? visitedWords neighboring-word)))
+                             ;; (setq current-distance (min currentdistance (inc-visited-distance visitedWords neighboring-word) 0))
+                             ;; (mark-neighboring-word-as-visited visitedWords neighboring-word)
+                             ;; (enqueue-neighboring-word-into-queue queue neighboring-word currentdistance)))))
+         ;; (return 0))))))

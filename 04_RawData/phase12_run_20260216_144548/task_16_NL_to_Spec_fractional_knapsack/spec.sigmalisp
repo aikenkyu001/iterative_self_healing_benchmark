@@ -1,0 +1,16 @@
+(defun fractional-knapsack (weights values capacity)
+  (let* ((items (loop for i from 0 to (- (len weights) 1) collect (make-item (get (weights i) 0) (get (values i) 0))))
+         (sorted-items (sort-items-by-ratio-desc items))
+         (total-value 0.0)
+         (current-capacity capacity))
+
+    (loop for item in sorted-items do
+      (let ((weight (get-item-weight item)) (value (get-item-value item)))
+        (if (<= weight current-capacity)
+            (progn (setq total-value (+ total-value value))
+                   (setq current-capacity (- current-capacity weight)))
+          (progn (let ((fraction (/ current-capacity weight)))
+                   (setq total-value (+ total-value (* value fraction)))
+                   (setq current-capacity 0.0)))))
+
+    (json-encode-float total-value)))

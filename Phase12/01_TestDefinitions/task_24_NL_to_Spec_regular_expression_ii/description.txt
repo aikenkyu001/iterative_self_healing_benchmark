@@ -1,0 +1,48 @@
+The task is to implement a regular expression matching function that supports two special characters: '.' and '*' (where '*' has a different meaning than in Task 11). This problem can be solved using dynamic programming.
+
+The function, `regex_match(s, p)`, takes an input string `s` and a pattern `p`, and returns a boolean indicating whether the pattern matches the entire string `s`.
+
+Here are the rules for matching:
+-   The character `.` in the pattern matches any single character.
+-   The character `*` in the pattern matches zero or more occurrences of the **preceding element**. The preceding element can be a single character or another '.'.
+
+For example:
+-   `"aa"` matches `"a"` -> False
+-   `"aa"` matches `"a*"` -> True (the '*' makes 'a' repeat once)
+-   `"ab"` matches `".*"` -> True ('.*' matches zero or more of any character)
+-   `"aab"` matches `"c*a*b"` -> True ('c' can be repeated 0 times, 'a' can be repeated 1 or more times)
+
+The matching must cover the entire input string `s`, not just a part of it.
+
+### Lisp-Cognizant Algorithm (Functional Dynamic Programming):
+
+1.  **Initialize DP Table:**
+    *   Let `m = (len s)` and `n = (len p)`.
+    *   Create a 2D boolean DP table `dp` of size `(m+1) x (n+1)`, initialized to `nil` (false). `(let ((dp (make-2d-array (+ m 1) (+ n 1) nil))) ...)`
+    *   Set `dp[0][0]` to `T` (true): `(set-2d-array dp 0 0 T)`. This means an empty string matches an empty pattern.
+
+2.  **Base Cases for Pattern with `*`:**
+    *   Loop `j` from 1 to `n`:
+        *   If `(get-char p (1- j))` is `*`:
+            *   `dp-new = (set-2d-array dp 0 j (get-2d-array dp 0 (- j 2)))`. This handles patterns like `a*`, `a*b*` matching an empty string. The `*` matches zero of the preceding element.
+            *   Update `dp` for next iteration.
+
+3.  **Filling the DP Table (Nested Loops):**
+    *   Loop `i` from 1 to `m`:
+        *   Loop `j` from 1 to `n`:
+            *   **Character Match:**
+                *   `(if (or (== (get-char p (1- j)) (get-char s (1- i))) (== (get-char p (1- j)) #\.)) ...)`
+                *   If characters match (or pattern has `.`): `dp-new = (set-2d-array dp i j (get-2d-array dp (1- i) (1- j)))`.
+            *   **Star Character (`*`) Match:**
+                *   `(if (== (get-char p (1- j)) #\*)) ...)`
+                *   If `p[j-1]` is `*`:
+                    *   **Case 1: `*` matches zero occurrences of preceding element:**
+                        *   `val1 = (get-2d-array dp i (- j 2))`
+                    *   **Case 2: `*` matches one or more occurrences of preceding element:**
+                        *   `(if (or (== (get-char p (- j 2)) (get-char s (1- i))) (== (get-char p (- j 2)) #\.)) ...)`
+                        *   If `s[i-1]` matches `p[j-2]` (or `p[j-2]` is `.`), then `val2 = (get-2d-array dp (1- i) j)`. Else `val2 = nil`.
+                    *   `dp-new = (set-2d-array dp i j (or val1 val2))`.
+            *   `dp` is updated after each `dp[i][j]` calculation for the next iteration.
+
+4.  **Final Result:**
+    *   The final result is `(get-2d-array dp m n)`. Return this boolean value.

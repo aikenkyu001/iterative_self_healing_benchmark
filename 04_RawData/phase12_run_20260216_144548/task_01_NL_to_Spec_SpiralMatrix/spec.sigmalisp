@@ -1,0 +1,58 @@
+(defun spiral_matrix_traversal (matrix)
+  (if (is-empty? matrix) 
+    (return '())
+  (let ((top-row (sublist (first-row matrix) 0 -1))
+        (right-col (sublist (last-col matrix) 0 -1))
+        (bottom-row (reverse (sublist (last-row matrix) 1 nil)))
+        (left-col (reverse (sublist (first-col matrix) 1 nil))))
+    (let ((outer-layer (concat top-row right-col bottom-row left-col)))
+      (if (== (rows outer-layer) 1) 
+        (return outer-layer)
+      (if (== (cols outer-layer) 1) 
+        (return outer-layer)
+      (let* ((inner-matrix (sub-matrix matrix))
+             (recursive-result (spiral_matrix_traversal inner-matrix)))
+        (concat outer-layer recursive-result))))))
+
+(defun first-row (matrix)
+  (first (rows matrix)))
+
+(defun last-row (matrix)
+  (-1+ (first (rows matrix))))
+
+(defun first-col (matrix)
+  (mapcar 'car (first (cols matrix))))
+
+(defun last-col (matrix)
+  (-1+ (first (cols matrix))))
+
+(defun sub-matrix (matrix)
+  (let ((top-row (sublist (first-row matrix) 0 -1))
+        (left-col (sublist (first-col matrix) 0 -1)))
+    (loop for i from top-row to (-1+ (last-row matrix)) do
+      (let ((row nil))
+        (loop for j from left-col to (-1+ (last-col matrix)) do
+          (push (gethash (+ i 1) (gethash (+ j 1) matrix) 0) row))
+        (push row nil))))
+
+(defun is-empty? (matrix)
+  (= 0 (length matrix)))
+
+(defun sublist (list start end)
+  (loop for i from start to (-1+ end) do
+    (vector-push-extend (nthcdr (1- start) list) nil)
+  nil))
+
+(defun concat (lists &rest args)
+  (if (null lists) '()
+  (apply #'append lists args)))
+
+(defun reverse (list)
+  (loop for i from (1- (length list)) down to 0 do
+    (vector-push-extend (nth i list) nil)
+  nil))
+
+(defun nthcdr (n list)
+  (do ((x list (cdr x)))
+      ((null x) (car x))
+    (if (= n 0) (car x) (decf n))))

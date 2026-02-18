@@ -1,0 +1,109 @@
+(defun dijkstra_shortest_path (num-nodes edges start-node)
+  (let ((distances (make-array num-nodes :initial-element infinity :fill-pointer nil))
+        (visited (make-hash-map)))
+    (set-hash-map-value visited start-node T)
+    (set-hash-map-value distances start-node 0)
+    (loop until (eq (hash-map-size visited) num-nodes)
+          do (let ((current-node nil)
+                   (smallest-distance infinity)
+                   (current-node-index -1))
+               (loop for i from 0 below num-nodes do
+                 (let ((node (get-hash-map-value visited i nil)))
+                   (if node
+                       (let ((distance (get-hash-map-value distances i infinity)))
+                         (if (< distance smallest-distance)
+                             (setq smallest-distance distance
+                                   current-node-index i
+                                   current-node i)))))))
+               (if (< smallest-distance infinity)
+                   (progn
+                     (set-hash-map-value visited current-node-index T)
+                     (let ((neighbors (loop for i from 0 below num-nodes collect
+                                                   (get-hash-map-value visited i nil))))
+                       (loop for neighbor in neighbors do
+                         (let ((distance-from-current-node (get-hash-map-value distances current-node-index infinity))
+                               (weight (car (cdr (assoc current-node-index edges)))))
+
+                           (let ((new-distance (+ distance-from-current-node weight)))
+                             (if (< new-distance (get-hash-map-value distances neighbor infinity))
+                                 (set-hash-map-value distances neighbor new-distance))))))))
+               (incf current-node-index 1)))
+    (values distances visited)))
+
+(defun is-empty (lst)
+  (null lst))
+
+(defun make-array (size &optional initial-element fill-pointer)
+  (let ((array nil))
+    (loop for i from 0 below size do
+      (if fill-pointer
+          (setf (aref array i) fill-pointer)
+          (setf (aref array i) initial-element)))
+    array))
+
+(defun make-hash-map ()
+  '()) ; An empty alist is an empty hash map
+
+(defun set-hash-map-value (hash-map key value)
+  (let ((new-map (remove-if (lambda (p) (== (car p) key)) hash-map))) ; Remove old pair
+    (cons (cons key value) new-map))) ; Add new pair to the front (immutable update)
+
+(defun get-hash-map-value (hash-map key default-value)
+  (let ((pair (assoc key hash-map)))
+    (if pair
+        (cdr pair)
+        default-value)))
+
+(defun get-hash-map-size (hash-map)
+  (let ((count 0))
+    (loop for pair in hash-map do
+      (incf count 1))
+    count))
+
+(defun make-boolean-array (rows cols initial-value)
+  (make-array (list rows cols) :initial-element initial-value))
+
+(defun is-null (lst)
+  (null lst))
+
+(defun loop-for-index (var from to step &body)
+  (let ((i from))
+    (loop until (>= i to) do
+      (if (>= i from)
+          (progn
+            (setf var i)
+            (funcall body var))
+          (return-from loop-for-index nil)))))
+
+(defun loop-for-list (var in lst &body)
+  (loop for i from 0 below (length lst) do
+    (let ((elt (elt lst i)))
+      (if (>= i 0)
+          (progn
+            (setf var elt)
+            (funcall body var))
+          (return-from loop-for-list nil))))
+
+(defun loop-for-index-list (var in lst &body)
+  (loop for i from 0 below (length lst) do
+    (let ((elt (elt lst i)))
+      (if (>= i 0)
+          (progn
+            (setf var elt)
+            (funcall body var))
+          (return-from loop-for-index-list nil))))
+
+(defun elt (lst i)
+  (elt lst i))
+
+(defun length (lst)
+  (if lst
+      (let ((len 0))
+        (loop while lst do
+          (incf len 1)
+          (setq lst (cdr lst)))
+        len)
+      0))
+
+(defun cons (a b)
+  (list a b))

@@ -1,0 +1,26 @@
+(defun skyline_problem (buildings)
+  (let ((events '()))
+    (loop for building in buildings do
+      (let ((start-event (list (car building) (cadr building) (caddr building) 1))
+            (end-event (list (car (last building)) (cadr (last building)) (caddr (last building)) -1)))
+        (setq events (append events (list start-event end-event)))))
+  (let ((sorted-events (sort events (lambda (event1 event2)
+                                     (cond ((< (car event1) (car event2)) t)
+                                           ((= (car event1) (car event2))
+                                            (cond ((= (caddr event1) 1) t)
+                                                  ((= (caddr event1) -1) nil)
+                                                  (t (< (cadr event1) (cadr event2)))))))))
+    (let ((max-heap '())
+          (current-max-height 0)
+          (skyline-key-points '()))
+      (loop for event in sorted-events do
+        (cond ((= (caddr event) 1) ; start event
+               (setq max-heap (push (cadr event) max-heap)))
+              ((= (caddr event) -1) ; end event
+               (setq max-heap (remove (cadr event) max-heap))))
+      (loop until (null max-heap) do
+        (let ((new-max-height (max-heap-peek max-heap)))
+          (cond ((/= new-max-height current-max-height)
+                 (setq skyline-key-points (append skyline-key-points (list (car event) new-max-height))
+                       current-max-height new-max-height)))))
+    (json-encode-list (nreverse skyline-key-points))))

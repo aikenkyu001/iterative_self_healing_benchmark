@@ -1,0 +1,8 @@
+The task is to implement a function that verifies if a given list of nodes is a valid topological sort of a directed graph.
+The function receives a `graph` (represented as an adjacency list, where `graph[i]` is a list of nodes that node `i` points to) and an `order` (a list of nodes).
+A valid topological sort requires two conditions to be met:
+1. All nodes in the graph must be present exactly once in the `order` list.
+2. For every directed edge from node `u` to node `v` in the graph, `u` must come before `v` in the `order` list.
+The function should return a JSON boolean value: `true` if the order is a valid topological sort, `false` otherwise.
+
+**Crucially, the function MUST be named `verify_topological_sort`.**

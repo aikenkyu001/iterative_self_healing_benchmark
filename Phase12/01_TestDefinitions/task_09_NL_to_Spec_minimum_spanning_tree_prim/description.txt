@@ -1,0 +1,54 @@
+The task is to implement the `prim_mst` function to find the total weight of a Minimum Spanning Tree (MST) for a given connected, undirected graph using Prim's algorithm.
+
+**Function Name: `prim_mst`**
+
+**Input:**
+- `graph`: An adjacency map (Python `dict`-like structure).
+  - Keys are node identifiers (integers).
+  - Values are lists of edges. Each edge is represented as a **list `[neighbor_node, weight]`**.
+  - Example graph representation: `graph = {0: [[1, 2], [2, 1]], 1: [[0, 2], [2, 3]], 2: [[0, 1], [1, 3]]}`.
+
+**Output:**
+- A JSON number representing the sum of the weights of all edges in the MST.
+- If the graph is empty or considered disconnected (i.e., not all nodes are visited in the MST), return 0.
+
+**Prim's Algorithm Steps (Detailed Guidance for LLM with Explicit Pythonic Code Examples):**
+
+1.  **Initialization**:
+    *   **Handle Empty Graph**: If `graph` is empty, return 0 immediately.
+    *   Choose a `start_node`. For example: `start_node = list(graph.keys())[0]`. (Remember `graph.keys()` needs to be converted to a list to be indexed).
+    *   Initialize `mst_weight = 0`.
+    *   Create an empty `visited` set (e.g., `visited = set()`). This set will store integer node IDs.
+    *   Create an empty `min_heap` (priority queue) (e.g., `min_heap = []`, utilizing Python's `heapq` module).
+        *   The `min_heap` will store elements as **tuples `(weight, u, v)`**. **It is crucial to use tuples here, NOT lists, because elements in `heapq` must be comparable and hashable. Lists are not hashable.** `heapq` automatically sorts by the first element of the tuple.
+
+2.  **Start Node Processing**:
+    *   Add `start_node` to `visited` (e.g., `visited.add(start_node)`).
+    *   For each `edge_list` (`[neighbor, weight]`) in `graph[start_node]`:
+        *   Extract `neighbor = edge_list[0]` and `weight = edge_list[1]`.
+        *   Push the tuple `(weight, start_node, neighbor)` onto `min_heap` (e.g., `heapq.heappush(min_heap, (weight, start_node, neighbor))`).
+
+3.  **Iterative MST Construction**:
+    *   While `min_heap` is not empty:
+        *   Extract the edge with the minimum weight: `weight, u, v = heapq.heappop(min_heap)`.
+        *   If `v` (the `neighbor_node`) is *not* in `visited`:
+            *   Add `v` to `visited` (e.g., `visited.add(v)`).
+            *   Add `weight` to `mst_weight` (e.g., `mst_weight += weight`).
+            *   For each `next_edge_list` (`[next_neighbor, next_weight]`) in `graph[v]` (the newly visited node `v`):
+                *   Extract `next_neighbor = next_edge_list[0]` and `next_weight = next_edge_list[1]`.
+                *   If `next_neighbor` is *not* in `visited`:
+                    *   Push the tuple `(next_weight, v, next_neighbor)` onto `min_heap`.
+
+4.  **Final Check and Return**:
+    *   After the loop, collect all unique nodes from the `graph` keys into a set (e.g., `all_nodes = set(graph.keys())`).
+    *   Compare the `visited` set with `all_nodes`.
+        *   If `visited` is not equal to `all_nodes` (meaning the graph was disconnected), return 0.
+        *   Otherwise, return `mst_weight` (as JSON).
+
+**Critical Python Specifics for LLM:**
+*   **`import heapq`** at the top of your Python code.
+*   **Hashable Types**: Remember that `set` elements and `heapq` elements (when `u,v` are part of the value) should be **immutable** (e.g., integers, strings, **tuples**). **Lists are mutable and cannot be used as `set` elements or directly in `heapq` if comparison or hashing of the full item is needed (as is the case for `(weight, u, v)`).**
+*   **`dict_keys`**: To get an indexable list of keys from a dictionary, convert `graph.keys()` to a `list` explicitly: `list(graph.keys())`.
+*   **List Element Access**: Use `list_variable[index]` for accessing elements within lists like `edge_list[0]`.
+
+**Crucially, the function MUST be named `prim_mst`.**

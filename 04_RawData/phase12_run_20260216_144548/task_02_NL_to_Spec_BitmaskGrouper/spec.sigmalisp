@@ -1,0 +1,7 @@
+(defun custom-bitmask-grouper (numbers bitmask)
+  (let ((zero-group nil) (non-zero-group nil))
+    (loop for num in numbers do
+      (if (zerop (logand num bitmask)) ; If num & bitmask = 0, add to zero group
+          (setq zero-group (cons num zero-group))
+          (setq non-zero-group (cons num non-zero-group))))
+    (json-dumps '((:zero ,@zero-group) (:non_zero ,@non-zero-group)))))

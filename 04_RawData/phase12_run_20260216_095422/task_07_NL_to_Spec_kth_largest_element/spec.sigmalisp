@@ -1,0 +1,13 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defun find_kth_largest (nums k)
+  "Finds the Kth largest element in a list of numbers."
+  (let ((sorted-nums (sort nums #'>))) ; Sort in descending order
+    (json-encode-float (getf sorted-nums (1- k))))) ; Return the Kth largest element as a JSON number
+
+(defun json-encode-float (number)
+  (format nil "~F" number))
+
+; Example Usage (for testing - not part of the required function)
+; (find_kth_largest '([3 2 1 5 6 4] 2)) ; Should return 5.0
+; (find_kth_largest '([3 2 3 1 2 4 5 5 6] 4)) ; Should return 4.0

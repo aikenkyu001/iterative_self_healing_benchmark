@@ -1,0 +1,37 @@
+You are an expert Python programmer. Your task is to implement Dijkstra's algorithm to find the shortest paths from a single source node to all other nodes in a weighted, directed graph.
+
+You MUST follow this precise structure and logic:
+
+1.  **Imports:** You will need to `import heapq` and `import math` (for infinity).
+
+2.  **`dijkstra_shortest_path(num_nodes: int, edges: list[list[int]], start_node: int) -> list[int]` function:**
+    *   **Input:**
+        *   `num_nodes`: The total number of nodes in the graph (0 to `num_nodes - 1`).
+        *   `edges`: A list of lists, where `[u, v, w]` is a directed edge from `u` to `v` with weight `w`.
+        *   `start_node`: The source node.
+    *   **Output:** A list of integers representing the shortest distances from `start_node` to all other nodes. Unreachable nodes should have `math.inf`.
+    *   **Logic:**
+        *   **Build Adjacency List:**
+            *   Initialize an `adj_list` as a list of empty lists (size `num_nodes`).
+            *   For each `u, v, w` in `edges`:
+                *   Append `(v, w)` to `adj_list[u]`.
+        *   **Initialize Distances:**
+            *   Initialize `distances` array of size `num_nodes` with `math.inf` for all nodes.
+            *   Set `distances[start_node] = 0`.
+        *   **Initialize Min-Heap (Priority Queue):**
+            *   Initialize an empty `min_heap = []`.
+            *   `heapq.heappush(min_heap, (0, start_node))`
+            *   The tuple in the heap should contain: `(distance, node_index)`.        *   **Dijkstra's Algorithm Loop:**
+            *   While `min_heap` is not empty:
+                *   `current_distance, current_node = heapq.heappop(min_heap)`
+                *   If `current_distance > distances[current_node]`:
+                    *   Continue to the next iteration (a shorter path has already been found).
+                *   For each `neighbor, weight` in `adj_list[current_node]`:
+                    *   `distance_through_current = current_distance + weight`
+                    *   If `distance_through_current < distances[neighbor]`:
+                        *   `distances[neighbor] = distance_through_current`
+                        *   `heapq.heappush(min_heap, (distance_through_current, neighbor))`
+        *   Return `distances`.
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain the necessary imports and the standalone function `dijkstra_shortest_path`.

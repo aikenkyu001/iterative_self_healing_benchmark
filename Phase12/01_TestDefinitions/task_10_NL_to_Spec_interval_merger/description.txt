@@ -1,0 +1,5 @@
+The task is to merge a list of overlapping intervals.
+The function receives a list of `intervals`, where each interval is represented as a list of two integers `[start, end]`.
+The function should merge all overlapping intervals and return a JSON list of the non-overlapping intervals that cover all the input intervals. The input intervals are not guaranteed to be sorted.
+
+**Crucially, the function MUST be named `merge_intervals`.**

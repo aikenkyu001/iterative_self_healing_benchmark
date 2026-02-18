@@ -1,0 +1,39 @@
+(defun trapping_rain_water_ii (height_map)
+  (let ((num_rows (len height_map))
+        (num_cols (len (get height_map 0)))
+        (total_water_trapped 0)
+        (min_heap (make-min-heap))
+        (visited (make-2d-array num_rows num_cols false)))
+
+    (if (< num_rows 3) 
+       (return-from trapping_rain_water_ii 0)
+       (if (< num_cols 3) 
+          (return-from trapping_rain_water_ii 0)
+          (progn
+            ; Add border cells to min-heap
+            (loop for r from 0 to (1- num_rows) do
+              (loop for c from 0 to (1- num_cols) do
+                (when (and (< r (1- num_rows)) 
+                           (not (get-2d-array visited r c)))
+                  (setf (get-2d-array visited r c) t)
+                  (push (list (get height_map r c) r c) min_heap))))
+            ; BFS with min-heap
+            (loop until (min-heap-is-empty min_heap) do
+              (let ((extracted-item (pop min_heap)))
+                (let ((current-height (car extracted-item))
+                      (r (cadr extracted-item))
+                      (c (cadddr extracted-item)))
+                  ; For each neighbor
+                  (loop for (dr dc) in '((1 0) (-1 0) (0 1) (0 -1)) do
+                    (let ((new-r (+ r dr))
+                          (new-c (+ c dc)))
+                      ; Boundary and visited check
+                      (when (and (< new-r (1- num_rows)) 
+                                 (< new-c (1- num_cols)) 
+                                 (not (get-2d-array visited new-r new-c)))
+                        (setf (get-2d-array visited new-r new-c) t)
+                        (let ((neighbor-height (get height_map new-r new-c))
+                              (water-trapped (- current-height neighbor-height)))
+                          (when (> water-trapped 0)
+                            (incf total-water-trapped water-trapped)))))))))
+    (return-from trapping_rain_water_ii total-water-trapped)))

@@ -1,0 +1,22 @@
+sigma-lisp
+(defun alternating-subsequence-processor (items)
+  (let ((list-a '())
+        (list-b '())
+        (current-index 0)
+        (subsequence-length 1)
+        (target-list-is-a T))
+    (loop while (< current-index (len items))
+          do (let ((end-index (min (+ current-index subsequence-length) (len items))))
+               (let ((subsequence (slice items current-index end-index)))
+                 (if target-list-is-a
+                     (progn
+                       (setf list-a (append list-a subsequence))
+                       (setf current-index end-index)
+                       (setf subsequence-length (+ subsequence-length 1))
+                       (setf target-list-is-a nil))
+                     (progn
+                       (setf list-b (append list-b subsequence))
+                       (setf current-index end-index)
+                       (setf subsequence-length (+ subsequence-length 1))
+                       (setf target-list-is-a T))))))
+    (json-dumps (dict (key "A" value list-a) (key "B" value list-b))))

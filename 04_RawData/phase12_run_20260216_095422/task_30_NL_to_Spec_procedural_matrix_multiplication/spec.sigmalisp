@@ -1,0 +1,83 @@
+(defconstant infinity (expt 10 9))
+
+(defun make-item (weight value)
+  (let ((ratio (if (> weight 0) (/ value weight) 0.0)))
+    (list weight value ratio)))
+
+(defun get-item-weight (item) (get item 0))
+(defun get-item-value (item) (get item 1))
+(defun get-item-ratio (item) (get item 2))
+
+(defun sort-items-by-ratio-desc (items)
+  (sort items (lambda (item1 item2) (> (get-item-ratio item1) (get-item-ratio item2)))))
+
+(defun json-encode-float (number)
+  (format nil "~F" number))
+
+(defconstant array-size (expt 10 2)) ; Define Array Size constant
+
+(defun make-2d-array (rows cols initial-value)
+  (let ((new-array (list)))
+    (loop for i from 0 to (- rows 1)
+      do (push (loop for j from 0 to (- cols 1)
+                     collect initial-value) new-array))
+    new-array))
+
+(defun get-2d-array (array row col)
+  (get (get array row) col))
+
+(defun set-2d-array (array row col value)
+  (let ((new-array (copy-array array)))
+    (setf (getf new-array row) (setf (getf (getf new-array row) col) value))
+    new-array))
+(defun copy-array (array)
+  (let ((new-array (loop for i from 0 to (- (len array) 1)
+                         collect (copy-list (get array i)))))
+    new-array))
+
+(defun len (lst)
+  (if (null lst)
+      0
+      (1+ (len (cdr lst)))))
+
+(defun null (lst)
+  (if (eq lst nil)
+    t
+    nil))
+
+(defun json-encode (lst)
+  (case (type-of lst)
+    (list
+        (let ((encoded-list (loop for element in lst collect (json-encode element))))
+          (concat "[" (concatenate 'string encoded-list) "]")))
+    (string
+      (format nil "\"~A\"" lst))
+    (number
+      (json-encode-float lst))
+    (boolean
+      (if lst "true" "false"))
+    (t
+      (error "Unsupported type in JSON encoding"))))
+
+(defun json-encode-float (number)
+  (format nil "~F" number))
+
+(defun procedural_matrix_multiplication (matrix_a matrix_b)
+  (let* ((rows-a (len matrix_a))
+         (cols-a (len (get matrix_a 0)))
+         (rows-b (len matrix_b))
+         (cols-b (len (get matrix_b 0))))
+
+    (if (/= cols-a rows-b)
+        "Error: Incompatible dimensions for matrix multiplication"
+        (let ((result-matrix (make-2d-array rows-a cols-b 0)))
+          (loop for i from 0 to (- rows-a 1)
+                do (loop for j from 0 to (- cols-b 1)
+                         do (let ((dot-product-sum 0))
+                               (loop for k from 0 to (- cols-a 1)
+                                     do (let* ((elem-a (get-2d-array matrix_a i k))
+                                                (elem-b (get-2d-array matrix_b k j)))
+                                           (setf dot-product-sum (+ dot-product-sum (* elem-a elem-b)))))
+                                 (setf (get-2d-array result-matrix i j) dot-product-sum))))
+          (json-encode result-matrix))))
+)

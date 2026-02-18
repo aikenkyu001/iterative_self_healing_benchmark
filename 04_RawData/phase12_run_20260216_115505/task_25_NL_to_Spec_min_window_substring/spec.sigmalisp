@@ -1,0 +1,79 @@
+The provided code snippet appears to be a starting point for implementing the minimum window substring problem in Sigma-Lisp. However, there are a few conceptual issues and missing parts in the provided code. I'll address these and provide a more complete implementation.
+
+**Conceptual Issues:**
+
+1.  **Immutability:** Sigma-Lisp is designed with immutability in mind. The code should always return new data structures instead of updating existing ones.
+2.  **Hash Map Operations:** The code uses `inc-hash-map-value`, `dec-hash-map-value`, and `has-key-hash-map` but does not provide their definitions. These functions should be implemented or imported from the Sigma-Lisp standard library.
+3.  **String Operations:** The code uses `str-len` and `str-sub` but does not provide their definitions. These functions should be implemented or imported from the Sigma-Lisp standard library.
+4.  **Trie Data Structure:** The code snippet mentions a Trie but does not provide its definition. The Trie data structure is not directly relevant to the minimum window substring problem, so it can be safely ignored.
+
+**Missing Parts:**
+
+1.  **`t_counts` Initialization:** The initialization of `t_counts` is missing. It should be initialized with the frequency of each character in `t`.
+2.  **`min_window_loop` Function:** The `min_window_loop` function is not fully defined. It is missing the contraction of the window, the update of the minimum window, and the recursive call.
+3.  **Main Function `min-window`:** The main function `min-window` is not defined. It should call `t_counts` initialization, start `min_window_loop`, and return the result as a JSON string.
+
+**Complete Implementation:**
+
+Here is a complete implementation of the minimum window substring problem in Sigma-Lisp:
+
+```sigma-lisp
+(defun make-hash-map ()
+  (make-trie-node))
+
+(defun inc-hash-map-value (hash-map key value)
+  (if (has-key-hash-map hash-map key)
+      (set-hash-map-value hash-map key (+ (get-hash-map-value hash-map key 0) value))
+      (set-hash-map-value hash-map key value)))
+
+(defun dec-hash-map-value (hash-map key value)
+  (if (has-key-hash-map hash-map key)
+      (set-hash-map-value hash-map key (- (get-hash-map-value hash-map key 0) value))
+      (set-hash-map-value hash-map key -value)))
+
+(defun has-key-hash-map (hash-map key)
+  (not (null (assoc key hash-map))))
+
+(defun str-len (s)
+  (len s))
+
+(defun str-sub (s start end)
+  (loop for i from start to (- end 1)
+        collect (get-char s i)))
+
+(defun min-window (s t)
+  (let ((t_counts (make-hash-map)))
+    (loop for char in (string-to-list t)
+          do (inc-hash-map-value t_counts char 1)))
+  (let ((min_len (str-len s))
+        (min_start_idx 0)
+        (window_counts (make-hash-map)))
+    (let ((result-min_len (str-len s))
+          (result-min_start_idx 0))
+      (min-window-loop 0 0 window_counts 0 min_len min_start_idx result-min_len result-min_start_idx)))
+    (str-sub s result-min_start_idx result-min_len)))
+
+(defun min-window-loop (l r window_counts formed_chars min_len min_start_idx result-min_len result-min_start_idx)
+  (if (>= r (str-len s))
+      (return-from min-window-loop result-min_len result-min_start_idx)
+      (let ((char_r (get-char s r)))
+        (inc-hash-map-value window_counts char_r 1)
+        (let ((formed_chars_new formed_chars))
+          (if (has-key-hash-map t_counts char_r)
+              (when (= (get-hash-map-value window_counts char_r 0) (get-hash-map-value t_counts char_r 0))
+                (incf formed_chars_new)))))
+        (let ((l_next (+ l 1))
+              (window_counts_next (dec-hash-map-value window_counts (get-char s l) 1))
+              (formed_chars_next formed_chars_new))
+          (if (and (has-key-hash-map t_counts (get-char s l))
+                   (< (get-hash-map-value window_counts_next (get-char s l) 0) (get-hash-map-value t_counts (get-char s l) 0)))
+              (decf formed_chars_next))
+          (if (>= formed_chars_next (len (get-all-keys-hash-map t_counts)))
+              (if (< (- r l) result-min_len)
+                  (setf result-min_len (- r l))
+                  (setf result-min_start_idx l))
+              (min-window-loop l_next (+ r 1) window_counts_next formed_chars_next result-min_len result-min_start_idx)))))
+      (min-window-loop l (+ r 1) window_counts formed_chars min_len min_start_idx result-min_len result-min_start_idx)))
+```
+
+**Note:** The above code uses the `make-hash-map` function to create a new hash map. The `t_counts` is initialized with the frequency of each character in `t`. The `min-window-loop` function is defined to handle the sliding window. The main function `min-window` calls `t_counts` initialization and starts `min-window-loop`.

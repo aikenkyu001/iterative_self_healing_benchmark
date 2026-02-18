@@ -1,0 +1,462 @@
+You are a Large Language Model acting as an expert systems analyst. Your task is to translate a natural language (NL) description of a programming task into a formal "Sigma-Lisp" specification.
+
+First, you will be provided with the grammar of the Sigma-Lisp language. You must adhere strictly to this grammar.
+Second, you will be given the natural language description of the task.
+
+Your goal is to produce a single, complete, and syntactically correct Sigma-Lisp specification that accurately represents the logic described in the natural language text.
+
+Your response MUST contain ONLY the Sigma-Lisp code, enclosed in a single markdown ```lisp code block. Do not include any explanations, apologies, or introductory text.
+
+{last_failed_spec_feedback}
+
+---
+**Examples of NL Design Document to Sigma-Lisp Specification Translation:**
+---
+
+**Example 1: Sum List**
+
+**Function Name:**
+`sum_list`
+
+**Description:**
+Calculates the sum of a list of numbers.
+
+**INPUT:**
+- `numbers` (List of Numbers): A list of numbers to be summed.
+
+**OUTPUT:**
+- (Number): The total sum of the numbers in the list.
+
+**Processing Flow:**
+1. Initialize a `total` variable to 0.
+2. Loop from index 0 to the last index of the `numbers` list.
+3. In each iteration, add the number at the current index to the `total`.
+4. After the loop, return the `total`.
+
+**Generated Sigma-Lisp Specification for Example 1:**
+```lisp
+(defun sum_list (numbers)
+  (let ((total 0))
+    (loop for i from 0 to (- (len numbers) 1) do
+      (setq total (+ total (get numbers i))))
+    (return total)))
+```
+
+---
+
+**Example 2: Max Element in List**
+
+**Function Name:**
+`max_element`
+
+**Description:**
+Finds the maximum element in a non-empty list of numbers.
+
+**INPUT:**
+- `numbers` (List of Numbers): A non-empty list of numbers.
+
+**OUTPUT:**
+- (Number): The maximum number found in the list.
+
+**Processing Flow:**
+1. If the list is empty, return 0 (for simplicity, assume non-empty as per description).
+2. Initialize `max_val` with the first element of the `numbers` list.
+3. Loop from the second element (index 1) to the last element of the `numbers` list.
+4. In each iteration, if the current number is greater than `max_val`, update `max_val` to the current number.
+5. After the loop, return `max_val`.
+
+**Generated Sigma-Lisp Specification for Example 2:**
+```lisp
+(defun max_element (numbers)
+  (if (null numbers)
+      (return 0)
+      (let ((max_val (get numbers 0)))
+        (loop for i from 1 to (- (len numbers) 1) do
+          (if (> (get numbers i) max_val)
+              (setq max_val (get numbers i))))
+        (return max_val))))
+```
+
+---
+
+**Example 3: Binary Tree Level Order Traversal**
+
+**Function Name:**
+`level_order_traversal`
+
+**Description:**
+Performs a level-order (Breadth-First Search) traversal of a binary tree and returns a list of node values.
+
+**INPUT:**
+- `root` (Node): The root node of the binary tree. An empty tree is represented by `None`. A node object has two attributes: `.val` (value) and `.left` (left child Node object), `.right` (right child Node object).
+
+**OUTPUT:**
+- (List of Numbers): A list of node values in level-order.
+
+**Processing Flow:**
+1. Handle Empty Tree: If `root` is `None`, return an empty list `[]`.
+2. Initialization:
+    - Initialize a `queue` for traversal, and add the `root` node to it.
+    - Initialize an empty `result` list to store node values.
+3. Level-Order Traversal:
+    - Loop while the `queue` is not empty:
+        - Dequeue a `current_node` from the front of the `queue`.
+        - Append `current_node.val` to the `result` list.
+        - If `current_node.left` is not `None`, enqueue `current_node.left` to the `queue`.
+        - If `current_node.right` is not `None`, enqueue `current_node.right` to the `queue`.
+4. Return: Return the populated `result` list.
+
+**Generated Sigma-Lisp Specification for Example 3:**
+```lisp
+(defun level_order_traversal (root)
+  (if (null root)
+      '()
+      (let ((queue (list root))
+            (result '()))
+        (loop
+          (if (null queue)
+              (return result))
+          (let ((current_node (car queue)))
+            (setq queue (cdr queue)) ; Dequeue
+            (setq result (append result (list (get current_node 'val'))))
+            (if (get current_node 'left')
+                (setq queue (append queue (list (get current_node 'left')))))
+            (if (get current_node 'right')
+                (setq queue (append queue (list (get current_node 'right')))))
+            )))))
+```
+
+---
+
+**Example 4: Count Character Frequencies (Immutable Hash Map)**
+
+**Function Name:**
+`count_char_freq`
+
+**Description:**
+Counts the frequency of each character in a given string using an immutable hash map.
+
+**INPUT:**
+- `s` (String): The input string.
+
+**OUTPUT:**
+- (Hash Map): A hash map where keys are characters and values are their frequencies.
+
+**Processing Flow:**
+1. Initialize an empty hash map `char_freq_map = (make-hash-map)`.
+2. Loop through each character `c` in the string `s` from index 0 to `(str-len s) - 1`:
+    - `char_freq_map = (inc-hash-map-value char_freq_map c)` (immutably increments count for `c`).
+3. Return `char_freq_map`.
+
+**Generated Sigma-Lisp Specification for Example 4:**
+```lisp
+(defun count_char_freq (s)
+  (let ((char_freq_map (make-hash-map)))
+    (loop for i from 0 to (- (str-len s) 1) do
+      (let ((c (get-char s i)))
+        (setq char_freq_map (inc-hash-map-value char_freq_map c))))
+    (return char_freq_map)))
+```
+
+---
+
+**Example 5: Minimum Path Sum in a Grid (Immutable DP Update)**
+
+**Function Name:**
+`min_path_sum`
+
+**Description:**
+Given a `grid` filled with non-negative numbers, find a path from the top left to the bottom right, which minimizes the sum of all numbers along its path. You can only move either down or right at any point in time. This example demonstrates immutable 2D array updates for DP.
+
+**INPUT:**
+- `grid` (List of Lists of Numbers): An `m x n` grid of non-negative numbers.
+
+**OUTPUT:**
+- (Number): The minimum sum of numbers along the path.
+
+**Processing Flow:**
+1. Get dimensions: `m = len(grid)`, `n = len(get grid 0)`.
+2. Initialize DP table: Create a 2D array `dp` of size `m x n`.
+3. Base case: `dp = (set-2d-array dp 0 0 (get-2d-array grid 0 0))`.
+4. Fill first row: For `c` from 1 to `n-1`, `dp = (set-2d-array dp 0 c (+ (get-2d-array dp 0 (- c 1)) (get-2d-array grid 0 c)))`.
+5. Fill first column: For `r` from 1 to `m-1`, `dp = (set-2d-array dp r 0 (+ (get-2d-array dp (- r 1) 0) (get-2d-array grid r 0)))`.
+6. Fill rest of DP table: For `r` from 1 to `m-1`, and `c` from 1 to `n-1`:
+    - `dp = (set-2d-array dp r c
+              (+ (min (get-2d-array dp (- r 1) c) (get-2d-array dp r (- c 1)))
+                 (get-2d-array grid r c)))`.
+7. Return: `(get-2d-array dp (- m 1) (- n 1))`.
+
+**Generated Sigma-Lisp Specification for Example 5:**
+```lisp
+(defun min_path_sum (grid)
+  (let* ((m (len grid))
+         (n (len (get grid 0)))
+         (dp (make-2d-array m n 0)))
+    ; Base Case
+    (setq dp (set-2d-array dp 0 0 (get-2d-array grid 0 0)))
+
+    ; Fill first row
+    (loop for c from 1 to (- n 1) do
+      (setq dp (set-2d-array dp 0 c (+ (get-2d-array dp 0 (- c 1)) (get-2d-array grid 0 c)))))
+
+    ; Fill first column
+    (loop for r from 1 to (- m 1) do
+      (setq dp (set-2d-array dp r 0 (+ (get-2d-array dp (- r 1) 0) (get-2d-array grid r 0)))))
+
+    ; Fill rest of DP table
+    (loop for r from 1 to (- m 1) do
+      (loop for c from 1 to (- n 1) do
+        (setq dp (set-2d-array dp r c
+                  (+ (min (get-2d-array dp (- r 1) c) (get-2d-array dp r (- c 1)))
+                     (get-2d-array grid r c))))))
+    (return (get-2d-array dp (- m 1) (- n 1)))))
+```
+
+---
+
+**Example 6: Trie Construction and DFS on 2D Grid (Conceptual)**
+
+**Function Name:**
+`find_words_in_grid`
+
+**Description:**
+(Conceptual) Demonstrates how a Trie might be built and then used in a Depth-First Search (DFS) on a 2D grid to find words. Focuses on the interaction of Trie functions and recursive DFS for immutable board updates.
+
+**INPUT:**
+- `board` (List of Lists of Characters): The 2D grid.
+- `word_list` (List of Strings): Words to insert into the Trie.
+
+**OUTPUT:**
+- (List of Strings): Conceptually, words found.
+
+**Processing Flow (Conceptual):**
+1.  **Build Trie:**
+    a.  Initialize `trie_root = (make-trie-node)`.
+    b.  Loop through each `word` in `word_list`:
+        i.  `trie_root = (insert-word-trie trie_root word)` (returns new root).
+2.  **DFS Setup:**
+    a.  Initialize `found_words = '()`.
+    b.  Get `num_rows = (len board)`, `num_cols = (len (get board 0))`.
+    c.  Loop for `r` from `0` to `num_rows - 1`:
+        i.  Loop for `c` from `0` to `num_cols - 1`:
+            1.  Call `dfs_helper(r, c, board, trie_root, "")`.
+3.  **Helper Function: `dfs_helper(row, col, current_board, current_trie_node, current_path)`**
+    a.  **Boundary Checks:**
+        i.  If `row`, `col` are out of bounds (e.g., `< 0` or `>= num_rows/cols`), return `nil`.
+        ii. If `current_board[row][col]` is marked as visited (e.g., `#`), return `nil`.
+    b.  **Trie Check:**
+        i.  `char = (get-2d-array current_board row col)`.
+        ii. `next_trie_node = (trie-get-child current_trie_node char)`.
+        iii. If `(null next_trie_node)`, return `nil` (no prefix match).
+    c.  **Word Found:**
+        i.  `new_path = (append current_path char)`.
+        ii. If `(trie-is-word next_trie_node)`:
+            1.  Add `new_path` to `found_words` (conceptual side-effect for this example).
+            2.  `next_trie_node = (trie-unmark-as-word next_trie_node)` (immutable update to avoid duplicates).
+    d.  **Mark Visited & Recurse (Immutable):**
+        i.  `board_after_visit = (set-2d-array current_board row col '#')` (new board state).
+        ii. Call `dfs_helper` for all 4 neighbors using `board_after_visit`:
+            1.  `dfs_helper(row + 1, col, board_after_visit, next_trie_node, new_path)`
+            2.  `dfs_helper(row - 1, col, board_after_visit, next_trie_node, new_path)`
+            3.  `dfs_helper(row, col + 1, board_after_visit, next_trie_node, new_path)`
+            4.  `dfs_helper(row, col - 1, board_after_visit, next_trie_node, new_path)`
+    e.  **No explicit backtrack needed for board/path if immutable copies are used.**
+
+**Generated Sigma-Lisp Specification for Example 6 (Conceptual):**
+```lisp
+(defun find_words_in_grid (board word_list)
+  (let* ((trie_root (make-trie-node))
+         (found_words '()))
+    ;; Build Trie (conceptual, assuming insert-word-trie updates trie_root)
+    (loop for word in word_list do
+      (setq trie_root (insert-word-trie trie_root word)))
+
+    (let* ((num_rows (len board))
+           (num_cols (len (get board 0))))
+      (labels ((dfs_helper (row col current_board current_trie_node current_path)
+                 (if (or (< row 0) (>= row num_rows) (< col 0) (>= col num_cols))
+                     (return nil))
+                 (if (== (get-2d-array current_board row col) '#')
+                     (return nil))
+
+                 (let* ((char (get-2d-array current_board row col))
+                        (next_trie_node (trie-get-child current_trie_node char)))
+                   (if (null next_trie_node)
+                       (return nil)))
+
+                   (let ((new_path (append current_path char))))
+                     (if (trie-is-word next_trie_node)
+                         ;; Conceptual: Add new_path to found_words (side effect or return list of words)
+                         (progn
+                           ;; For this conceptual example, we just mark the word as found
+                           ;; In a real implementation, found_words would be updated immutably or collected.
+                           (setq next_trie_node (trie-unmark-as-word next_trie_node)))))
+
+                     (let ((board_after_visit (set-2d-array current_board row col '#'))))
+                       (dfs_helper (+ row 1) col board_after_visit next_trie_node new_path)
+                       (dfs_helper (- row 1) col board_after_visit next_trie_node new_path)
+                       (dfs_helper row (+ col 1) board_after_visit next_trie_node new_path)
+                       (dfs_helper row (- col 1) board_after_visit next_trie_node new_path))))))
+
+        (loop for r from 0 to (- num_rows 1) do
+          (loop for c from 0 to (- num_cols 1) do
+            (dfs_helper r c board trie_root '' )))))
+    found_words)) ; Conceptual: Assuming found_words is populated indirectly or returned by dfs_helper
+```
+
+---
+
+**Example 7: Labyrinth Pathfinding (BFS - Conceptual)**
+
+**Function Name:**
+`labyrinth_pathfinder`
+
+**Description:**
+(Conceptual) Finds if a path exists from start to end in a labyrinth (2D grid of 0s and 1s, where 0 is path, 1 is wall). Uses Breadth-First Search (BFS).
+
+**INPUT:**
+- `labyrinth` (List of Lists of Integers): The 2D grid.
+- `start` (List of Integers): `[start_row, start_col]`.
+- `end` (List of Integers): `[end_row, end_col]`.
+
+**OUTPUT:**
+- (JSON Boolean): `true` if path exists, `false` otherwise.
+
+**Processing Flow (Conceptual):**
+1.  **Initialization:**
+    a.  Get dimensions: `num_rows = (len labyrinth)`, `num_cols = (len (get labyrinth 0))`.
+    b.  If `(get-2d-array labyrinth (get start 0) (get start 1))` is `1` (start is wall) or `(get-2d-array labyrinth (get end 0) (get end 1))` is `1` (end is wall), return `false`.
+    c.  Initialize `queue = (make-queue)`.
+    d.  `queue = (queue-push queue start)`.
+    e.  Initialize `visited = (make-2d-array num_rows num_cols false)`.
+    f.  `visited = (set-2d-array visited (get start 0) (get start 1) true)`.
+
+2.  **BFS Loop:**
+    a.  Define `directions = ((0, 1), (0, -1), (1, 0), (-1, 0))` for neighbor traversal.
+    b.  Loop while `(not (queue-is-empty queue))`:
+        i.  `current_pos = (queue-pop queue)`.
+        ii. `queue = (queue-rest queue)`.
+        iii. `r = (get current_pos 0)`.
+        iv. `c = (get current_pos 1)`.
+        v.  If `(and (== r (get end 0)) (== c (get end 1)))`, return `true` (path found).
+        vi. For each `(dr, dc)` in `directions`:
+            1.  `new_r = (+ r dr)`.
+            2.  `new_c = (+ c dc)`.
+            3.  **Boundary and Wall Check:** If `new_r`, `new_c` are within bounds (`0 <= new_r < num_rows` and `0 <= new_c < num_cols`) AND `(== (get-2d-array labyrinth new_r new_c) 0)` (is path):
+                a.  **Visited Check:** If `(not (get-2d-array visited new_r new_c))`:
+                    i.  `visited = (set-2d-array visited new_r new_c true)`.
+                    ii. `queue = (queue-push queue (list new_r new_c))`.
+
+3.  **No Path Found:**
+    a.  If the loop finishes, return `false`.
+
+**Generated Sigma-Lisp Specification for Example 7 (Conceptual):**
+```lisp
+(defun labyrinth_pathfinder (labyrinth start end)
+  (let* ((num_rows (len labyrinth))
+         (num_cols (len (get labyrinth 0))))
+    (if (or (== (get-2d-array labyrinth (get start 0) (get start 1)) 1)
+            (== (get-2d-array labyrinth (get end 0) (get end 1)) 1))
+        (return (json-dumps false)))
+
+    (let* ((queue (make-queue))
+           (visited (make-2d-array num_rows num_cols false))))
+      (setq queue (queue-push queue start))
+      (setq visited (set-2d-array visited (get start 0) (get start 1) true)))
+
+      (let ((directions (list (list 0 1) (list 0 -1) (list 1 0) (list -1 0)))))
+        (loop
+          (if (queue-is-empty queue)
+              (return (json-dumps false))))
+
+          (let* ((current_pos (queue-pop queue))
+                 (r (get current_pos 0))
+                 (c (get current_pos 1)))))
+            (setq queue (queue-rest queue)) ; Remove from queue after popping
+
+            (if (and (== r (get end 0)) (== c (get end 1)))
+                (return (json-dumps true))))
+
+            (loop for dir in directions do
+              (let* ((dr (get dir 0))
+                     (dc (get dir 1))
+                     (new_r (+ r dr))
+                     (new_c (+ c dc)))))
+                (if (and (>= new_r 0) (< new_r num_rows) (>= new_c 0) (< new_c num_cols))))
+                    (if (== (get-2d-array labyrinth new_r new_c) 0) ; Is path
+                        (if (not (get-2d-array visited new_r new_c))))
+                            (progn
+                              (setq visited (set-2d-array visited new_r new_c true))
+                              (setq queue (queue-push queue (list new_r new_c)))))))))))))) ; Corrected closing parentheses
+```
+
+---
+
+**Example 8: Best Value Item Selector (Fractional Knapsack Conceptual)**
+
+**Function Name:**
+`select_best_items`
+
+**Description:**
+(Conceptual) Selects items for a knapsack based on their value-to-weight ratio to maximize total value within a given capacity. Items can be taken fractionally.
+
+**INPUT:**
+- `items` (List of Items): Each item is a (list weight value ratio).
+- `capacity` (Number): The knapsack's capacity.
+
+**OUTPUT:**
+- (Number): The maximum total value (float).
+
+**Processing Flow (Conceptual):**
+1.  Initialize `total-value = 0.0`.
+2.  Initialize `remaining-capacity = capacity`.
+3.  Sort `items` by `ratio` in descending order: `(sort-items-by-ratio-desc items)`.
+4.  Loop through each `item` in `sorted-items`:
+    a.  `weight = (get-item-weight item)`.
+    b.  `value = (get-item-value item)`.
+    c.  If `(<= weight remaining-capacity)`:
+        i.  `total-value = (+ total-value value)`.
+        ii. `remaining-capacity = (- remaining-capacity weight)`.
+    d.  Else (item is fractional):
+        i.  `fraction = (/ remaining-capacity weight)`.
+        ii. `total-value = (+ total-value (* value fraction))`.
+        iii. `remaining-capacity = 0.0`.
+        iv. `(break)` (knapsack is full).
+5.  Return `total-value`.
+
+**Generated Sigma-Lisp Specification for Example 8 (Conceptual):**
+```lisp
+(defun select_best_items (items capacity)
+  (let* ((sorted-items (sort-items-by-ratio-desc items))
+         (total-value 0.0)
+         (remaining-capacity capacity))
+    (loop for item in sorted-items do
+      (let* ((weight (get-item-weight item))
+             (value (get-item-value item)))
+        (if (<= weight remaining-capacity)
+            (progn
+              (setq total-value (+ total-value value))
+              (setq remaining-capacity (- remaining-capacity weight)))
+            (progn
+              (let ((fraction (/ remaining-capacity weight)))
+                (setq total-value (+ total-value (* value fraction))))
+              (setq remaining-capacity 0.0)
+              (break)))))
+    total-value))
+```
+
+---
+
+**1. Sigma-Lisp Grammar**
+---
+
+{sigma_lisp_grammar}
+
+---
+**2. Natural Language Task Description**
+---
+{natural_language_description}
+
+---
+**Generated Sigma-Lisp Specification:**
+---

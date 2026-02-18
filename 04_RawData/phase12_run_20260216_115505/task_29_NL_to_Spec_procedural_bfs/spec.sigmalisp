@@ -1,0 +1,58 @@
+(defun procedural_bfs (graph start-node)
+  (let ((visited (make-hash-map))
+        (queue (make-queue))
+        (result '())
+        (graph (remove-if-not (lambda (x) (assoc x graph)) graph)))
+    (if (null (assoc start-node graph))
+        (progn (return-from procedural_bfs result)))
+    (let ((visited-new (set-hash-map-value visited start-node T))
+          (queue-new (enqueue queue start-node)))
+      (bfs-helper queue-new visited-new result graph))))
+
+(defun bfs-helper (queue visited result graph)
+  (if (is-empty-queue queue)
+      (progn (return-from bfs-helper result)))
+  (let ((dequeue-result (dequeue queue))
+        (current-node (get-hash-map-value dequeue-result 1 nil))
+        (new-queue (get-hash-map-value dequeue-result 0 nil)))
+    (let ((new-result (append result (list current-node))))
+      (if (null (get-hash-map-value graph current-node '()))
+          (let ((neighbors (get-hash-map-value graph current-node '())))
+            (loop for neighbor in neighbors
+                  do (let ((visited-new-for-neighbor (set-hash-map-value visited neighbor T)))
+                      (let ((queue-updated-for-neighbor (enqueue new-queue neighbor))))
+                        (if (not (has-key-hash-map visited neighbor))
+                            (bfs-helper queue-updated-for-neighbor visited-new-for-neighbor new-result graph)))))))))))
+
+(progn (return-from procedural_bfs result)))
+
+(defun enqueue (queue item)
+  (let ((new-queue (append queue (list (cons item t)))))
+    new-queue))
+
+(defun dequeue (queue)
+  (let ((new-queue (remove-first (car queue))))
+    (cons new-queue (cdr queue))))
+
+(defun remove-first (item)
+  (if (null item)
+      nil
+      (if (= (car (car item)) (car (car item)))
+          (cdr (car item))
+          item)))
+
+(defun get-hash-map-value (hash-map key default-value)
+  (let ((pair (assoc key hash-map)))
+    (if pair
+        (cdr pair)
+        default-value)))
+
+(defun set-hash-map-value (hash-map key value)
+  (let* ((new-map (remove-if (lambda (p) (== (car p) key)) hash-map))) ; Remove old pair
+    (cons (cons key value) new-map))) ; Add new pair to the front (immutable update)
+
+(defun has-key-hash-map (hash-map key)
+  (not (null (assoc key hash-map))))
+
+(defun is-empty-queue (queue)
+  (null queue))

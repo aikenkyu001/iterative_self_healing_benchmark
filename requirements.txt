@@ -1,0 +1,5 @@
+requests
+pylint
+statsmodels
+pandas
+tabulate

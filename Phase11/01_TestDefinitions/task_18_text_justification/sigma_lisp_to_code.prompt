@@ -1,0 +1,74 @@
+You are an expert Python programmer. Your task is to implement a text justification function.
+
+You MUST implement the following two standalone functions as a direct translation of the provided conceptual algorithm. The main function `fullJustify` should use the helper function `_format_line`.
+
+### Function 1: `_format_line(words, max_width, is_last_line)`
+
+This helper function takes a list of words for a single line and formats it.
+
+**Logic:**
+
+1.  **Handle Last Line or Single Word Line:** If `is_last_line` is `True` or there is only one word in the `words` list, the line must be left-justified.
+    *   Join the words with a single space.
+    *   Pad the right side with spaces until the line's length equals `max_width`.
+    *   Return the formatted line.
+
+2.  **Handle Full Justification (Middle Lines):**
+    *   Calculate the total length of all words on the line.
+    *   Calculate the total number of spaces to be added: `total_spaces = max_width - len(all_words)`.
+    *   Calculate the number of "gaps" between words: `gaps = len(words) - 1`.
+    *   Calculate the base number of spaces for each gap: `spaces_per_gap = total_spaces // gaps`.
+    *   Calculate the number of extra spaces to be distributed from the left: `extra_spaces = total_spaces % gaps`.
+    *   Build the line string:
+        *   Start with the first word.
+        *   Iterate through the rest of the words. For each gap:
+            *   Add `spaces_per_gap` spaces.
+            *   If there are `extra_spaces` remaining, add one more space and decrement `extra_spaces`.
+            *   Add the next word.
+    *   Return the fully justified line.
+
+---
+
+### Function 2: `full_justify(words, maxWidth)`
+
+This is the main public function.
+
+**Logic:**
+
+1.  Initialize an empty list for the final result (`lines`) and an empty list for the words of the current line being built (`current_line_words`).
+2.  Initialize the length of the current line (`current_line_length`) to 0.
+3.  Iterate through the input `words`:
+    *   For each `word`:
+        *   Check if adding the `word` to the `current_line_words` would exceed `maxWidth`.
+        *   The length check must account for the word itself AND at least one space between words. The total length would be `current_line_length + len(word) + len(current_line_words)`.
+        *   **If it fits:**
+            *   Add the `word` to `current_line_words`.
+            *   Update `current_line_length`.
+        *   **If it does NOT fit:**
+            *   This line is ready to be formatted. Call `_format_line` with `current_line_words`, `maxWidth`, and `is_last_line=False`.
+            *   Add the formatted line to the `lines` result.
+            *   **Start a new line:** Reset `current_line_words` to `[word]` and `current_line_length` to `len(word)`.
+4.  **After the loop:** The last line (`current_line_words`) has not been formatted yet.
+    *   Call `_format_line` for this last line with `is_last_line=True`.
+    *   Add the formatted line to the `lines` result.
+5.  Return the `lines` list as a JSON string.
+
+### Code Skeleton
+
+```python
+import json
+
+def _format_line(words, max_width, is_last_line):
+    # TODO: Implement the logic for formatting a single line
+    #       as described in "Function 1"
+    pass
+
+def full_justify(words, maxWidth):
+    # TODO: Implement the main logic for iterating through words,
+    #       grouping them into lines, and using _format_line
+    #       as described in "Function 2"
+    pass
+```
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain both standalone functions: `_format_line` and `fullJustify`. You will need to `import json`.

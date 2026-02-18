@@ -1,0 +1,23 @@
+(defun spiral_matrix_traversal (matrix)
+  ;; CONCEPT: Returns a list of all elements in the matrix traversed in clockwise order starting from top-left and moving towards inner sub-matrix.
+  
+;; Required Conceptual Helper Functions assumed to be available for use:
+  (defun is-empty? (list) ... ) ; Check if given list is empty
+  (defun rows (matrix) (- (len matrix))
+  (defun cols (matrix) (- (last-col matrix)))
+  (defun first-row (matrix) ... ) ; Extracts the first row of the matrix as a list.
+  (defun last-row (matrix) ...)    ; Extracts the last row of the matrix as a list.
+  (defun first-col (matrix) ... )   ; Extracts the first column of the matrix as a list.
+  (defun last-col (matrix) ... )    ; Extracts the last column of the matrix as a list.
+  (defun sub-matrix (matrix) ...)   ; Returns the inner matrix after peeling off outer layer.
+  (defun concat (list1 list2 ...) ...)`; Concatenates multiple lists into one.
+  (defun reverse (list) ... )       ; Reverses the order of elements in a list.
+  (defun sublist (list start end) ...)`; Extracts a sublist from 'list' using `start` and `end`.
+6.  Process the outer layer:
+    - `(let* ((top-row ...) ; Get first row but reverse order starting from right to left
+    -   (right-col ...) ; Get last column but reversed, starting from right
+    -   (bottom-row ...)) ; Get last row in reverse
+    -   (left-col ... )  ; Get the leftmost elements of bottom and top rows
+    -   (outer-layer ...)`      ; Concat these lists to form a "spiral" list.
+7.   If there's only one column or one row, return the corresponding single row/column; if empty matrix, just return an empty list.
+8.  Call the function recursively for inner sub-matrix: `(concat outer-layer (recursive-result (spiral_matrix_traversal ...)))`; Combine results and `return`.

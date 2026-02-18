@@ -1,0 +1,23 @@
+The task is to implement the Quicksort algorithm, a highly efficient sorting algorithm.
+
+The function, `procedural_quicksort(items)`, should take a list of comparable items and sort them in ascending order. The sorting should be performed conceptually in-place, meaning the Python implementation can modify the input list, but the Sigma-Lisp specification must reflect immutable operations where list modifications (like swaps or partitioning) result in new list states being returned for subsequent recursive calls.
+
+Quicksort is a divide-and-conquer algorithm that works as follows:
+
+### Lisp-Cognizant Algorithm (Functional Quicksort with Immutable List Operations):
+
+1.  **Base Case:** If the list has zero or one element, it is already sorted. Return the list.
+2.  **Pick a Pivot:** Select an element from the list, typically the last element of the sub-list (e.g., `(get items (1- (len items)))`).
+3.  **Partition:**
+    *   Initialize two empty lists: `less-than-pivot` and `greater-than-pivot`.
+    *   Iterate through the `items` list (excluding the pivot).
+    *   If an element is less than the pivot, add it to `less-than-pivot`.
+    *   If an element is greater than or equal to the pivot, add it to `greater-than-pivot`.
+    *   This partitioning process conceptually creates new lists based on comparisons.
+4.  **Recursively Sort:**
+    *   Recursively call `procedural-quicksort` on `less-than-pivot`.
+    *   Recursively call `procedural-quicksort` on `greater-than-pivot`.
+5.  **Combine Results:**
+    *   Concatenate the sorted `less-than-pivot` list, followed by the pivot element itself, and then the sorted `greater-than-pivot` list. This forms the fully sorted list.
+
+The function should return the sorted list as a JSON string.

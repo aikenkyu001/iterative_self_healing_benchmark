@@ -1,0 +1,12 @@
+(defun fractional_knapsack (weights values capacity)
+  (let ((items (mapcar (lambda (i) (make-item (get weights i) (get values i))) (range (len weights))))
+        (sorted-items (sort items (lambda (x y) (> (get-item-ratio x) (get-item-ratio y)))))
+        (total-value 0.0)
+        (current-capacity capacity))
+    (loop for item in sorted-items
+          do (let ((weight (get-item-weight item))
+                   (value (get-item-value item)))
+               (if (<= weight current-capacity)
+                   (setq total-value (+ total-value value))
+                   (setq total-value (+ total-value (* value (/ current-capacity weight))))))
+          finally (return (json-encode-float total-value)))))

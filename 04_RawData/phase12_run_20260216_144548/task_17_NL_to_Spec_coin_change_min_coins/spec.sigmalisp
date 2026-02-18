@@ -1,0 +1,14 @@
+(defun coin-change (coins amount)
+  (let* ((dp-size (+ amount 1))
+         (dp (make-list dp-size :initial-element infinity)))
+    (aset dp 0 0) ; Base case: no coins needed for amount 0
+
+    (loop for i from 1 to amount do
+      (loop for coin in coins do
+        (if (>= (- i coin) 0)
+          (setq (aref dp i) (min (aref dp i) (+ 1 (aref dp (- i coin)))))))
+
+    (let ((final-result nil))
+      (cond ((= (aref dp amount) infinity) (setq final-result -1))
+            (t (setq final-result (aref dp amount))))
+      (json-encode-int final-result)))

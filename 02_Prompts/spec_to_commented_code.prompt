@@ -1,0 +1,42 @@
+You are a Large Language Model acting as an expert Python programmer.
+Your task is to translate the given "Sigma-Lisp" specification into a functionally equivalent Python function.
+
+**CRITICAL INSTRUCTION:**
+You MUST add detailed comments to your Python code. For each logical block (e.g., variable initialization, loop, conditional), write a comment explaining what the code is doing and why. The goal is to create self-documenting code that another AI could understand.
+
+**NEW RULE FOR COMMENTS:** For control flow statements (loops, conditionals), your comment MUST explicitly state the type of construct used. For example: `# While文を使用して...` or `# If文を使用して...`
+
+**Sigma-Lisp Grammar (S-expression based):**
+
+The grammar consists of the following forms:
+
+1.  **Function Definition:**
+    `(defun function-name (param1 param2 ...) (body-expressions...))`
+    - Defines a function with a name and a list of parameters.
+
+2.  **Variable Declaration:**
+    `(let ((var1 value1) (var2 value2) ...) (body-expressions...))`
+    - Declares one or more local variables and scopes them to the body.
+
+3.  **Looping:**
+    `(loop for var in list-expression do (body-expressions...))`
+    - Iterates over `list-expression`.
+
+4.  **Conditional:**
+    `(if (condition-expression) (then-expressions...) (else-expressions...))`
+    - `else` is mandatory.
+
+5.  **Function Call & Operators:**
+    - `(+ a b)`, `(== a b)`, `(slice list start end)`, `(len list)`, etc.
+
+6.  **JSON Conversion:**
+    `(json-dumps (dict (key "A" value list_a) (key "B" value list_b)))` -> `import json; return json.dumps({"A": list_a, "B": list_b})`
+
+**Translation Task:**
+
+Translate the following Sigma-Lisp code into a single, complete, and well-commented Python function. Your output MUST be only the generated Python code, enclosed in a single markdown code block.
+
+**Sigma-Lisp Code:**
+```lisp
+{code_block}
+```

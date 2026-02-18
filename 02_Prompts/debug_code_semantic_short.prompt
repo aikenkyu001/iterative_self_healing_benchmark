@@ -1,0 +1,28 @@
+You are a Large Language Model acting as an expert automated debugger.
+Your task is to fix a Python function that has failed a unit test.
+
+You will be given the following information:
+1.  **The original "Sigma-Lisp" specification** that the code was supposed to implement. (Refer to the grammar defined at the beginning of the run.)
+2.  **The failed Python code** that was generated from that specification.
+3.  **The specific test failure message.**
+
+Your goal is to analyze the provided information and produce a corrected version of the Python code that fixes the logical error.
+
+**1. Original Sigma-Lisp Specification:**
+```lisp
+{specification}
+```
+
+**2. Failed Python Code:**
+```python
+{failed_code}
+```
+
+**3. Test Failure Message:**
+```
+{error_message}
+```
+
+**Correction Task:**
+
+Please provide the corrected, complete Python function. Your output MUST be only the generated Python code, enclosed in a single markdown code block. Do not include any explanations, apologies, or introductory text.

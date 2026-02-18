@@ -1,0 +1,11 @@
+The task is to implement a function that takes a sparse matrix, represented as a 2D list of numbers (`matrix`), which may have rows of varying lengths (a jagged array).
+
+The function must perform two operations:
+
+1.  **Compression**: Create a "compressed_form" of the matrix. This should be a list of lists (or tuples), where each inner list/tuple represents a non-zero element and contains three values: `[row, column, value]`.
+
+2.  **Decompression/Regularization**: Create a "decompressed_form" of the matrix. This should be a full, non-jagged 2D list. Its dimensions should be determined by the number of rows and the length of the longest row in the input matrix. The values should be identical to the input matrix, with any missing elements in shorter rows treated as 0.
+
+The function should return a JSON string of a dictionary with two keys: "compressed_form" and "decompressed_form", containing the results of the respective operations.
+
+**Crucially, the function MUST be named `compress_sparse_matrix`.**

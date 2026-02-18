@@ -1,0 +1,19 @@
+(defconstant infinity (expt 10 9))
+
+(defun json-encode-int (number)
+  ;; CONCEPT: Encodes a number into a JSON string.
+  (format nil "~F" number))
+
+(defun coin_change (coins amount)
+  "Calculates the minimum number of coins needed to make up a given amount using dynamic programming."
+  (let ((dp-size (+ amount 1)))
+    (let ((dp (loop for i from 0 to (- dp-size 1) collect infinity)))
+      (setq (get dp 0) 0) ; Base case: amount 0 requires 0 coins
+
+      (loop for i from 1 to (- dp-size 1) do
+        (loop for coin in coins do
+          (if (>= (- i coin) 0)
+              (setq (get dp i) (min (get dp i) (+ 1 (get dp (- i coin)))))))
+
+      (let ((final-result (if (= (get dp amount) infinity) -1 (get dp amount))))
+        (json-encode-int final-result)))))

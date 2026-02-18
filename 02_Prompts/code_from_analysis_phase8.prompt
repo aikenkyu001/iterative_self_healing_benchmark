@@ -1,0 +1,18 @@
+# Code Generation Task: Implement based on Self-Analysis
+
+You have just performed a detailed analysis of a failed code generation attempt. Your task now is to generate the corrected Python code based on that analysis and the original Sigma-Lisp specification.
+
+**Your analysis from the previous step:**
+```
+__MODEL_ANALYSIS_TEXT__
+```
+
+**Original Sigma-Lisp Specification (which your code must implement):**
+```
+__ORIGINAL_SIGMALISP_SPEC__
+```
+
+**Instructions:**
+1.  Carefully consider your own analysis provided above.
+2.  Translate the "Original Sigma-Lisp Specification" into functionally equivalent Python code, ensuring that your implementation correctly addresses the issues identified in your analysis (especially regarding control flow and logic for the Alternating Subsequence Processor).
+3.  Provide the complete, corrected Python code. Do not include explanatory comments in the code itself, as comments were part of the analysis phase.

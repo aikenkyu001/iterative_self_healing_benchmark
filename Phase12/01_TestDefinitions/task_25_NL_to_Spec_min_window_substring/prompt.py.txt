@@ -1,0 +1,39 @@
+You are an expert Python programmer. Your task is to implement a function that finds the smallest substring in a given string `s` which contains all the characters of another given string `t`.
+
+The function must be named `min_window`.
+
+### INPUT:
+- `s`: The main string in which to search for the window.
+- `t`: The target string whose characters must be present in the window.
+
+### OUTPUT:
+- A JSON string representing the minimum window substring of `s` that contains all the characters from `t` (including duplicates, if any). If no such window exists, return an empty JSON string (`""`).
+
+### Algorithm to Follow (Sliding Window with Hash Maps):
+1.  **Character Frequencies for `t`:**
+    *   Create a hash map `t_counts` (using `collections.Counter` or `defaultdict(int)`) to store the frequency of each character in `t`.
+2.  **Sliding Window Initialization:**
+    *   Initialize `l = 0` (left pointer) and `r = 0` (right pointer).
+    *   Initialize `window_counts` (using `defaultdict(int)`) to store character frequencies in the current window `s[l...r]`.
+    *   Initialize `formed_chars = 0` to count how many unique characters in `t` (whose counts in `window_counts` meet or exceed their counts in `t_counts`) have been fulfilled.
+    *   Initialize `min_len = float('inf')` and `min_window_str = ""`.
+3.  **Iterate with Right Pointer (`r`):**
+    *   Move `r` from `0` to `len(s) - 1`.
+    *   For each character `char_r = s[r]`:
+        *   Increment `window_counts[char_r]`.
+        *   If `char_r` is in `t_counts` AND `window_counts[char_r] == t_counts[char_r]`, increment `formed_chars`.
+4.  **Contract Window with Left Pointer (`l`):**
+    *   While `formed_chars` equals the number of unique characters in `t` (i.e., `len(t_counts)`):
+        *   **Update Minimum Window:** If `(r - l + 1) < min_len`, update `min_len = (r - l + 1)` and `min_window_str = s[l : r + 1]`.
+        *   **Shrink Window:** Get `char_l = s[l]`.
+        *   Decrement `window_counts[char_l]`.
+        *   If `char_l` is in `t_counts` AND `window_counts[char_l] < t_counts[char_l]`, decrement `formed_chars`.
+        *   Increment `l`.
+5.  **Return Result:**
+    *   Return `min_window_str` as a JSON string (`json.dumps(min_window_str)`). If `min_len` is still `float('inf')`, return `json.dumps("")`.
+
+Your final output MUST be a complete Python file, containing the `min_window` function.
+Your response MUST contain ONLY the generated Python code, enclosed in a single markdown code block.
+```python
+# Your complete Python code here
+```

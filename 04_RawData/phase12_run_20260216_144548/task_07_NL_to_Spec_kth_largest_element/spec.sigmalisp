@@ -1,0 +1,9 @@
+(defun find_kth_largest (nums k)
+  (let ((result nil))
+    (loop for num in nums do
+      (if (<= k 0)
+          (progn
+            (setq result num)
+            (return-from find_kth_largest nil)))
+      (setq k (- k 1)))
+    (format nil "~D" result)))

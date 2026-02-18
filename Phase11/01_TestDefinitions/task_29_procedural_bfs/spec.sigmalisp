@@ -1,0 +1,54 @@
+(defun procedural_bfs (graph start_node)
+  (progn
+    (let ((nodes (get-graph-nodes graph)))
+      (if (not (is-in-list nodes start_node))
+        (return (json-dumps '()))
+        ()
+      )
+    )
+
+    (let ((visited '()))
+      (let ((queue '()))
+        (let ((result '()))
+
+          ; Initialize queue and visited with the start node
+          (append-to-list queue (list start_node))
+          (append-to-list visited (list start_node))
+
+          (while (> (len queue) 0)
+            (let ((current_node (pop-first queue)))
+              (append-to-list result (list current_node))
+
+              (let ((neighbors (get-neighbors graph current_node)))
+                (loop for neighbor in neighbors do
+                  (if (not (is-in-list visited neighbor))
+                    (progn
+                      (append-to-list visited (list neighbor))
+                      (append-to-list queue (list neighbor))
+                    )
+                    ()
+                  )
+                )
+              )
+            )
+          )
+          (return (json-dumps result))
+        )
+      )
+    )
+  )
+)
+
+; --- Conceptual Utility Functions for Sigma-Lisp (for LLM's context) ---
+(defun get-graph-nodes (graph) ())
+(defun is-in-list (list item) ())
+(defun len (list) ())
+(defun append-to-list (list item) ())
+(defun pop-first (list) ())
+(defun get-neighbors (graph node) ())
+(defun > (val1 val2) ())
+(defun progn (expr1 expr2) ())
+(defun loop for ... in ... do ... ())
+(defun json-dumps (data) ())
+(defun return (value) ())
+(defun list (item) ())

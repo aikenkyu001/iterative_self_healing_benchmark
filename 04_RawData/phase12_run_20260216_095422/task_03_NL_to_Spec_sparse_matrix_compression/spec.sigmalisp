@@ -1,0 +1,43 @@
+sigma-lisp
+(defun compress_sparse_matrix (matrix)
+  "Compresses a sparse matrix into a compressed form and decompresses it back.
+
+  Args:
+    matrix: A 2D list (jagged array) representing the sparse matrix.
+
+  Returns:
+    A JSON string of a dictionary containing two keys:
+    - 'compressed_form': A list of lists (tuples) where each inner list/tuple
+      represents a non-zero element in the format [row, column, value].
+    - 'decompressed_form': A 2D list representing the decompressed matrix,
+      with missing elements treated as 0.
+  "
+  (let* ((num-rows (len matrix))
+         (max-cols (if (is-empty matrix) 0 (sum-list (map (lambda (row) (len row)) matrix)))))
+         (compressed-form '())
+         (decompressed-form (make-matrix num-rows max-cols 0)))
+
+    ;; Create compressed form
+    (loop for i from 0 to (1- num-rows) do
+      (loop for j from 0 to (1- (len (get matrix i))) do
+        (let ((value (get (get matrix i) j)))
+          (if (> value 0)
+              (push (list i j value) compressed-form))))
+
+    ;; Create decompressed form.  This could be more optimized, but for the
+    ;; conceptual requirements is valid.
+    (loop for i from 0 to (1- num-rows) do
+      (loop for j from 0 to (1- max-cols) do
+        (let ((value (if (<= j (len (get matrix i)))
+                          (get (get matrix i) j)
+                          0)))
+          (set (get decompressed-form i) j value))))
+
+    (json-dumps (list 'compressed_form compressed-form
+                     'decompressed_form decompressed_form)))
+
+;; Helper Function to create matrix with initial value
+(defun make-matrix (rows cols initial-value)
+  (loop for i from 0 to (1- rows)
+    collect (loop for j from 0 to (1- cols)
+      collect initial-value)))

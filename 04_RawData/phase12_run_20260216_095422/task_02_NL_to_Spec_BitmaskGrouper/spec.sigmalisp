@@ -1,0 +1,42 @@
+(defconstant infinity (expt 10 9)) ; A large number representing infinity
+
+(defun custom_bitmask_grouper (numbers bitmask)
+  (let ((zero-group '())
+        (non-zero-group '()))
+    (loop for num in numbers do
+      (let ((result (bitwise-and num bitmask)))
+        (if (= result 0)
+            (push num zero-group)
+            (push num non-zero-group))))
+    (let ((json-data (list :zero zero-group :non_zero non-zero-group)))
+      (json-dumps json-data)))
+
+(defun bitwise-and (a b)
+  (the integer (- (lognot (lognot a)) (lognot (lognot b)))) )
+
+(defun the (type x)
+  x)
+
+
+(defun push (element list)
+  (cons element list))
+
+(defun cons (car cdr)
+  (list car cdr))
+
+(defun list (&rest elements)
+  elements)
+
+(defun json-dumps (data)
+  (format nil "~S" data))
+
+(defun format (stream format-string &rest args)
+  (the string format-string))
+
+(defun the (type x)
+  x)
+
+(defun string (&rest chars)
+  (list chars))
+
+(defconstant list 'list)

@@ -1,0 +1,21 @@
+sigma-lisp
+(DEFINE
+  (alternating-subsequence-processor items)
+  (LET
+    (list-a '()
+     list-b '()
+     current-index 0
+     subsequence-length 1
+     target-list-is-a TRUE)
+    (WHILE (< current-index (LENGTH items)))
+      (LET
+        (end-index (+ current-index subsequence-length))
+        (subsequence (SUB-LIST items current-index end-index)))
+        (IF target-list-is-a
+            (EXTEND list-a subsequence)
+            (EXTEND list-b subsequence))
+        (SET! current-index end-index)
+        (SET! subsequence-length (+ subsequence-length 1))
+        (SET! target-list-is-a (NOT target-list-is-a)))
+    (MAKE-DICT '("A" list-a "B" list-b))
+)

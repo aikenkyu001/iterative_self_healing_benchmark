@@ -1,0 +1,73 @@
+(define (dijkstra_shortest_path num_nodes edges start_node)
+  "Calculates the shortest paths from a single source node to all other nodes in a weighted, directed graph.
+
+  Args:
+    num_nodes: The total number of nodes in the graph, labeled from 0 to num_nodes - 1.
+    edges: A list of lists, where each inner list [u, v, w] represents a directed edge from node u to node v with a weight of w.
+    start_node: The node from which to calculate the shortest paths.
+
+  Returns:
+    A list containing the shortest path from the start_node to every other node in the graph. If a node is unreachable from the start node, its distance should remain infinity.
+  "
+
+  ; Initialize distances to infinity for all nodes, except the start node which is 0.
+  (let ((distances (make-list num_nodes infinity)))
+    (set (vector-ref distances start_node) 0))
+
+  ; Initialize visited nodes to an empty list.
+  (let ((visited (make-list num_nodes false))) ;Use list for simplicity
+
+    ; Main Dijkstra's algorithm loop.
+    (loop while (< (length (remove 'true visited)) num_nodes)
+        do
+            ; Find the unvisited node with the smallest known distance.
+            (let* ((min_distance (minimum (remove 'true (vector-to-list distances)))) ;Find minimum non-visited distance
+                   (current_node (find-index (lambda (distance) (= distance min_distance)) (remove 'true (vector-to-list distances))))) ;find index with min distance
+               ;Mark the current node as visited.
+               (set (vector-ref visited current_node) true)
+
+               ; For the current node, consider all of its unvisited neighbors.
+               (let ((neighbors (filter (lambda (edge) (= (first edge) current_node)) edges)))
+                  (loop for edge in neighbors
+                        do
+                          (let* ((neighbor (second edge))
+                                 (weight (third edge))
+                                 (new_distance (+ (vector-ref distances current_node) weight)))
+                              ; If this new distance is less than the previously known distance for that neighbor, update it.
+                              (when (< new_distance (vector-ref distances neighbor))
+                                (set (vector-ref distances neighbor) new_distance))))))))
+
+  distances) ; Return the distances array.
+)
+
+
+;Helper functions
+
+(define (make-list n initial-value)
+  "Creates a list of size n with all elements initialized to initial-value."
+  (loop for i from 0 below n
+        collect initial-value))
+
+(define (minimum lst)
+  "Finds the minimum value in a list. Returns infinity if the list is empty."
+  (if (empty? lst)
+      infinity
+      (loop for element in lst
+            collect element
+            reduce min)))
+
+(define (empty? lst)
+    (= (length lst) 0))
+
+(define (find-index predicate lst)
+    "Finds the index of the first element in a list that satisfies a predicate.
+    Returns -1 if no element satisfies the predicate."
+    (loop for i from 0 below (length lst)
+          when (predicate (list-ref lst i))
+            return i
+          finally return -1))
+
+(define (list-ref lst i)
+    (if (< i (length lst))
+        (nth lst i)
+        (error "Index out of bounds")))

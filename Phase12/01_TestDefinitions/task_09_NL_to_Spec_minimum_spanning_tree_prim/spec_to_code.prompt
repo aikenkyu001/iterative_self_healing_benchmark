@@ -1,0 +1,51 @@
+You are an expert Python programmer. Your task is to translate a given Sigma-Lisp specification into a single, complete Python function named `prim_mst`.
+
+**Lisp Specification:**
+```lisp
+{code_block}
+```
+
+**Python Implementation Guide:**
+
+You MUST implement Prim's algorithm for Minimum Spanning Tree (MST).
+
+**Implementation Steps:**
+
+1.  **Function Signature:** The function must be `def prim_mst(graph):`.
+2.  **Imports:** You will need `import heapq`, `import json`, and `import math`.
+3.  **Initial Checks:**
+    -   If `graph` is empty, return `json.dumps(0)`.
+    -   Get all unique node IDs from the graph's keys: `all_nodes = set(graph.keys())`.
+4.  **Initialization:**
+    -   Choose a `start_node`. Use the first key from `graph` converted to a list: `start_node = list(graph.keys())[0]`.
+    -   Initialize `mst_weight = 0`.
+    -   Initialize an empty `visited` set: `visited = set()`.
+    -   Initialize an empty `min_heap` using `heapq`: `min_heap = []`.
+5.  **Start Node Processing:**
+    -   Add `start_node` to `visited`.
+    -   For each `edge_list` (`[neighbor, weight]`) in `graph[start_node]`:
+        -   Extract `neighbor = edge_list[0]` and `weight = edge_list[1]`.
+        -   Push the tuple `(weight, start_node, neighbor)` onto `min_heap`. Remember to use **tuples** for heap elements.
+6.  **Iterative MST Construction (Main Loop):**
+    -   Loop while `min_heap` is not empty:
+        -   Extract the edge with the minimum weight: `weight, u, v = heapq.heappop(min_heap)`.
+        -   If `v` (the `neighbor_node`) is *not* in `visited`:
+            -   Add `v` to `visited`.
+            -   Add `weight` to `mst_weight`.
+            -   For each `next_edge_list` (`[next_neighbor, next_weight]`) in `graph[v]` (the newly visited node `v`):
+                -   Extract `next_neighbor = next_edge_list[0]` and `next_weight = next_edge_list[1]`.
+                -   If `next_neighbor` is *not* in `visited`:
+                    -   Push the tuple `(next_weight, v, next_neighbor)` onto `min_heap`.
+7.  **Final Check and Return:**
+    -   After the loop, check if all nodes from `all_nodes` have been `visited`.
+        -   If `visited != all_nodes`, return `json.dumps(0)` (graph was disconnected).
+        -   Otherwise, return `json.dumps(mst_weight)`.
+
+**Critical Python Specifics for LLM:**
+*   **`import heapq`** at the top of your Python code.
+*   **Hashable Types**: Remember that `set` elements and `heapq` elements (when `u,v` are part of the value) should be **immutable** (e.g., integers, strings, **tuples**). **Lists are mutable and cannot be used as `set` elements or directly in `heapq` if comparison or hashing of the full item is needed (as is the case for `(weight, u, v)`).**
+*   **`dict_keys`**: To get an indexable list of keys from a dictionary, convert `graph.keys()` to a `list` explicitly: `list(graph.keys())`.
+*   **List Element Access**: Use `list_variable[index]` for accessing elements within lists like `edge_list[0]`.
+
+**Final Python Code:**
+Your final output should be the complete Python code block, including the necessary imports and the `prim_mst` function. Do not include any other text or explanation.

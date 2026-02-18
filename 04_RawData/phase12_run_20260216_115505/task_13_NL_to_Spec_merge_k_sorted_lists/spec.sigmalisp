@@ -1,0 +1,74 @@
+(defun merge-k-sorted-lists (lists)
+  ;; Input: A list of k sorted lists
+  ;; Output: A single sorted list containing all elements from the input lists
+
+  (let ((result '())
+        (heap '()))
+    ;; Initialize a min-heap and insert the first element from each list
+    (loop for i from 0 below (length lists)
+          do
+          (let ((element (get-element (lists i) 0)))
+            (insert-into-heap heap element i))))
+
+    ;; Repeatedly extract the minimum element from the heap and add it to the result list
+    (loop while (not (null heap))
+          do
+          (let ((minimum (get-minimum-heap heap))
+                (list-index (get-list-index minimum)))
+            (let ((next-element (get-next-element (lists list-index) (get-list-index minimum)))))
+              (set-heap minimum (get-next-element heap 0))
+              (insert-into-heap heap next-element list-index))
+              (append result (list minimum))))))
+
+    result))
+
+
+(defun get-element (list index)
+  (get (lists index) index))
+
+
+(defun get-list-index (element)
+  (let ((index 0))
+    (loop for i from 0 below (length lists)
+          while (> (get-element (lists i) 0) element)
+          do
+          (setq index (+ 1 i)))
+    index))
+
+
+(defun get-next-element (list index)
+  (get (lists index) (1+ index)))
+
+
+(defun get-minimum-heap (heap)
+  (car heap))
+
+
+(defun get-minimum-element (heap)
+  (get (get-minimum-heap heap) 0))
+
+
+(defun insert-into-heap (heap element list-index)
+  (let ((new-heap (insert element heap list-index)))
+    (set-heap new-heap heap)))
+
+
+(defun set-heap (new-heap heap)
+  (set (lists 0) (copy-list new-heap))))
+
+
+(defun insert (element heap list-index)
+  (let ((new-heap (copy-list heap)))
+    (if (> (get-minimum-heap heap) element)
+        (progn
+          (set-heap (list element) heap))
+        (loop for i from 0 below (length heap)
+              while (> (get-element (lists list-index) i) element)
+              do
+              (set-element heap i (get-element heap (+ 1 i))))
+          (set-heap heap list-index element))))
+
+
+(defun set-element (heap index element)
+  (let ((new-heap (copy-list heap)))
+    (set-heap new-heap index element))))

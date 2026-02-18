@@ -1,0 +1,6 @@
+The task is to calculate the length of the longest common subsequence between two strings.
+The function receives two strings, `text1` and `text2`.
+A subsequence is a sequence that can be derived from another sequence by deleting some or no elements without changing the order of the remaining elements. A common subsequence is a subsequence that is common to both strings.
+The function should return a JSON number representing the length of the longest common subsequence.
+
+**Crucially, the function MUST be named `longest_common_subsequence`.**

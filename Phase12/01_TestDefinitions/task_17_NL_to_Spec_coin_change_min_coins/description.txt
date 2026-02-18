@@ -1,0 +1,45 @@
+**1. High-Level Summary**
+*   **Function:** coin_change
+*   **Purpose:** 動的計画法を使用して、与えられた量を構成するための最小コイン数を計算します。
+
+**2. Signature**
+*   **Inputs:**
+    *   `coins` (List of Numbers): 利用可能なコインの額面のリスト。
+    *   `amount` (Number): 変更を行うための合計金額。
+*   **Output:**
+    *   `type`: (String)
+    *   `description`: 必要な最小コイン数、または金額が構成できない場合は`-1`をJSON形式の文字列にしたもの。
+
+**3. Required Helper Functions (Conceptual)**
+*   このタスクを解決するために、以下の概念的なヘルパー関数を使用してください。
+    *   `len (list)`: リストの長さを取得します。
+    *   `get (list index)`: インデックスを指定してリストの要素を取得します。
+    *   `setq (location new-value)`: 指定された位置の値を更新します (例: `(setq (get dp index) value)`)。
+    *   `min (num1 num2)`: 2つの数値の最小値を返します。
+    *   `infinity`: 無限大を表す特別な値。
+    *   `json-encode-int (number)`: 数値をJSON形式の文字列にエンコードします。
+
+**4. Logic Flow (using Lisp concepts)**
+
+a. **Main Function (`coin_change`):**
+   *   **Establish Local Variables (`let*` block):**
+       *   `dp_size`: `(+ amount 1)` を計算します。
+       *   `dp`: `dp_size` のサイズで初期化されたリスト。すべての要素を `infinity` に設定します。
+   *   **Base Case:**
+       *   `(setq (get dp 0) 0)` (金額0には0枚のコインが必要)。
+
+   **b. Fill `dp` array (`loop for i from 1 to amount`):**
+   *   `i` を `1` から `amount` までループします。
+       *   `coins` リストの各 `coin` に対してループ処理を行います。
+           *   **Conditional Logic (`if`):**
+               *   **もし** `(>= (- i coin) 0)` ならば:
+                   *   `(setq (get dp i) (min (get dp i) (+ 1 (get dp (- i coin)))))`
+   **c. Result Calculation:**
+   *   **Establish Local Variable (`let` block):**
+       *   `final_result`:
+           *   **もし** `(= (get dp amount) infinity)` ならば:
+               *   `-1`
+           *   **でなければ**:
+               *   `(get dp amount)`
+   **d. Final Return Value:**
+   *   `(json-encode-int final_result)` の結果を返します。

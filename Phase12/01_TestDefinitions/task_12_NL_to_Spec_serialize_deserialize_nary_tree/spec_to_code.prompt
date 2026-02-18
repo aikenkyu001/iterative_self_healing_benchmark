@@ -1,0 +1,68 @@
+You are an expert Python programmer. Your task is to implement a serializer and deserializer for an N-ary tree.
+
+You MUST follow this precise structure:
+
+1.  **`Node` Class:** First, define a simple `Node` class. It must have an initializer that accepts `value` and `children` (a list).
+    ```python
+    import collections
+
+    class Node:
+        def __init__(self, value=None, children=None):
+            self.value = value
+            self.children = children if children is not None else []
+    ```
+
+2.  **`serialize_nary_tree(root: 'Node') -> str` function:**
+    *   This method should perform a level-order traversal (Breadth-First Search) of the N-ary tree.
+    *   **Input:** The root `Node` of the tree.
+    *   **Output:** A JSON string representing the serialized tree.
+    *   **Logic:**
+        *   If the `root` is `None`, return `json.dumps([])`.
+        *   Initialize a queue (e.g., `collections.deque`) and add the `root` node.
+        *   Initialize a list called `result`.
+        *   While the queue is not empty:
+            *   Dequeue a `node`.
+            *   If the `node` is `None`:
+                *   Append `'#'` to the `result` list.
+                *   Append `0` (for zero children) to the `result` list.
+                *   Continue to the next iteration.
+            *   Else (`node` is not `None`):
+                *   Append the `node.value` to the `result` list. (Maintain original type, e.g., integer)
+                *   Append the number of children `len(node.children)` to the `result` list. (Maintain original type, e.g., integer)
+                *   Enqueue all children of the `node` from left to right.
+        *   The final step is to `return json.dumps(result)`.
+    *   **CRITICAL:** Handle `None` nodes by adding `'#'` as value and `0` as child count.
+
+3.  **`deserialize_nary_tree(data: list) -> 'Node'` function:**
+    *   This function reconstructs the N-ary tree from the serialized data.
+    *   **Input:** A Python `list` (which is the result of `json.loads` of the serialized string).
+    *   **Output:** The root `Node` of the reconstructed tree.
+    *   **Logic:**
+        *   If `data` is empty, return `None`.
+        *   Initialize a `data_iterator = iter(data)` to sequentially consume values from the flattened list.
+        *   Read the first pair (root_value, root_num_children):
+            *   `root_value = next(data_iterator)`
+            *   If `root_value == '#':` (This indicates an empty tree, so return None. It should typically be handled by `if not data`.)
+                *   # Consume the num_children for the null root
+                *   next(data_iterator) # Consume the '0' for its children count
+                *   return None
+            *   `root_num_children = next(data_iterator)`
+        *   Create the `root = Node(root_value)`.
+        *   Initialize a queue (`collections.deque`) to store tuples of `(node, number_of_children_to_process_for_this_node)`. Add `(root, root_num_children)` to the queue.
+
+        *   While the queue: # While the queue is not empty
+            *   `parent_node, children_left_to_process_for_parent = queue.popleft()`
+            *   Loop `children_left_to_process_for_parent` times:
+                *   `child_value = next(data_iterator)` # Always consume child's value
+                *   `child_num_grandchildren = next(data_iterator)` # Always consume child's children count
+                *   If `child_value == '#':`
+                    *   `child_node = None`.
+                *   Else:
+                    *   `child_node = Node(child_value)`.
+                    *   # Enqueue the child with its count of *its* children
+                    *   `queue.append((child_node, child_num_grandchildren))`
+                *   `parent_node.children.append(child_node)`.
+        *   Return the `root` node.
+
+**Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must contain the `Node` class and the two standalone functions `serialize_nary_tree` and `deserialize_nary_tree`. You will need to `import json` and `import collections`.

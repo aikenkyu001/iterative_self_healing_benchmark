@@ -1,0 +1,43 @@
+You are an expert Python programmer. Your task is to translate a given Sigma-Lisp specification into a single, complete Python function named `fractional_knapsack`.
+
+**Lisp Specification:**
+```lisp
+{code_block}
+```
+
+**Python Implementation Guide:**
+
+You MUST implement the fractional knapsack problem using a greedy approach.
+
+**Implementation Steps:**
+
+1.  **Function Signature:** The function must be `def fractional_knapsack(weights, values, capacity):`.
+2.  **Imports:** You will need `import json` to format the output.
+3.  **Initial Checks:**
+    -   If `capacity` is 0 or no items are provided (empty `weights` or `values` list), return `json.dumps(0.0)`.
+4.  **Item Representation and Sorting:**
+    -   Create a list of items, where each item is a dictionary or a tuple: `(weight, value, value_per_weight)`.
+    -   Calculate `value_per_weight` for each item. Be careful with division by zero if a weight is 0.
+    -   Sort the items in descending order based on `value_per_weight`.
+5.  **Greedy Selection:**
+    -   Initialize `total_value = 0.0`.
+    -   Initialize `remaining_capacity = capacity`.
+    -   Loop through the sorted items:
+        -   Get the `weight`, `value`, and `value_per_weight` of the current item.
+        -   If `weight <= remaining_capacity`:
+            -   Add the item's full `value` to `total_value`.
+            -   Decrease `remaining_capacity` by the item's `weight`.
+        -   Else (item is fractional):
+            -   Calculate the `fraction = remaining_capacity / weight`.
+            -   Add `value * fraction` to `total_value`.
+            -   Set `remaining_capacity = 0`.
+            -   Break the loop (knapsack is full).
+6.  **Return Value:**
+    -   Return the `total_value` formatted as a JSON string (`json.dumps(total_value)`). Ensure the output is a float.
+
+**Critical Python Specifics for LLM:**
+*   **Floating Point Arithmetic**: Ensure all calculations involving value and capacity are handled using floating-point numbers (`0.0`).
+*   **Item Sorting**: Python's `sort()` method or `sorted()` function with a custom `key` (e.g., `lambda item: item[2]`, assuming value_per_weight is at index 2) can be used.
+
+**Final Python Code:**
+Your final output should be the complete Python code block, including the necessary imports and the `fractional_knapsack` function. Do not include any other text or explanation.

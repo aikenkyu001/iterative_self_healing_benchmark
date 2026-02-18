@@ -1,0 +1,59 @@
+(defun merge-k-sorted-lists(lists)
+  "Merges 'k' sorted lists into one single sorted list."
+  (let ((heap (make-hash-map))
+        (result (list)))
+    ; Initialize heap with first element of each list
+    (loop for list in lists do
+      (when (not (is-empty list))
+        (let ((first-element (car list)))
+          (inc-hash-map-value heap first-element))))
+
+    ; Merge until heap is empty
+    (while (not (is-empty heap)))
+      (let ((min-key (min-hash-map-key heap)))
+        ;Add the smallest item to the result
+        (push min-key result)
+
+        ; Remove the smallest item from the heap
+        (dec-hash-map-value heap min-key)
+
+        ; Add the next element from the list that the smallest element came from
+        (let ((list-containing-min (find-list-containing-min heap min-key)))
+            (when (not (is-empty list-containing-min))
+                (let ((next-element (car list-containing-min)))
+                    (inc-hash-map-value heap next-element))))
+        )
+
+    (reverse result) ; Correct the order as reverse was used.
+  )
+
+; Helper function to find list containing the smallest key from heap
+(defun find-list-containing-min(heap min-key)
+  "Finds the list that initially contained the 'min-key' from the heap"
+    (let ((initial-list nil))
+      (loop for list in lists do
+        (when (get-hash-map-value heap min-key 0)
+          (setf initial-list list)))
+       initial-list)
+  )
+
+; Helper Function (placeholder, need to be implemented in a standard way.)
+(defun min-hash-map-key(hash-map)
+  (if (is-empty hash-map)
+      nil
+      (let ((keys (hash-map-keys hash-map)))
+        (if (is-empty keys)
+          nil
+          (reduce min keys)))))
+
+; Helper Function (placeholder, need to be implemented in a standard way.)
+(defun hash-map-keys(hash-map)
+  (let ((keys (list)))
+    (loop for key being keys hash-map do
+    (push key keys))
+   (reverse keys))
+ )
+
+
+; Helper Function (placeholder, need to be implemented in a standard way.)
+; (need to implement with reverse in mind)

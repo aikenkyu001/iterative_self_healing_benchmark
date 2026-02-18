@@ -1,0 +1,34 @@
+You are a Large Language Model acting as an expert code transpiler.
+Your task is to translate the given "Sigma-Lisp" code into a single, complete Python function. Your output MUST be only the generated Python code, enclosed in a single markdown code block. Do not include any explanations or introductory text.
+
+**CRITICAL: JSON Return Format Guidelines:**
+Your function's final return value MUST be a JSON string representing the nodes in BFS order. For example: `return json.dumps(['A', 'B', 'C'])`.
+
+**Sigma-Lisp Grammar & Conceptual Translations:**
+
+*   `(defun name (params...) (body...))` -> `def name(params...): body...`
+*   `(let ((var val)) (body...))` -> `var = val; body...`
+*   `(if (cond) (then) (else))` -> `if cond: then else: else`
+*   `(while (cond) (body...))` -> `while cond: body...`
+*   `(loop for var in list do (body...))` -> `for var in list: body...`
+*   `(return value)` -> `return value`
+*   `(json-dumps data)` -> `import json; json.dumps(data)`
+*   `(progn ...)` -> This is a block of sequential statements. Translate them one after another in Python.
+*   `(get-graph-nodes graph)` -> `list(graph.keys())`
+*   `(is-in-list list item)` -> `item in list`
+*   `(len list)` -> `len(list)`
+*   `(append-to-list list item)` -> `list.append(item[0])` if `item` is a list, otherwise `list.append(item)`. The spec uses `(list item)` which creates a single-element list.
+*   `(pop-first list)` -> `list.pop(0)`. For efficiency, you should use `collections.deque` and `popleft()`.
+*   `(get-neighbors graph node)` -> `graph.get(node, [])`
+*   `(> a b)` -> `a > b`
+*   `(not expr)` -> `not expr`
+*   `(list item)` -> `[item]`
+
+**Translation Task:**
+
+Translate the following Sigma-Lisp code into a single, complete Python function named `procedural_bfs`. Your output MUST be only the generated Python code, enclosed in a single markdown code block. You will need to import `json` and likely `collections.deque`.
+
+**Sigma-Lisp Code:**
+```lisp
+{code_block}
+```

@@ -1,0 +1,92 @@
+; --- Concrete Trie Implementation for Sigma-Lisp ---
+(defun make-trie ()
+  (return (dict)) ; Returns an empty dictionary representing the Trie root
+)
+
+(defun trie-insert (trie word)
+  (let ((node trie))
+    (loop for char in word do
+      (if (not (has-key node char))
+        (set-key node char (dict)) ; Create a new node if char not present
+        ()
+      )
+      (setf node (get-key node char))
+    )
+    (set-key node '$' #t) ; Mark end of word
+  )
+)
+
+(defun trie-get-child (node char)
+  (return (get-key-default node char nil)) ; Return child node or nil
+)
+
+(defun trie-is-end-of-word (node)
+  (return (has-key node '$')) ; Check for end-of-word marker
+)
+
+(defun trie-mark-as-not-end-of-word (node)
+  (set-key node '$' #f) ; Set end-of-word marker to false
+)
+
+(defun word_search_ii (board words)
+  (let ((rows (len board)))
+    (let ((cols (len (get-element board 0))))
+      (let ((result '()))
+        (let ((trie (make-trie)))
+          ; Build Trie from words
+          (loop for word in words do
+            (trie-insert trie word)
+          )
+
+          (defun backtrack (r c node path)
+            (if (or (< r 0) (>= r rows) (< c 0) (>= c cols))
+              (return nil) ; Out of bounds
+              ()
+            )
+            (let ((char (get-element-2d board r c)))
+              (let ((curr_node (trie-get-child node char)))
+                (if (is-nil curr_node)
+                  (return nil) ; Not in trie
+                  ()
+                )
+
+                (setf path (string-concat path (char-to-string char)))
+
+                (if (trie-is-end-of-word curr_node)
+                  (progn
+                    (append-to-list result (list path))
+                    (trie-mark-as-not-end-of-word curr_node) ; Avoid duplicates
+                  )
+                  ()
+                )
+
+                ; Mark current cell as visited
+                (let ((original_char (get-element-2d board r c)))
+                  (set-element-2d board r c '#')
+
+                  ; Explore neighbors
+                  (backtrack (+ r 1) c curr_node path)
+                  (backtrack (- r 1) c curr_node path)
+                  (backtrack r (+ c 1) curr_node path)
+                  (backtrack r (- c 1) curr_node path)
+
+                  ; Unmark current cell
+                  (set-element-2d board r c original_char)
+                )
+              )
+            )
+            (return nil) ; Placeholder
+          )
+
+          ; Start backtrack from each cell
+          (loop for r from 0 to (- rows 1) do
+            (loop for c from 0 to (- cols 1) do
+              (backtrack r c trie "")
+            )
+          )
+          (return (json-dumps result))
+        )
+      )
+    )
+  )
+)

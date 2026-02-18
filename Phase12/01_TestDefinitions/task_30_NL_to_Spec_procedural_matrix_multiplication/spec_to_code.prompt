@@ -1,0 +1,55 @@
+You are an expert Python programmer. Your task is to translate a conceptual Sigma-Lisp specification for a functional matrix multiplication into a complete, runnable Python file.
+
+The goal is to implement the `procedural_matrix_multiplication(matrix_a, matrix_b)` function. While the Lisp specification uses immutable operations (like `make-2d-array`, `set-2d-array`), the Python implementation should leverage standard Python list manipulations.
+
+### **File Structure Template:**
+```python
+import json
+
+def procedural_matrix_multiplication(matrix_a: list[list[int]], matrix_b: list[list[int]]) -> str:
+    # Handle empty matrices
+    if not matrix_a or not matrix_b or not matrix_a[0] or not matrix_b[0]:
+        if not matrix_a and not matrix_b:
+            return json.dumps([])
+        # Or return error if one is empty and other isn't, but for this task,
+        # the dimension check will handle this implicitly.
+        # If one is empty, dimensions won't match. If both are, empty list is fine.
+        
+    rows_a = len(matrix_a)
+    cols_a = len(matrix_a[0])
+    rows_b = len(matrix_b)
+    cols_b = len(matrix_b[0])
+
+    # 1. Dimension Compatibility Check
+    if cols_a != rows_b:
+        return json.dumps("Error: Incompatible dimensions for matrix multiplication")
+
+    # 2. Initialize Result Matrix
+    result_matrix = [[0 for _ in range(cols_b)] for _ in range(rows_a)]
+
+    # 3. Element Calculation
+    for i in range(rows_a):
+        for j in range(cols_b):
+            dot_product_sum = 0
+            for k in range(cols_a): # or rows_b
+                dot_product_sum += matrix_a[i][k] * matrix_b[k][j]
+            result_matrix[i][j] = dot_product_sum
+
+    # 4. Return Result
+    return json.dumps(result_matrix)
+
+```
+
+### **Core Logic to Implement (within `procedural_matrix_multiplication`):**
+
+The template already provides a correct imperative implementation of matrix multiplication. Ensure the Python code generated strictly adheres to this structure.
+Specifically:
+1.  **Handle Empty Matrices:** Add a check for empty matrices at the beginning. If both `matrix_a` and `matrix_b` are empty, return `json.dumps([])`. The subsequent dimension checks will handle cases where one is empty and the other is not.
+2.  **Dimension Compatibility Check:** Get the dimensions of both matrices and check if `cols_a` equals `rows_b`. If not, return the specific JSON-encoded error string.
+3.  **Initialize Result Matrix:** Create a new `result_matrix` filled with zeros, with dimensions `rows_a x cols_b`.
+4.  **Element Calculation Loop:** Implement the three nested loops (`i`, `j`, `k`) to calculate the dot product for each element `result_matrix[i][j]`.
+5.  **Return:** `json.dumps(result_matrix)`.
+
+---
+**Your Final Output:**
+Your output MUST be only the generated Python code, enclosed in a single markdown code block. It must be a complete Python file containing the necessary imports and the `procedural_matrix_multiplication` function as specified in the template, with all core logic fully implemented based on the detailed explanation.

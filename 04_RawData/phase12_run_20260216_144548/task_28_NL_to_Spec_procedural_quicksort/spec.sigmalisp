@@ -1,0 +1,21 @@
+(defun procedural-quicksort (items)
+  (if (<= (len items) 1)
+      items
+      (let* ((pivot (get items (- (len items) 1)))
+             (less-than-pivot '())
+             (greater-than-pivot '()))
+        (loop for item in items do
+          (cond ((< (get item 0) pivot) (setq less-than-pivot (append less-than-pivot (list item))))
+                ((>= (get item 0) pivot) (setq greater-than-pivot (append greater-than-pivot (list item)))))))
+  (let* ((less-than-pivot-result (procedural-quicksort less-than-pivot))
+         (greater-than-pivot-result (procedural-quicksort greater-than-pivot)))
+    (json-dumps (concatenate-lists less-than-pivot-result (list pivot) greater-than-pivot-result))))
+
+
+(defun concatenate-lists (list1 list2)
+  (let ((result '()))
+    (loop for item in list1 do
+      (setq result (append result (list item))))
+    (loop for item in list2 do
+      (setq result (append result (list item))))
+    result))

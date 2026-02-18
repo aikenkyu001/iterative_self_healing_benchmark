@@ -1,0 +1,40 @@
+The task is to implement a Breadth-First Search (BFS) algorithm to traverse a graph.
+
+The function, `procedural_bfs(graph, start_node)`, should take:
+- `graph`: A representation of a graph, typically an adjacency list where keys are nodes and values are lists of their neighbors.
+- `start_node`: The node from which the BFS traversal should begin.
+
+The goal of BFS is to explore all the neighbor nodes at the present depth prior to moving on to the nodes at the next depth level. It effectively finds the shortest path in an unweighted graph.
+
+### Lisp-Cognizant Algorithm (Functional BFS with Immutable Queue and Visited Set):
+
+The BFS algorithm will be implemented functionally, with each state change (enqueue, dequeue, marking visited) returning new data structures.
+
+1.  **Initialization:**
+    -   Initialize an empty `visited` set (using `make-hash-map` for conceptual clarity, where values could be `T` for visited).
+    -   Initialize an empty `queue` (using `make-queue`).
+    -   Initialize an empty `result` list to store the nodes in the order they are visited.
+    -   If `start_node` is not in the graph, return an empty `result` list.
+    -   **Initial State Update:**
+        -   `visited-new = (set-hash-map-value visited start_node T)`
+        -   `queue-new = (enqueue queue start_node)`
+        -   Begin a recursive helper function `bfs-helper` with `queue-new`, `visited-new`, `result`, and the `graph`.
+
+2.  **`bfs-helper(queue, visited, result, graph)`:**
+    -   **Base Case:** If `(is-empty-queue queue)`, return `result`.
+    -   **Dequeue:**
+        -   `(let* ((dequeue-result (dequeue queue)) ; Returns (new-queue front-element)
+                 (current-node (get dequeue-result 1))
+                 (new-queue (get dequeue-result 0))) ...)`
+    -   **Update Result:**
+        -   `new-result = (append result (list current-node))`
+    -   **Explore Neighbors:**
+        -   Iterate through each `neighbor` in `(get-hash-map-value graph current-node '())`.
+        -   **Check Visited:** If `(not (has-key-hash-map visited neighbor))`:
+            -   **Mark Visited:** `visited-new-for-neighbor = (set-hash-map-value visited neighbor T)`
+            -   **Enqueue:** `queue-updated-for-neighbor = (enqueue new-queue neighbor)`
+            -   The `visited` and `queue` states must be updated and passed along correctly in a functional manner. This implies that the loop over neighbors would accumulate changes to `queue` and `visited`, or `bfs-helper` would need to be re-designed to handle multiple updates. For simplicity, assume `visited` and `queue` are updated and passed into the recursive call.
+    -   **Recursive Step:**
+        -   Call `bfs-helper` with the final updated `queue`, `visited`, `new-result`, and `graph`.
+
+3.  **Return Result:** The `procedural_bfs` function should ultimately return the `result` list from the `bfs-helper` as a JSON string.

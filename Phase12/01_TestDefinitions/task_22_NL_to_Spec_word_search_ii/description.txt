@@ -1,0 +1,43 @@
+Function Name:
+`word_search_ii`
+
+Description:
+Finds all words from a given list that can be found in a 2D grid (board) of letters. Words are formed by sequentially adjacent cells (horizontally or vertically), and a cell cannot be used more than once per word.
+
+INPUT:
+- `board` (List of Lists of Characters): The 2D grid of letters.
+- `words` (List of Strings): The list of words to search for.
+
+OUTPUT:
+- (List of Strings): A list of all unique words found on the board.
+
+Processing Flow:
+1.  **Main Function: `word_search_ii(board, words)`**
+    a.  Initialize an empty list `found_words` to store unique words found.
+    b.  Build a Trie data structure from the input `words`.
+        i.  The Trie node should be a hash map.
+        ii. Each node can contain child nodes and an end-of-word marker (e.g., a boolean `is-word`).
+        iii. A `make-trie-node` function (or similar helper) should create an empty Trie node.
+        iv. An `insert-word-into-trie(trie, word)` function should add a word to the Trie.
+    c.  Get the dimensions of the `board`: `num_rows` and `num_cols`.
+    d.  Iterate through each cell `(r, c)` of the `board` from `0` to `num_rows - 1` and `0` to `num_cols - 1`:
+        i.  Call a recursive helper function `dfs(row, col, current_trie_node, current_path)` starting from `(r, c)`.
+2.  **Helper Function: `dfs(row, col, current_trie_node, current_path)`**
+    a.  **Base Cases / Constraints:**
+        i.  If `row` or `col` is out of bounds, or the cell `(row, col)` has already been visited in the current path (marked, e.g., with '#'), return.
+        ii. Get the character `char` at `board[row][col]`.
+        iii. Check if `char` exists as a child in `current_trie_node`. If not, return (no prefix match).
+    b.  **Update State:**
+        i.  Move to the next Trie node: `next_trie_node = get-child-node(current_trie_node, char)`.
+        ii. Append `char` to `current_path`.
+        iii. Temporarily mark `board[row][col]` as visited (e.g., change `board[row][col]` to '#'). Use an immutable update if possible, by creating a new board.
+    c.  **Word Found Check:**
+        i.  If `next_trie_node` indicates an end-of-word (e.g., `is-word` is true):
+            1.  Add `current_path` to `found_words`.
+            2.  Mark `is-word` as false in `next_trie_node` to avoid duplicates (immutable update).
+    d.  **Recursive Calls (Explore Neighbors):**
+        i.  Recursively call `dfs` for all four adjacent cells: `(row + 1, col)`, `(row - 1, col)`, `(row, col + 1)`, `(row, col - 1)`.
+    e.  **Backtrack:**
+        i.  Restore `board[row][col]` to its original character. Use an immutable update if possible.
+        ii. Remove `char` from `current_path`.
+3.  **Return `found_words`.**
