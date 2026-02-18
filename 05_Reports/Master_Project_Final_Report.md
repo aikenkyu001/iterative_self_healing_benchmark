@@ -1,5 +1,8 @@
 # マスタープロジェクト最終レポート：フェーズ1から12までの軌跡、方法論、および結論
 
+**著者：** Fumio Miyata  
+**DOI:** [https://doi.org/10.5281/zenodo.18678188](https://doi.org/10.5281/zenodo.18678188)
+
 ---
 
 ## 1. 要旨 (Abstract)

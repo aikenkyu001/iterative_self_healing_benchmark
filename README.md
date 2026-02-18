@@ -37,7 +37,13 @@ The different phases explore various aspects of self-healing, including:
 
 A detailed description of each file and directory can be found in `FILE_DESCRIPTIONS.md`.
 
--   **01_TestDefinitions/**: Contains the test definitions for the benchmark tasks.
+## Citation
+
+If you use this benchmark or the "Scaffolding Trinity" methodology in your research, please cite it as follows:
+
+> Miyata, F. (2026). Scaffolding Trinity for Deterministic LLM Code Generation. Zenodo. https://doi.org/10.5281/zenodo.18678188
+
+- **01_TestDefinitions/**: Contains the test definitions for the benchmark tasks.
 -   **02_Prompts/**: Contains the prompt templates used for the different phases.
 -   **03_Scripts/**: Contains the scripts for running the experiments and analyzing the results.
 -   **04_RawData/**: Contains the raw output data from the benchmark runs.
